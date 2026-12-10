@@ -4,6 +4,7 @@ set -euo pipefail
 
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STORE="$CONFIG/skyrim-rice"
+ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
 CURRENT="$(cat "$STORE/theme" 2>/dev/null || echo realistic)"
 
 case "${1:-next}" in
@@ -29,10 +30,18 @@ if [ -d "$CONFIG/rofi/scripts" ]; then
     cp -a "$CONFIG/rofi/scripts/." "$rofi_scripts/"
 fi
 
-for dir in hypr rofi waybar mako wezterm; do
+for dir in hypr rofi waybar mako wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
     rm -rf "$CONFIG/$dir"
     cp -a "$STORE/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
+
+rm -f "$CONFIG/starship.toml"
+cp "$STORE/themes/$THEME/.config/starship.toml" "$CONFIG/starship.toml"
+rm -rf "$CONFIG/fastfetch"
+cp -a "$STORE/themes/$THEME/.config/fastfetch" "$CONFIG/fastfetch"
+
+mkdir -p "$ICONS"
+cp -a "$STORE/themes/"*/assets/cursors/. "$ICONS/"
 
 mkdir -p "$CONFIG/rofi/scripts"
 cp -a "$rofi_scripts/." "$CONFIG/rofi/scripts/"
@@ -53,11 +62,14 @@ if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
   ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
 fi
 printf '%s\n' "$THEME" > "$STORE/theme"
+client_cursor="skyrim-$THEME"
 
 echo "==> switched to $THEME"
 
 if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
     hyprctl reload >/dev/null 2>&1 || true
+
+    hyprctl setcursor "$client_cursor" 24 >/dev/null 2>&1 || true
 
     pkill -x waybar 2>/dev/null || true
     setsid -f waybar >/dev/null 2>&1 || true

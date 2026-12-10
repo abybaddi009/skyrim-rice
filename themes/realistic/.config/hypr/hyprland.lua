@@ -15,6 +15,7 @@ local configHome = os.getenv("XDG_CONFIG_HOME")
     or ((os.getenv("HOME") or "") .. "/.config")
 local hold       = configHome .. "/waybar/scripts/hold.py"
 local themeSwitch = configHome .. "/skyrim-rice/switch-theme.sh"
+local helpers   = configHome .. "/skyrim-rice/scripts"
 
 -------------------
 ---- AUTOSTART ----
@@ -25,6 +26,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("command -v mako >/dev/null 2>&1 && mako")
+    hl.exec_cmd(helpers .. "/clipboard.sh watch")
     hl.exec_cmd(hold .. " --reapply")
 end)
 
@@ -34,8 +36,13 @@ end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "skyrim-realistic")
+hl.env("HYPRCURSOR_THEME", "skyrim-realistic")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("GDK_BACKEND", "wayland,x11")
+hl.env("GTK_THEME", "Adwaita:dark")
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+hl.env("QT_QPA_PLATFORMTHEME_QT6", "qt6ct")
 
 -- The screenshot bind uses grim; Hyprland 0.57 denies screencopy by default.
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
@@ -184,6 +191,7 @@ hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WI
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(themeSwitch .. " next"), { description = "NEXT THEME" })
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(helpers .. "/clipboard.sh show"), { description = "CLIPBOARD HISTORY" })
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
@@ -220,14 +228,18 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { descr
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "DRAG WINDOW" })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "RESIZE WINDOW" })
 
--- Screenshot region to clipboard
-hl.bind("PRINT", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'), { description = "SCREENSHOT REGION" })
+-- Screenshots: region, full screen, save to Pictures.
+hl.bind("PRINT",         hl.dsp.exec_cmd(helpers .. "/screenshot.sh region"), { description = "SCREENSHOT REGION" })
+hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd(helpers .. "/screenshot.sh full"),   { description = "SCREENSHOT FULL" })
+hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd(helpers .. "/screenshot.sh save"), { description = "SCREENSHOT SAVE" })
 
 -- Media keys
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "RAISE VOLUME" })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "LOWER VOLUME" })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true, description = "MUTE AUDIO" })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true, description = "MUTE MICROPHONE" })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(helpers .. "/osd.sh volume-up"),   { locked = true, repeating = true, description = "RAISE VOLUME" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(helpers .. "/osd.sh volume-down"), { locked = true, repeating = true, description = "LOWER VOLUME" })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(helpers .. "/osd.sh volume-mute"), { locked = true, repeating = true, description = "MUTE AUDIO" })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(helpers .. "/osd.sh mic-mute"),    { locked = true, repeating = true, description = "MUTE MICROPHONE" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(helpers .. "/osd.sh brightness-up"),   { locked = true, repeating = true, description = "RAISE BRIGHTNESS" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(helpers .. "/osd.sh brightness-down"), { locked = true, repeating = true, description = "LOWER BRIGHTNESS" })
 
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "NEXT TRACK" })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "PLAY / PAUSE" })

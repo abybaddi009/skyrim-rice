@@ -6,6 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 FONTS="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
 STORE="$CONFIG/skyrim-rice"
 
 case "${1:-realistic}" in
@@ -27,13 +28,24 @@ mkdir -p "$CONFIG" "$FONTS"
 mkdir -p "$STORE/themes"
 cp -a "$ROOT/themes/." "$STORE/themes/"
 
-for dir in hypr rofi waybar mako wezterm; do
+for dir in hypr rofi waybar mako wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
     rm -rf "$CONFIG/$dir"
     cp -a "$ROOT/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
 
 # Waybar does not shell-expand tray icon paths.
 sed -i "s|\$HOME|$HOME|g" "$CONFIG/waybar/config.jsonc"
+
+# Shell files live beside the config directories, not inside one.
+rm -f "$CONFIG/starship.toml"
+cp "$ROOT/themes/$THEME/.config/starship.toml" "$CONFIG/starship.toml"
+rm -rf "$CONFIG/fastfetch"
+cp -a "$ROOT/themes/$THEME/.config/fastfetch" "$CONFIG/fastfetch"
+
+say "Installing both cursor themes"
+mkdir -p "$ICONS"
+cp -a "$ROOT/themes/"*/assets/cursors/. "$ICONS/"
+cp "$ROOT/assets/cursors/LICENSE" "$STORE/LICENSE-cursors"
 
 say "Installing generated art and the hold map"
 mkdir -p "$CONFIG/hypr/wallpapers"
@@ -48,7 +60,9 @@ cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
 
 say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
-cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$STORE/scripts/"
+cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
+   "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" "$ROOT/scripts/screenshot.sh" \
+   "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$CONFIG/waybar/scripts/"
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
@@ -59,6 +73,9 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$CONFIG/waybar/scripts/media.sh" \
          "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/keys.sh" \
+         "$STORE/scripts/osd.sh" \
+         "$STORE/scripts/clipboard.sh" \
+         "$STORE/scripts/screenshot.sh" \
          "$STORE/switch-theme.sh"
 printf '%s\n' "$THEME" > "$STORE/theme"
 
@@ -72,8 +89,9 @@ cat <<EOF
 
 Done: $THEME. Required packages (Arch):
   hyprland waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
-  wl-clipboard mako playerctl wireplumber pipewire
-  papirus-icon-theme noto-fonts python
+  wl-clipboard cliphist mako playerctl wireplumber pipewire
+  qt5ct qt6ct papirus-icon-theme noto-fonts python
+  starship fastfetch
 
 Switch live between the installed themes with:
   ~/.config/skyrim-rice/switch-theme.sh next
@@ -82,10 +100,11 @@ Switch live between the installed themes with:
 
 Controls: SUPER+Return terminal · SUPER+R applications ·
 SUPER+Tab window switcher · SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
-SUPER+Shift+T toggle theme ·
+SUPER+Shift+T toggle theme · SUPER+Shift+V clipboard history ·
 SUPER+L lock · SUPER+Q close · SUPER+F fullscreen · SUPER+V float ·
 SUPER+1..8 holds · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
-PRINT region screenshot.
+PRINT region screenshot · Shift+Print full screenshot ·
+SUPER+Print save screenshot.
 
 The eight holds own workspaces 1..8 and their scenes. Regenerate the pixel
 theme with: python3 scripts/make_pixel_art.py --all
@@ -93,4 +112,6 @@ Regenerate the realistic theme from generated/ with:
   python3 scripts/import_generated.py
 
 Config lives in ~/.config/hypr/hyprland.lua (Hyprland >= 0.57 Lua API).
+GTK/Qt apps that are already running may need a restart after a theme switch;
+the greeter/display manager is outside the session and is not themed.
 EOF
