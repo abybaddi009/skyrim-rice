@@ -1,0 +1,21 @@
+Skyrim cursor artwork
+=====================
+
+Source:  Skyrim Cursors
+Author:  Sirea <https://www.rw-designer.com/user/5920>
+Page:    https://www.rw-designer.com/cursor-set/skyrim
+License: Creative Commons — Attribution (CC BY), as published by the
+         licensor on the source page. The original readme.txt is included
+         under source/readme.txt.
+
+You are free to share and adapt the artwork, provided attribution is given
+and a link to the original source is included. The Xcursor conversion keeps
+this file next to the generated themes.
+
+The rice does not ship assets extracted from The Elder Scrolls V: Skyrim.
+The cursor set is fan artwork published by its author under CC BY; if you
+redistribute the generated themes, keep this attribution.
+
+Modifications: converted from Windows .cur/.ani to Xcursor at 24/32/48 px;
+animated frames retained; the pixel theme quantises frames to the rice's
+16-colour palette and thresholds alpha.
