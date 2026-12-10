@@ -1,0 +1,248 @@
+/* Skyrim rice — pixel GTK3 bridge.
+ * Silkscreen, 16 colours, 2px hard frames, no rounding, no gradients.
+ */
+
+@define-color bg #0a1218;
+@define-color surface #101c23;
+@define-color raised #1a2630;
+@define-color border #b8975a;
+@define-color border_dim #2f3f4a;
+@define-color fg #e6dccb;
+@define-color muted #8b99a5;
+@define-color accent #c9a86a;
+@define-color ember #d98e5c;
+@define-color teal #6fd0b8;
+
+* {
+    font-family: "Silkscreen", monospace;
+    font-size: 10pt;
+    letter-spacing: 0;
+    outline-color: @accent;
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: -3px;
+    border-radius: 0;
+}
+
+window,
+.background {
+    background-color: @bg;
+    color: @fg;
+}
+
+window.csd {
+    border: 2px solid @border;
+}
+
+headerbar,
+.titlebar,
+.csd headerbar {
+    min-height: 32px;
+    padding: 2px 8px;
+    background-color: @surface;
+    background-image: none;
+    border-bottom: 2px solid @border;
+    color: @fg;
+    box-shadow: none;
+}
+
+headerbar .title {
+    font-family: "Silkscreen", monospace;
+    font-size: 10pt;
+    color: @accent;
+}
+
+headerbar button.titlebutton {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 2px solid transparent;
+    background: transparent;
+    background-image: none;
+    color: @muted;
+}
+
+headerbar button.titlebutton:hover {
+    border-color: @border;
+    background-color: @raised;
+    color: @accent;
+}
+
+headerbar button.titlebutton.close:hover {
+    border-color: @ember;
+    background-color: @ember;
+    color: @bg;
+}
+
+button,
+button.flat,
+button.image-button,
+spinbutton button {
+    min-height: 24px;
+    padding: 4px 10px;
+    border: 2px solid @border_dim;
+    background-color: @raised;
+    background-image: none;
+    color: @fg;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+button:hover,
+button.flat:hover {
+    border-color: @border;
+    background-color: @surface;
+    color: @accent;
+}
+
+button:active,
+button:checked,
+button:selected {
+    border-color: @accent;
+    background-color: @accent;
+    color: @bg;
+}
+
+button:disabled {
+    border-color: @border_dim;
+    background-color: @surface;
+    color: @muted;
+}
+
+entry,
+spinbutton,
+searchentry,
+textview text {
+    padding: 5px 8px;
+    border: 2px solid @border_dim;
+    background-color: @surface;
+    background-image: none;
+    color: @fg;
+    caret-color: @accent;
+    box-shadow: none;
+}
+
+entry:focus,
+spinbutton:focus,
+searchentry:focus {
+    border-color: @accent;
+}
+
+entry:disabled {
+    color: @muted;
+}
+
+menu,
+.menu,
+popover,
+popover.background,
+popover > contents,
+.context-menu {
+    padding: 4px;
+    border: 2px solid @border;
+    background-color: @surface;
+    background-image: none;
+    color: @fg;
+    box-shadow: none;
+}
+
+menuitem,
+modelbutton {
+    padding: 4px 10px;
+    color: @fg;
+}
+
+menuitem:hover,
+modelbutton:hover,
+menuitem:selected {
+    background-color: @accent;
+    color: @bg;
+}
+
+separator {
+    min-height: 2px;
+    min-width: 2px;
+    background-color: @border_dim;
+}
+
+tooltip {
+    padding: 4px 8px;
+    border: 2px solid @border;
+    background-color: @raised;
+    color: @fg;
+    box-shadow: none;
+}
+
+notebook > header {
+    border-bottom: 2px solid @border_dim;
+    background-color: @surface;
+}
+
+notebook > header tab {
+    padding: 4px 12px;
+    border: 2px solid transparent;
+    color: @muted;
+}
+
+notebook > header tab:checked {
+    border-color: @border;
+    background-color: @raised;
+    color: @accent;
+}
+
+scrollbar {
+    background-color: @surface;
+}
+
+scrollbar slider {
+    min-width: 6px;
+    min-height: 6px;
+    border: 2px solid @border_dim;
+    background-color: @muted;
+}
+
+scrollbar slider:hover {
+    background-color: @accent;
+}
+
+checkbutton check,
+radiobutton radio {
+    min-width: 14px;
+    min-height: 14px;
+    border: 2px solid @border;
+    background-color: @surface;
+}
+
+checkbutton check:checked,
+radiobutton radio:checked {
+    background-color: @accent;
+    color: @bg;
+}
+
+progressbar progress {
+    border: 2px solid @border;
+    background-color: @accent;
+}
+
+treeview.view:selected,
+list row:selected {
+    background-color: @accent;
+    color: @bg;
+}
+
+scale trough {
+    min-height: 6px;
+    border: 2px solid @border_dim;
+    background-color: @surface;
+}
+
+scale highlight {
+    background-color: @accent;
+}
+
+scale slider {
+    min-width: 12px;
+    min-height: 12px;
+    border: 2px solid @border;
+    background-color: @fg;
+}
