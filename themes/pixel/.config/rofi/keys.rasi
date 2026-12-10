@@ -1,0 +1,122 @@
+/* Pixel keybindings page: same journal language, keyboard masthead. */
+@theme "config.rasi"
+
+configuration {
+    modi: "keys:~/.config/rofi/scripts/keys.sh";
+    show-icons: false;
+    wayland-layer: "top";
+    display-keys: "KEYS";
+    font: "Silkscreen 10";
+    matching: "normal";
+    sort: true;
+    case-sensitive: false;
+    cycle: true;
+    click-to-exit: true;
+    kb-cancel: "Escape";
+}
+
+window {
+    width: 760px;
+    height: 560px;
+    location: center;
+    anchor: center;
+    x-offset: 0;
+    y-offset: 0;
+    border: 0;
+    background-color: #0a1218;
+    background-image: url("keys.png", width);
+    padding: 0;
+}
+
+mainbox {
+    padding: 180px 48px 42px 48px;
+    spacing: 0;
+    children: [ inputbar, listview, mode-switcher ];
+}
+
+inputbar {
+    margin: 0;
+    background-color: #101c23;
+    border: 2px;
+    border-color: #2f3f4a;
+    padding: 8px;
+    spacing: 8px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    content: "?";
+    text-color: #c9a86a;
+    font-family: "Silkscreen";
+}
+
+entry {
+    text-color: #e6dccb;
+    placeholder: "SEEK A KEY";
+    placeholder-color: #2f3f4a;
+}
+
+listview {
+    margin: 8px 0 0 0;
+    columns: 1;
+    lines: 8;
+    spacing: 2px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 6px 10px;
+    spacing: 8px;
+    border: 0 0 1px 0;
+    border-color: #1a2630;
+    text-color: #e6dccb;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: #e6dccb;
+}
+
+element alternate.normal {
+    background-color: #101c23;
+    text-color: #c0c7c8;
+}
+
+element selected.normal {
+    background-color: #c9a86a;
+    text-color: #070b0f;
+    border-color: #b8975a;
+}
+
+element-text {
+    text-color: #e6dccb;
+    vertical-align: 0.5;
+}
+
+element-text selected.normal {
+    text-color: #070b0f;
+}
+
+mode-switcher {
+    orientation: horizontal;
+    spacing: 2px;
+    padding: 8px 0 0 0;
+    border: 2px 0 0 0;
+    border-color: #2f3f4a;
+}
+
+button {
+    padding: 7px;
+    expand: true;
+    text-color: #8b99a5;
+    background-color: transparent;
+    border: 0;
+    font-family: "Silkscreen";
+}
+
+button selected {
+    text-color: #070b0f;
+    background-color: #c9a86a;
+    border: 0;
+}

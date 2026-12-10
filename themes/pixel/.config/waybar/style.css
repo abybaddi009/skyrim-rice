@@ -1,0 +1,200 @@
+/* =====================================================================
+   SKYRIM RICE · PIXEL PASS · waybar
+   A 16-colour HUD strip: 2px frames, hard blocks, no rounding, no blur.
+   Silkscreen only; every colour comes from the shared palette.
+   ===================================================================== */
+
+* {
+    font-family: "Silkscreen", "JetBrainsMono Nerd Font", monospace;
+    font-size: 10px;
+    letter-spacing: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    text-shadow: none;
+    transition: none;
+}
+
+window#waybar {
+    background: #0a1218;
+    border-top: 2px solid #101c23;
+    border-bottom: 2px solid #b8975a;
+    color: #8b99a5;
+}
+
+/* Left: compass workspace ticks, active hold, wordmark. */
+#workspaces {
+    padding: 0;
+    background: #0a1218;
+}
+
+#workspaces button {
+    min-width: 24px;
+    padding: 0 4px;
+    margin: 0;
+    border: 0;
+    border-right: 1px solid #2f3f4a;
+    background: transparent;
+    color: #8b99a5;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+}
+
+#workspaces button.active {
+    background: #c9a86a;
+    color: #070b0f;
+}
+
+#workspaces button:hover {
+    background: #243640;
+    color: #e6dccb;
+}
+
+#workspaces button.urgent {
+    background: #d98e5c;
+    color: #070b0f;
+}
+
+#custom-hold {
+    padding: 0 8px;
+    background: #101c23;
+    border-right: 1px solid #2f3f4a;
+    color: #c9a86a;
+}
+
+#custom-wordmark {
+    padding: 0 10px;
+    background: #1a2630;
+    border-right: 2px solid #2f3f4a;
+    color: #b8975a;
+    letter-spacing: 2px;
+}
+
+#custom-keys {
+    padding: 0 9px;
+    background: #101c23;
+    border-right: 1px solid #2f3f4a;
+    color: #c9a86a;
+    font-size: 11px;
+}
+
+#custom-keys:hover {
+    background: #243640;
+    color: #e6dccb;
+}
+
+/* Centre: Tamrielic date and the clock block. */
+#custom-date {
+    padding: 0 8px;
+    background: #0a1218;
+    border-left: 1px solid #2f3f4a;
+    border-right: 1px solid #2f3f4a;
+    color: #8b99a5;
+}
+
+#clock {
+    min-width: 64px;
+    padding: 0 8px;
+    background: #101c23;
+    border-right: 1px solid #2f3f4a;
+    color: #e6dccb;
+    font-size: 11px;
+}
+
+/* Right: readouts. Each one is a hard cell, not a rounded pill. */
+#custom-media,
+#pulseaudio,
+#network,
+#battery {
+    padding: 0 8px;
+    border-left: 1px solid #2f3f4a;
+    color: #8b99a5;
+}
+
+#custom-media {
+    color: #6fd0b8;
+}
+
+#battery.charging {
+    color: #6fd0b8;
+}
+
+#battery.warning {
+    color: #c9a86a;
+}
+
+#battery.critical {
+    background: #d98e5c;
+    color: #070b0f;
+}
+
+#pulseaudio.muted {
+    color: #2f3f4a;
+}
+
+#tray {
+    margin: 2px 0 2px 8px;
+    padding: 0 4px;
+    border: 2px solid #b8975a;
+    background: #0a1218;
+}
+
+#tray button {
+    padding: 2px;
+    border: 2px solid transparent;
+    background: transparent;
+}
+
+#tray widget > image {
+    padding: 0 2px;
+}
+
+#tray > .passive {
+    opacity: 0.55;
+}
+
+#tray > .active {
+    opacity: 1.0;
+}
+
+#tray > .needs-attention {
+    background: #d98e5c;
+}
+
+#tray button:hover {
+    border-color: #b8975a;
+    background: #243640;
+}
+
+#tray menu {
+    background-color: #0a1218;
+    border: 2px solid #b8975a;
+    border-radius: 0;
+    color: #e6dccb;
+}
+
+#tray menu menuitem {
+    padding: 5px 10px;
+    color: #e6dccb;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+}
+
+#tray menu menuitem:hover {
+    background-color: #c9a86a;
+    color: #070b0f;
+}
+
+tooltip {
+    background: #0a1218;
+    border: 2px solid #b8975a;
+    border-radius: 0;
+    color: #e6dccb;
+}
+
+tooltip label {
+    color: #e6dccb;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+}

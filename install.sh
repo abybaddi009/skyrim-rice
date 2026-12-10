@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# SKYRIM RICE installer - copies one of the two dotfile themes into $HOME.
+# Nothing is installed system-wide.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+FONTS="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+STORE="$CONFIG/skyrim-rice"
+
+case "${1:-realistic}" in
+    --theme) THEME="${2:-}" ;;
+    realistic|pixel) THEME="$1" ;;
+    *) THEME="$1" ;;
+esac
+if [[ "$THEME" != "realistic" && "$THEME" != "pixel" ]]; then
+    echo "usage: $0 [realistic|pixel]" >&2
+    exit 2
+fi
+
+say() { printf '\033[1;38;5;179m==>\033[0m %s\n' "$*"; }
+
+say "Installing the $THEME theme into $CONFIG"
+mkdir -p "$CONFIG" "$FONTS"
+
+# Keep both variants installed so switch-theme.sh works without the repo.
+mkdir -p "$STORE/themes"
+cp -a "$ROOT/themes/." "$STORE/themes/"
+
+for dir in hypr rofi waybar mako wezterm; do
+    rm -rf "$CONFIG/$dir"
+    cp -a "$ROOT/themes/$THEME/.config/$dir" "$CONFIG/$dir"
+done
+
+# Waybar does not shell-expand tray icon paths.
+sed -i "s|\$HOME|$HOME|g" "$CONFIG/waybar/config.jsonc"
+
+say "Installing generated art and the hold map"
+mkdir -p "$CONFIG/hypr/wallpapers"
+rm -f "$CONFIG/hypr/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"*.svg
+cp "$ROOT/themes/$THEME/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
+rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
+cp "$ROOT/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
+if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
+  ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
+fi
+cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
+
+say "Installing shared helpers and the theme switcher"
+mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
+cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$STORE/scripts/"
+cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
+    "$CONFIG/waybar/scripts/"
+cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
+cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
+cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
+chmod +x "$CONFIG/waybar/scripts/hold.py" \
+         "$CONFIG/waybar/scripts/skyrim-date.py" \
+         "$CONFIG/waybar/scripts/media.sh" \
+         "$CONFIG/rofi/scripts/shouts.sh" \
+         "$CONFIG/rofi/scripts/keys.sh" \
+         "$STORE/switch-theme.sh"
+printf '%s\n' "$THEME" > "$STORE/theme"
+
+say "Installing fonts (Silkscreen, Cinzel, EB Garamond, JetBrains Mono)"
+if compgen -G "$ROOT/assets/fonts/*.ttf" >/dev/null; then
+    cp "$ROOT/assets/fonts/"*.ttf "$FONTS/"
+    command -v fc-cache >/dev/null && fc-cache -f "$FONTS" >/dev/null
+fi
+
+cat <<EOF
+
+Done: $THEME. Required packages (Arch):
+  hyprland waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
+  wl-clipboard mako playerctl wireplumber pipewire
+  papirus-icon-theme noto-fonts python
+
+Switch live between the installed themes with:
+  ~/.config/skyrim-rice/switch-theme.sh next
+  ~/.config/skyrim-rice/switch-theme.sh realistic
+  ~/.config/skyrim-rice/switch-theme.sh pixel
+
+Controls: SUPER+Return terminal · SUPER+R applications ·
+SUPER+Tab window switcher · SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
+SUPER+Shift+T toggle theme ·
+SUPER+L lock · SUPER+Q close · SUPER+F fullscreen · SUPER+V float ·
+SUPER+1..8 holds · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
+PRINT region screenshot.
+
+The eight holds own workspaces 1..8 and their scenes. Regenerate the pixel
+theme with: python3 scripts/make_pixel_art.py --all
+Regenerate the realistic theme from generated/ with:
+  python3 scripts/import_generated.py
+
+Config lives in ~/.config/hypr/hyprland.lua (Hyprland >= 0.57 Lua API).
+EOF

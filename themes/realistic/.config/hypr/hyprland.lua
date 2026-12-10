@@ -1,0 +1,292 @@
+-- =====================================================================
+--  SKYRIM RICE · REALISTIC · Hyprland (Lua API, Hyprland >= 0.57)
+--  Charcoal, cold steel, parchment and ember. Square corners, heavy motion.
+--  Docs: https://wiki.hypr.land/
+-- =====================================================================
+
+local terminal   = "wezterm start --always-new-process"
+local menu       = "rofi -show drun"
+local windowMenu = "rofi -show window"
+local shouts     = "rofi -show shouts"
+local keys       = "rofi -show keys"
+local fileMgr    = "wezterm start --always-new-process -- ranger"
+local mainMod    = "SUPER"
+local configHome = os.getenv("XDG_CONFIG_HOME")
+    or ((os.getenv("HOME") or "") .. "/.config")
+local hold       = configHome .. "/waybar/scripts/hold.py"
+local themeSwitch = configHome .. "/skyrim-rice/switch-theme.sh"
+
+-------------------
+---- AUTOSTART ----
+-------------------
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("command -v mako >/dev/null 2>&1 && mako")
+    hl.exec_cmd(hold .. " --reapply")
+end)
+
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("GDK_BACKEND", "wayland,x11")
+
+-- The screenshot bind uses grim; Hyprland 0.57 denies screencopy by default.
+hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+
+-- Pin WezTerm to this rice's theme. Without this, a WEZTERM_CONFIG_FILE
+-- exported by another dotfiles tree wins over ~/.config/wezterm/wezterm.lua.
+hl.env("WEZTERM_CONFIG_FILE", configHome .. "/wezterm/wezterm.lua")
+
+------------------
+---- MONITORS ----
+------------------
+
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = "auto",
+})
+
+-----------------------
+---- LOOK AND FEEL ----
+-----------------------
+
+hl.config({
+    general = {
+        gaps_in  = 5,
+        gaps_out = 12,
+
+        border_size = 2,
+
+        col = {
+            active_border   = "rgba(8b99a5ff)",
+            inactive_border = "rgba(3a4a55ff)",
+        },
+
+        resize_on_border = true,
+        allow_tearing    = false,
+        layout           = "dwindle",
+    },
+
+    decoration = {
+        rounding = 0,
+
+        active_opacity   = 1.0,
+        inactive_opacity = 0.94,
+
+        shadow = {
+            enabled      = true,
+            range        = 22,
+            render_power = 3,
+            color        = 0x88000000,
+        },
+
+        blur = {
+            enabled  = true,
+            size     = 6,
+            passes   = 2,
+            vibrancy = 0.15,
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+})
+
+-- Motion: heavy, deliberate, no bounce.
+hl.curve("nordic", { type = "bezier", points = { {0.22, 0.61}, {0.36, 1} } })
+
+hl.animation({ leaf = "global",     enabled = true, speed = 8, bezier = "nordic" })
+hl.animation({ leaf = "windows",    enabled = true, speed = 5, bezier = "nordic" })
+hl.animation({ leaf = "windowsIn",  enabled = true, speed = 5, bezier = "nordic", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "nordic", style = "popin 90%" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 6, bezier = "nordic" })
+hl.animation({ leaf = "layers",     enabled = true, speed = 5, bezier = "nordic" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "nordic", style = "fade" })
+
+hl.config({
+    dwindle = {
+        preserve_split = true,
+    },
+})
+
+hl.config({
+    master = {
+        new_status = "master",
+    },
+})
+
+----------------
+----  MISC  ----
+----------------
+
+hl.config({
+    misc = {
+        force_default_wallpaper  = 0,
+        disable_hyprland_logo    = true,
+        disable_splash_rendering = true,
+        focus_on_activate        = true,
+    },
+})
+
+----------------
+---- LAYERS ----
+----------------
+
+hl.config({
+    layers = {
+        allow_new_top_layers_over_existing_fullscreen = true,
+    },
+})
+
+---------------
+---- INPUT ----
+---------------
+
+hl.config({
+    input = {
+        kb_layout = "us",
+
+        follow_mouse = 1,
+        sensitivity  = 0,
+
+        touchpad = {
+            natural_scroll = true,
+        },
+    },
+})
+
+hl.gesture({
+    fingers   = 3,
+    direction = "horizontal",
+    action    = "workspace",
+})
+
+---------------------
+---- KEYBINDINGS ----
+---------------------
+
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "OPEN TERMINAL" })
+hl.bind(mainMod .. " + Q",      hl.dsp.window.close(), { description = "CLOSE WINDOW" })
+hl.bind(mainMod .. " + M",      hl.dsp.exit(), { description = "EXIT HYPRLAND" })
+hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileMgr), { description = "OPEN FILE MANAGER" })
+hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(menu), { description = "OPEN LAUNCHER" })
+hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WINDOW SWITCHER" })
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(themeSwitch .. " next"), { description = "NEXT THEME" })
+hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
+hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })
+hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
+hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo(), { description = "TOGGLE PSEUDO" })
+hl.bind(mainMod .. " + J",      hl.dsp.layout("togglesplit"), { description = "TOGGLE SPLIT" })
+
+-- Focus / move windows
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }), { description = "FOCUS LEFT" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "FOCUS RIGHT" })
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }), { description = "FOCUS UP" })
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }), { description = "FOCUS DOWN" })
+
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }), { description = "MOVE WINDOW LEFT" })
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }), { description = "MOVE WINDOW RIGHT" })
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }), { description = "MOVE WINDOW UP" })
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }), { description = "MOVE WINDOW DOWN" })
+
+-- Holds: SUPER + [1-8], move with SHIFT. Each workspace owns one hold.
+for i = 1, 8 do
+    local key = i % 10
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }), { description = "FOCUS HOLD " .. i })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "SEND TO HOLD " .. i })
+end
+
+-- Scratchpad
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "TOGGLE SCRATCHPAD" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "SEND TO SCRATCHPAD" })
+
+-- Scroll through workspaces
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "NEXT HOLD" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "PREVIOUS HOLD" })
+
+-- Drag / resize with the mouse
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "DRAG WINDOW" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "RESIZE WINDOW" })
+
+-- Screenshot region to clipboard
+hl.bind("PRINT", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'), { description = "SCREENSHOT REGION" })
+
+-- Media keys
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "RAISE VOLUME" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "LOWER VOLUME" })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true, description = "MUTE AUDIO" })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true, description = "MUTE MICROPHONE" })
+
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "NEXT TRACK" })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "PLAY / PAUSE" })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "PLAY / PAUSE" })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true, description = "PREVIOUS TRACK" })
+
+--------------------------------
+---- WINDOWS AND WORKSPACES ----
+--------------------------------
+
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name  = "fix-xwayland-drags",
+    match = {
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
+    },
+    no_focus = true,
+})
+
+hl.window_rule({
+    name  = "float-pavucontrol",
+    match = { class = "^(pavucontrol)$" },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "float-nm-connection-editor",
+    match = { class = "^(nm-connection-editor)$" },
+    float = true,
+})
+
+----------------
+---- LAYER RULES ----
+----------------
+
+-- The journal is a dimly lit layer over the scene.
+hl.layer_rule({
+    name       = "dim-behind-journal",
+    match      = { namespace = "^rofi$" },
+    dim_around = true,
+})
+
+-- The active hold's name and its scene travel together. The wallpaper is
+-- swapped through hyprpaper's IPC; the helper retries until the daemon is up.
+hl.on("workspace.active", function(ws)
+    if not ws or not ws.id then
+        return
+    end
+    if ws.id >= 1 and ws.id <= 8 then
+        hl.exec_cmd(hold .. " " .. tostring(ws.id))
+    end
+end)

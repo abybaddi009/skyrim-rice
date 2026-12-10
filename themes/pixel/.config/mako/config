@@ -1,0 +1,21 @@
+# ~/.config/mako/config - SKYRIM RICE · PIXEL PASS
+# Opaque night panel, 2px bronze frame, Silkscreen text.
+
+font=Silkscreen 10
+background-color=#0a1218
+text-color=#e6dccb
+border-color=#b8975a
+border-size=2
+border-radius=0
+width=360
+height=120
+margin=8
+padding=8
+anchor=top-right
+default-timeout=5000
+max-visible=4
+layer=overlay
+
+[urgency=critical]
+border-color=#d98e5c
+default-timeout=0

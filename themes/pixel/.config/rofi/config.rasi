@@ -1,0 +1,159 @@
+configuration {
+    modi: "drun,window,shouts:~/.config/rofi/scripts/shouts.sh,keys:~/.config/rofi/scripts/keys.sh";
+    show-icons: false;
+    display-drun: "RUN";
+    display-window: "WINDOWS";
+    display-shouts: "SHOUTS";
+    display-keys: "KEYS";
+    drun-display-format: "{name}";
+    window-format: "{w} · {c}";
+    sidebar-mode: false;
+    font: "Silkscreen 10";
+    terminal: "wezterm";
+    matching: "normal";
+    sort: true;
+    case-sensitive: false;
+    cycle: true;
+    click-to-exit: true;
+    kb-cancel: "Escape";
+}
+
+/* The Book of Fate, pixel edition: a hard 2px plate with a baked masthead. */
+* {
+    font: "Silkscreen 10";
+    background-color: transparent;
+    text-color: #8b99a5;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+window {
+    width: 760px;
+    height: 560px;
+    location: center;
+    anchor: center;
+    x-offset: 0;
+    y-offset: 0;
+    border: 0;
+    background-color: #0a1218;
+    background-image: url("journal.png", width);
+    padding: 0;
+}
+
+mainbox {
+    padding: 176px 46px 52px 46px;
+    spacing: 0;
+    children: [ inputbar, listview, mode-switcher ];
+}
+
+inputbar {
+    margin: 8px 0px 0px 0px;
+    background-color: #101c23;
+    border: 2px;
+    border-color: #2f3f4a;
+    padding: 8px;
+    spacing: 8px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    content: ">";
+    text-color: #c9a86a;
+    font-family: "Silkscreen";
+}
+
+entry {
+    text-color: #e6dccb;
+    placeholder: "TYPE";
+    placeholder-color: #2f3f4a;
+}
+
+listview {
+    margin: 8px 0px 0px 0px;
+    columns: 1;
+    lines: 7;
+    spacing: 2px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 8px 10px;
+    spacing: 8px;
+    border: 0px 0px 1px 0px;
+    border-color: #1a2630;
+    text-color: #e6dccb;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: #e6dccb;
+}
+
+element alternate.normal {
+    background-color: #101c23;
+    text-color: #c0c7c8;
+}
+
+element selected.normal {
+    background-color: #c9a86a;
+    text-color: #070b0f;
+    border-color: #b8975a;
+}
+
+element selected.active {
+    background-color: #b8975a;
+    text-color: #070b0f;
+}
+
+element selected.urgent {
+    background-color: #d98e5c;
+    text-color: #070b0f;
+}
+
+element-text {
+    text-color: #e6dccb;
+    vertical-align: 0.5;
+}
+
+element-text selected.normal {
+    text-color: #070b0f;
+}
+
+element-text selected.active {
+    text-color: #070b0f;
+}
+
+element-text selected.urgent {
+    text-color: #070b0f;
+}
+
+element-icon {
+    size: 16px;
+    background-color: transparent;
+}
+
+mode-switcher {
+    orientation: horizontal;
+    spacing: 2px;
+    padding: 8px 0px 0px 0px;
+    border: 2px 0px 0px 0px;
+    border-color: #2f3f4a;
+}
+
+button {
+    padding: 8px;
+    expand: true;
+    text-color: #8b99a5;
+    background-color: transparent;
+    border: 0;
+    font-family: "Silkscreen";
+}
+
+button selected {
+    text-color: #070b0f;
+    background-color: #c9a86a;
+    border: 0;
+}

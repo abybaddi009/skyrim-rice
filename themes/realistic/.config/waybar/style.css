@@ -1,0 +1,139 @@
+/* SKYRIM RICE · REALISTIC · waybar — parchment strip over dark steel */
+* {
+    font-family: "Cinzel", "EB Garamond", "Noto Serif", serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: linear-gradient(180deg, rgba(13, 16, 21, 0.20) 0%, rgba(16, 20, 26, 0.92) 100%);
+    border-bottom: 1px solid #b8975a;
+    color: #d8cfc0;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    padding: 0 14px;
+}
+
+/* Workspaces: roman numerals, gold when focused */
+#workspaces button {
+    padding: 0 9px;
+    margin: 4px 2px;
+    color: #5f6f7a;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#workspaces button.active {
+    color: #c9a86a;
+    border-bottom: 2px solid #b8975a;
+}
+
+#workspaces button:hover {
+    color: #e6dccb;
+    background: rgba(139, 153, 165, 0.12);
+}
+
+#workspaces button.urgent {
+    color: #d98e5c;
+    border-bottom-color: #d98e5c;
+}
+
+/* Center */
+#custom-skyrim {
+    color: #b8975a;
+    font-size: 12px;
+    letter-spacing: 4px;
+    padding: 0 10px;
+}
+
+#custom-keys {
+    color: #b8975a;
+    padding: 0 7px;
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+#custom-keys:hover {
+    color: #e6dccb;
+    background: rgba(139, 153, 165, 0.12);
+}
+
+#custom-skyrim-date {
+    color: #8b99a5;
+    letter-spacing: 2px;
+}
+
+#clock {
+    color: #e6dccb;
+    letter-spacing: 2px;
+    padding: 0 10px;
+}
+
+/* Right */
+#custom-media,
+#pulseaudio,
+#network,
+#battery,
+#tray {
+    padding: 0 10px;
+    color: #8b99a5;
+}
+
+#battery.warning {
+    color: #d98e5c;
+}
+
+#battery.critical {
+    color: #c46a5a;
+}
+
+/* Tray: a satchel hung off the compass, not a row of loose icons. */
+#tray {
+    margin-left: 10px;
+    padding: 0 10px;
+    border-left: 1px solid #b8975a;
+    background: transparent;
+}
+
+#tray > .passive {
+    opacity: 0.52;
+}
+
+#tray > .active {
+    opacity: 1.0;
+}
+
+#tray > .needs-attention {
+    color: #d98e5c;
+}
+
+#tray button:hover {
+    background: rgba(184, 151, 90, 0.16);
+}
+
+#tray image {
+    padding: 0 2px;
+}
+
+#tray menu {
+    background-color: #0a1218;
+    border: 1px solid #b8975a;
+    border-radius: 0;
+    color: #d8cfc0;
+}
+
+#tray menu menuitem {
+    padding: 5px 14px;
+    color: #d8cfc0;
+}
+
+#tray menu menuitem:hover {
+    background-color: #c9a86a;
+    color: #0a1218;
+}

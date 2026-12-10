@@ -1,0 +1,96 @@
+// SKYRIM RICE · REALISTIC · waybar
+{
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "spacing": 4,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+
+    "modules-left": ["hyprland/workspaces", "custom/keys"],
+    "modules-center": ["custom/skyrim"],
+    "modules-right": ["custom/skyrim-date", "clock", "custom/media", "pulseaudio", "network", "battery", "tray"],
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "on-click": "activate",
+        "all-outputs": true,
+        "format-icons": {
+            "1": "I",
+            "2": "II",
+            "3": "III",
+            "4": "IV",
+            "5": "V",
+            "6": "VI",
+            "7": "VII",
+            "8": "VIII",
+            "default": "·"
+        },
+        "persistent-workspaces": {
+            "*": 8
+        }
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip": false
+    },
+
+    "custom/skyrim": {
+        "format": "SKYRIM",
+        "tooltip": false
+    },
+
+    "custom/keys": {
+        "format": "?",
+        "tooltip": true,
+        "tooltip-format": "Keybindings — SUPER + Shift + K",
+        "on-click": "rofi -show keys"
+    },
+
+    "custom/skyrim-date": {
+        "format": "{text}",
+        "tooltip": false,
+        "interval": 60,
+        "exec": "$HOME/.config/waybar/scripts/skyrim-date.py"
+    },
+
+    "custom/media": {
+        "exec": "$HOME/.config/waybar/scripts/media.sh",
+        "exec-if": "playerctl status",
+        "interval": 2,
+        "format": "{text}",
+        "max-length": 30,
+        "on-click": "playerctl play-pause",
+        "tooltip": false
+    },
+
+    "pulseaudio": {
+        "format": "VOL {volume}%",
+        "format-muted": "MUTE",
+        "tooltip": false
+    },
+
+    "network": {
+        "format-wifi": "NET {essid}",
+        "format-ethernet": "WIRED",
+        "format-disconnected": "OFFLINE",
+        "tooltip": false
+    },
+
+    "battery": {
+        "format": "BAT {capacity}%",
+        "format-charging": "BAT {capacity}% +",
+        "states": {
+            "warning": 20,
+            "critical": 10
+        },
+        "interval": 30
+    },
+
+    "tray": {
+        "icon-size": 14,
+        "spacing": 8
+    }
+}

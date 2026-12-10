@@ -1,0 +1,172 @@
+configuration {
+    modi: "drun,window,shouts:~/.config/rofi/scripts/shouts.sh,keys:~/.config/rofi/scripts/keys.sh";
+    show-icons: false;
+    display-drun: "RUN";
+    display-window: "WINDOWS";
+    display-shouts: "SHOUTS";
+    display-keys: "KEYS";
+    drun-display-format: "{name}";
+    window-format: "{w} · {c}";
+    sidebar-mode: false;
+    font: "EB Garamond 16";
+    terminal: "wezterm";
+    matching: "normal";
+    sort: true;
+    case-sensitive: false;
+    cycle: true;
+    click-to-exit: true;
+    kb-cancel: "Escape";
+}
+
+/* The Book of Fate: one heavy panel, a bronze rule, and a stone channel.
+   Panel frame: AI-generated, colour-graded, see PROMPTS.md. */
+* {
+    font: "EB Garamond 16";
+    background-color: transparent;
+    text-color: #8b99a5;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+}
+
+window {
+    width: 860px;
+    height: 650px;
+    location: center;
+    anchor: center;
+    x-offset: 0;
+    y-offset: 0;
+    border: 1px;
+    border-color: #b8975a;
+    background-color: #0a1218;
+    background-image: url("journal.png", width);
+    padding: 0;
+}
+
+mainbox {
+    padding: 138px 50px 68px 50px;
+    spacing: 0;
+    children: [ inputbar, listview, mode-switcher ];
+}
+
+inputbar {
+    margin: 0px;
+    background-color: #101c23;
+    border: 1px;
+    border-color: #2f3f4a;
+    padding: 11px 15px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    content: "✦";
+    font: "Cinzel 18";
+    text-color: #c9a86a;
+    padding: 0px 4px 0px 0px;
+}
+
+entry {
+    font: "EB Garamond 17";
+    text-color: #e6dccb;
+    placeholder: "Seek your fate...";
+    placeholder-color: #5f6f7a;
+}
+
+listview {
+    margin: 10px 0px 0px 0px;
+    columns: 1;
+    lines: 7;
+    spacing: 2px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 9px 13px;
+    spacing: 8px;
+    border: 0px 0px 1px 0px;
+    border-color: #1a2630;
+    text-color: #d8cfc0;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: #e6dccb;
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color: #d8cfc0;
+}
+
+element selected.normal {
+    background-color: #10202aee;
+    text-color: #c9a86a;
+    border-color: #c9a86a;
+    border: 0px 0px 1px 4px;
+}
+
+element selected.active {
+    background-color: #10202aee;
+    text-color: #c9a86a;
+    border-color: #b8975a;
+    border: 0px 0px 1px 4px;
+}
+
+element selected.urgent {
+    background-color: #24130c;
+    text-color: #d98e5c;
+    border-color: #d98e5c;
+    border: 0px 0px 1px 4px;
+}
+
+element-text {
+    font: "EB Garamond 16";
+    text-color: #e6dccb;
+    vertical-align: 0.5;
+}
+
+element-text selected.normal {
+    text-color: #c9a86a;
+}
+
+element-text selected.active {
+    text-color: #c9a86a;
+}
+
+element-text selected.urgent {
+    text-color: #d98e5c;
+}
+
+element-icon {
+    size: 18px;
+    background-color: transparent;
+}
+
+mode-switcher {
+    orientation: horizontal;
+    spacing: 2px;
+    padding: 12px 0px 0px 0px;
+    border: 1px 0px 0px 0px;
+    border-color: #2f3f4a;
+}
+
+button {
+    padding: 10px 14px;
+    expand: true;
+    text-color: #8b99a5;
+    background-color: transparent;
+    border: 0;
+    font-family: "Cinzel";
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+button selected {
+    text-color: #c9a86a;
+    background-color: transparent;
+    border: 0px 0px 2px 0px;
+    border-color: #b8975a;
+}

@@ -1,0 +1,10 @@
+[
+  { "id": 1, "hold": "WHITERUN",   "scene": "tundra",   "compass": "N"  },
+  { "id": 2, "hold": "MORTHAL",    "scene": "marsh",    "compass": "NE" },
+  { "id": 3, "hold": "FALKREATH",  "scene": "pine",     "compass": "E"  },
+  { "id": 4, "hold": "SOLITUDE",   "scene": "coast",    "compass": "SE" },
+  { "id": 5, "hold": "WINDHELM",   "scene": "volcanic", "compass": "S"  },
+  { "id": 6, "hold": "RIFTEN",     "scene": "autumn",   "compass": "SW" },
+  { "id": 7, "hold": "MARKARTH",   "scene": "stone",    "compass": "W"  },
+  { "id": 8, "hold": "WINTERHOLD", "scene": "glacier",  "compass": "NW" }
+]

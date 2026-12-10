@@ -1,0 +1,21 @@
+# ~/.config/mako/config - Skyrim RICE
+# parchment on dark steel, bronze rule, square corners.
+
+font=EB Garamond 11
+background-color=#1a2630f2
+text-color=#e6dccb
+border-color=#b8975a
+border-size=2
+border-radius=0
+width=360
+height=140
+margin=12
+padding=12
+anchor=top-right
+default-timeout=6000
+max-visible=4
+layer=overlay
+
+[urgency=critical]
+border-color=#d98e5c
+default-timeout=0
