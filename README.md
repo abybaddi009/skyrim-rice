@@ -8,6 +8,9 @@ Two Skyrim-flavoured Hyprland rices, one repo:
   Silkscreen type, hard 2px frames, a pixel compass bar, pixel hold art, and
   a framed tray with pixel icons for common applets.
 
+Both passes carry GTK 3/4 and Qt 5/6 chrome, themed cursors, Starship and
+Fastfetch colours, a mako OSD, clipboard history, and screenshots.
+
 Hyprland 0.57 Lua config; Wayland only. Design intent, surface specs, and
 verification: [SPEC.md](SPEC.md).
 
@@ -23,9 +26,10 @@ verification: [SPEC.md](SPEC.md).
 
 The installer copies one theme into `~/.config`, stores **both** themes under
 `~/.config/skyrim-rice/themes`, installs the bundled fonts into
-`~/.local/share/fonts`, and writes the active theme to
-`~/.config/skyrim-rice/theme`. Existing `hypr`, `rofi`, `waybar`, `mako`, and
-`wezterm` directories are replaced; back them up first.
+`~/.local/share/fonts`, both cursor themes into `~/.local/share/icons`, and
+writes the active theme to `~/.config/skyrim-rice/theme`. Existing `hypr`,
+`rofi`, `waybar`, `mako`, `wezterm`, `gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`,
+`starship.toml`, and `fastfetch` are replaced; back them up first.
 
 Switch later without the repo:
 
@@ -41,8 +45,9 @@ Packages (Arch):
 
 ```sh
 sudo pacman -S --needed hyprland waybar hyprpaper hyprlock hypridle rofi \
-  wezterm grim slurp wl-clipboard mako playerctl wireplumber pipewire \
-  papirus-icon-theme python noto-fonts
+  wezterm grim slurp wl-clipboard cliphist mako libnotify \
+  playerctl wireplumber pipewire brightnessctl \
+  qt5ct qt6ct papirus-icon-theme python noto-fonts starship fastfetch
 ```
 
 Fonts are bundled, so the Nerd Font package is optional: Silkscreen, Cinzel,
@@ -54,11 +59,19 @@ EB Garamond, and JetBrains Mono are copied from `assets/fonts/`.
 |---|---|
 | `themes/realistic/` | serif theme: Hyprland, bar, rofi, mako, WezTerm, lock, wallpaper |
 | `themes/pixel/` | pixel theme: same surfaces, Silkscreen, 16-colour art |
+| `themes/*/.config/gtk-*` | GTK 3/4 CSS and settings per pass |
+| `themes/*/.config/qt*ct` | Qt 5/6 colour schemes and fonts per pass |
+| `themes/*/assets/cursors/` | Xcursor sets `skyrim-realistic`, `skyrim-pixel` |
+| `assets/cursors/LICENSE` | CC BY attribution for the cursor art |
 | `assets/fonts/` | Silkscreen + Cinzel + EB Garamond + JetBrains Mono (SIL OFL) |
 | `assets/holds.json` | workspace → hold → scene map |
 | `scripts/make_wallpaper.py` | procedural fallback for the eight realistic scenes |
 | `scripts/make_pixel_art.py` | generates the pixel theme's wallpapers and lock word wall |
 | `scripts/make_pixel_icons.py` | generates the 16x16 pixel tray icon overrides |
+| `scripts/make_cursors.py` | converts the CC BY cursor art into both Xcursor themes |
+| `scripts/osd.sh` | volume / mic / brightness OSD through mako |
+| `scripts/clipboard.sh` | cliphist history in the rofi journal |
+| `scripts/screenshot.sh` | region, full-screen, and saved screenshots |
 | `scripts/make_lock_art.py` | composites the realistic lock art per hold |
 | `scripts/import_generated.py` | maps art in `generated/` onto the realistic contract |
 | `scripts/hold.py` | names the active hold, swaps its wallpaper, points the lock at its scene |
@@ -79,6 +92,7 @@ EB Garamond, and JetBrains Mono are copied from `assets/fonts/`.
 | `SUPER` + `Shift` + `R` | rofi shouts (lock, suspend, logout, reboot) |
 | `SUPER` + `Shift` + `K` | keybindings page (or click the `?` on the bar) |
 | `SUPER` + `Shift` + `T` | switch realistic ↔ pixel |
+| `SUPER` + `Shift` + `V` | clipboard history in rofi |
 | `SUPER` + `L` | lock screen |
 | `SUPER` + `Q` / `M` | close window / exit Hyprland |
 | `SUPER` + `F` | fullscreen |
@@ -88,6 +102,25 @@ EB Garamond, and JetBrains Mono are copied from `assets/fonts/`.
 | `SUPER` + `S` / `Shift` + `S` | scratchpad / send to scratchpad |
 | `SUPER` + arrows | focus / `Shift` moves |
 | `Print` | region screenshot → clipboard |
+| `Shift` + `Print` | full screenshot → clipboard |
+| `SUPER` + `Print` | save screenshot to `~/Pictures/Screenshots` |
+
+## App chrome
+
+GTK 3/4 and Qt 5/6 apps get the pass palette and type through per-theme
+configs. The session sets `XCURSOR_THEME`, `QT_QPA_PLATFORMTHEME=qt5ct`,
+`QT_QPA_PLATFORMTHEME_QT6=qt6ct`, and `GTK_THEME=Adwaita:dark`; new windows
+pick up a live switch. Already-running GTK/Qt apps keep their old colours
+until restarted — a toolkit reload is outside the compositor's control.
+
+If a desktop XSETTINGS daemon is still running (for example, after launching
+this session from KDE), it can override the GTK theme and font from
+`settings.ini`; the per-theme CSS still loads. A native Hyprland login has no
+XSETTINGS daemon and uses the files directly.
+
+The display manager runs before the session and is not themed. Stock Hyprland
+borders, not client-side decorations, frame windows; custom titlebars need a
+plugin or compositor patch.
 
 ## Tray
 Waybar's tray gets a 2px bronze frame, a square hover state, and a
@@ -174,6 +207,10 @@ transparent over the live desktop.
   320x200 scenes, 8x nearest-neighbour, 16 colours, no game assets.
 - `python3 scripts/make_pixel_icons.py` rebuilds the 16x16 tray icon
   overrides in `themes/pixel/.config/waybar/icons/`.
+- `python3 scripts/make_cursors.py` converts the CC BY Skyrim cursor art into
+  `skyrim-realistic` and `skyrim-pixel`. The pixel set quantises to the
+  16-colour palette and thresholds alpha; animated cursors keep their frames
+  and timing. Source attribution: `assets/cursors/LICENSE`.
 - `python3 scripts/make_lock_art.py` rebuilds all eight realistic lock
   composites. It overwrites `themes/realistic/assets/lock/lock-*.png`.
 - Do not run a procedural generator after importing generated art unless you
@@ -199,5 +236,18 @@ gold · `#6fd0b8` teal · `#3e8f8a` deep teal · `#d98e5c` ember · `#8a452a` ru
 - Realistic lock follows hold 4 (coast); pixel lock follows the live desktop.
 - `hyprctl configerrors` empty and WezTerm runtime config errors empty in the
   nested runs.
+- A throwaway XDG install and live switch of both themes complete without
+  errors; `holds.json`, Waybar helpers, GTK/Qt config, Starship/Fastfetch and
+  both cursor themes survive the swap.
+- GTK4 reports `Silkscreen 10`, `skyrim-pixel`, dark mode and `Adwaita` from
+  the installed settings in a clean nested session; GTK3 and GTK4 both load
+  the theme CSS through `Gtk.CssProvider` with no parse errors.
+- `libXcursor` loads all 55 cursor names in both themes; `qt5ct`/`qt6ct` load
+  the 21-colour schemes through configparser.
+- CLI helpers exercised with stubbed `wpctl`, `brightnessctl`, `grim`,
+  `slurp`, `cliphist`, `rofi`, `wl-copy` and `notify-send`: OSD, clipboard
+  history and region/full/save screenshots behave as documented.
 - The VM sample is historical and was not re-run for this pass; the container
-  render is the current visual contract.
+  render is the current visual contract. The nested chrome run mapped GTK3 and
+  Qt6 windows but KDE's capture returned a black nested buffer, so chrome is
+  verified by runtime settings/CSS load and the CLI harness, not a screenshot.
