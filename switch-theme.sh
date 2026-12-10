@@ -43,21 +43,24 @@ cp -a "$STORE/themes/$THEME/.config/fastfetch" "$CONFIG/fastfetch"
 mkdir -p "$ICONS"
 cp -a "$STORE/themes/"*/assets/cursors/. "$ICONS/"
 
-mkdir -p "$CONFIG/rofi/scripts"
+mkdir -p "$CONFIG/rofi/scripts" "$CONFIG/waybar/scripts"
 cp -a "$rofi_scripts/." "$CONFIG/rofi/scripts/"
-if [ -d "$STORE/scripts" ]; then
-    cp -a "$STORE/scripts/." "$CONFIG/rofi/scripts/"
-fi
-chmod +x "$CONFIG/rofi/scripts/keys.sh" "$CONFIG/rofi/scripts/shouts.sh" 2>/dev/null || true
+cp "$STORE/scripts/hold.py" "$STORE/scripts/skyrim-date.py" "$STORE/scripts/media.sh" \
+    "$CONFIG/waybar/scripts/"
+chmod +x "$CONFIG/rofi/scripts/keys.sh" "$CONFIG/rofi/scripts/shouts.sh" \
+         "$CONFIG/waybar/scripts/hold.py" "$CONFIG/waybar/scripts/skyrim-date.py" \
+         "$CONFIG/waybar/scripts/media.sh" 2>/dev/null || true
 
 # Waybar does not shell-expand tray icon paths.
-sed -i "s|\$HOME|$HOME|g" "$CONFIG/waybar/config.jsonc"
+sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"
+sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/qt5ct/qt5ct.conf" "$CONFIG/qt6ct/qt6ct.conf"
 
 mkdir -p "$CONFIG/hypr/wallpapers"
 rm -f "$CONFIG/hypr/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"*.svg
 cp "$STORE/themes/$THEME/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
 rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
 cp "$STORE/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
+cp "$STORE/holds.json" "$CONFIG/hypr/holds.json"
 if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
   ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
 fi

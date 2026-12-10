@@ -34,7 +34,8 @@ for dir in hypr rofi waybar mako wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
 done
 
 # Waybar does not shell-expand tray icon paths.
-sed -i "s|\$HOME|$HOME|g" "$CONFIG/waybar/config.jsonc"
+sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"
+sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/qt5ct/qt5ct.conf" "$CONFIG/qt6ct/qt6ct.conf"
 
 # Shell files live beside the config directories, not inside one.
 rm -f "$CONFIG/starship.toml"
@@ -57,12 +58,15 @@ if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
   ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
 fi
 cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
+cp "$ROOT/assets/holds.json" "$STORE/holds.json"
 
 say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
 cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
    "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" "$ROOT/scripts/screenshot.sh" \
    "$STORE/scripts/"
+cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
+    "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$CONFIG/waybar/scripts/"
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
@@ -76,6 +80,9 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
          "$STORE/scripts/screenshot.sh" \
+         "$STORE/scripts/hold.py" \
+         "$STORE/scripts/skyrim-date.py" \
+         "$STORE/scripts/media.sh" \
          "$STORE/switch-theme.sh"
 printf '%s\n' "$THEME" > "$STORE/theme"
 
@@ -89,7 +96,7 @@ cat <<EOF
 
 Done: $THEME. Required packages (Arch):
   hyprland waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
-  wl-clipboard cliphist mako playerctl wireplumber pipewire
+  wl-clipboard cliphist mako libnotify brightnessctl playerctl wireplumber pipewire
   qt5ct qt6ct papirus-icon-theme noto-fonts python
   starship fastfetch
 
