@@ -1,4 +1,4 @@
-/* Pixel keybindings page: same journal language, keyboard masthead. */
+/* Pixel keybindings page: same stone material as the window frame. */
 @theme "config.rasi"
 
 configuration {
@@ -23,13 +23,13 @@ window {
     x-offset: 0;
     y-offset: 0;
     border: 0;
-    background-color: #0a1218;
-    background-image: url("keys.png", width);
+    background-color: #070b0f;
+    background-image: none;
     padding: 0;
 }
 
 mainbox {
-    padding: 180px 48px 42px 48px;
+    padding: 24px 24px 24px 24px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }
@@ -38,7 +38,7 @@ inputbar {
     margin: 0;
     background-color: #101c23;
     border: 2px;
-    border-color: #2f3f4a;
+    border-color: #7f989c;
     padding: 8px;
     spacing: 8px;
     children: [ prompt, entry ];
@@ -62,14 +62,14 @@ listview {
     lines: 8;
     spacing: 2px;
     scrollbar: false;
-    background-color: transparent;
+    background-color: #070b0f;
 }
 
 element {
     padding: 6px 10px;
     spacing: 8px;
     border: 0 0 1px 0;
-    border-color: #1a2630;
+    border-color: #7f989c;
     text-color: #e6dccb;
 }
 
@@ -86,7 +86,7 @@ element alternate.normal {
 element selected.normal {
     background-color: #c9a86a;
     text-color: #070b0f;
-    border-color: #b8975a;
+    border-color: #7f989c;
 }
 
 element-text {
@@ -103,7 +103,7 @@ mode-switcher {
     spacing: 2px;
     padding: 8px 0 0 0;
     border: 2px 0 0 0;
-    border-color: #2f3f4a;
+    border-color: #7f989c;
 }
 
 button {

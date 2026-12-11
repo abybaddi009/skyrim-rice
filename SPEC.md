@@ -18,7 +18,8 @@ The repo ships two passes over that mythos:
 
 - **realistic** — serif lettering, painted hold landscapes, a stone word wall.
 - **pixel** — Silkscreen lettering, 16 colours, a 320x200 scene upscaled 8x,
-  hard 2px frames, and a pixel compass bar.
+  a stone window frame, a black bar in a 2px stone frame, and a pixel compass
+  bar.
 
 Both share the hold map, fonts, palette names, installer, and hold helper.
 Everything visible is typography, geometry, or generated art. No Bethesda
@@ -63,7 +64,8 @@ wallpapers, game audio, patching Hyprland.
 | `#1a2630` | slate — raised surfaces, tabs |
 | `#2f3f4a` | steel shadow — inactive borders, dividers |
 | `#8b99a5` | steel — inactive text, focus rings |
-| `#b8975a` | bronze — rules, frames |
+| `#7f989c` | stone — borders and bar frames |
+| `#b8975a` | bronze — text and selection accents |
 | `#c9a86a` | gold — active/accent text |
 | `#e6dccb` | parchment — primary text |
 | `#6fd0b8` | rune teal — rare magical accent |
@@ -87,10 +89,13 @@ are vector art, not a font.
 
 ### Geometry
 
-Square corners everywhere (radius 0). Borders 1–2px in realistic, 2px hard
-frames in pixel. Hairlines for separation, not boxes. Outer gaps 8–16px,
-inner padding 10–14px. Nothing overlaps; text never touches a border. Pixel
-geometry snaps to the 8px art grid where practical.
+Square corners everywhere (radius 0). Window edges are the generated 9-slice
+stone frame drawn by `imgborders` (source inset 307 of a 2048px image, drawn
+at 0.1 scale); the built-in border is transparent. Bars, trays, menus, and
+the launcher keep 1–2px hard rules in realistic and 2px hard frames in pixel.
+Hairlines for separation, not boxes. Outer gaps 8–16px, inner padding
+10–14px. Nothing overlaps; text never touches a border. Pixel geometry snaps
+to the 8px art grid where practical.
 
 ### Motion
 
@@ -120,7 +125,7 @@ anti-aliasing in pixel art.
 | Launcher | Carved journal plate, serif | Pixel journal, opaque slate |
 | Notifications | Garamond on steel | Silkscreen on slate |
 | Wallpaper | AI-painted 2560x1440 scenes | 320x200 scenes at 8x |
-| Corners | Square | Square, 2px hard frames |
+| Corners | Square | Square, stone window frame |
 
 | Surface | Motif | Mechanism | State |
 |---|---|---|---|
@@ -212,16 +217,16 @@ Intent: a menu with sections, not a search box.
   The page is deliberately read-only; selecting a row closes it.
   Sidebar mode presents the sections as a journal index; rows use an icon
   and a single-line label because rofi cannot render a two-line row.
-- Theme: rasi, parchment on steel, bronze hairline, blurred layer behind,
-  entry animation if the theme language allows it; otherwise accept the snap
-  and let the compositor fade the layer.
-- The realistic plate is a carved journal frame. Rofi 2.1.2 does not render
-  arbitrary custom text widgets, so the masthead, subtitle, and key hints are
-  engraved into the frame art; live rows, input, and mode buttons stay real
-  widgets. The frame's bronze/steel border and the selected-row gold channel
-  share one material language. The pixel launcher applies the same rule: its
-  AI-generated plate is quantised to 16 colours and the Silkscreen masthead is
-  baked into the art; only the rows, input, and mode buttons are live.
+- Theme: rasi, black fill inside the carved stone border, no blur, square.
+- The realistic plate is a managed XWayland rofi toplevel (`rofi -normal-window`,
+  floated, centered, and sized by the `rofi-journal` window rule), decorated by
+  the same imgborders frame as any window: the same stone edge as the window
+  frame, black ink interior. Live rows, input, and mode buttons stay real
+  widgets. The stone border and selected-row gold channel share one material
+  language. The pixel launcher uses the same stone frame with hard geometry and
+  Silkscreen rows. An override-redirect or layer-surface rofi is deliberately
+  skipped by the decoration system, which is why the wrapper forces a normal
+  toplevel.
 - Upgrade path: Quickshell QML if the launcher must animate, preview, or
   show thumbnails. Rofi cannot do any of those, and its script modes are
   synchronous.
@@ -233,8 +238,8 @@ with it.
 
 ### 4.5 Notifications — courier
 
-- Parchment text on steel, bronze rule, square. Critical urgency switches the
-  rule and icon to ember; normal stays bronze.
+- Parchment text on black, stone rule, square. Critical urgency switches the
+  rule and icon to ember; normal stays stone.
 - Grouping on, bounded visible count, sensible timeout, no image scaling.
 - Acceptance: normal and critical are visually distinct at a glance.
 
@@ -269,14 +274,14 @@ The pixel theme is a full parallel config, not a CSS skin:
 - Wallpapers are generated at 320x200 from a 16-colour palette and scaled 8x
   to 2560x1600. A 1280x800 target is exactly four screen pixels per source
   pixel; 16:9 outputs crop the 16:10 source.
-- The bar has solid 2px end-caps, block workspace cells, and a compact
-  compass; notifications are opaque slate panels. The tray sits in a 2px
-  bronze frame; common app IDs map to 16x16 pixel icons, and its menu uses
-  the same Silkscreen/square-border language. Unknown SNI icons stay as the
-  application supplies them.
-- Rofi uses the same rasi structure with square 2px borders and no
-  transparency. Its launcher plate is a pixel-art frame with the masthead
-  baked in, quantised to the same 16-colour palette.
+- The bar is a black strip with a 1px stone bottom edge, solid end-caps,
+  block workspace cells, and a compact compass; notifications are black
+  panels with stone rules. The tray sits in a 2px stone frame; common app IDs
+  map to 16x16 pixel icons, and its menu is black with the same stone border.
+  Unknown SNI icons stay as the application supplies them.
+- Rofi uses the same rasi structure with the stone panel: black ink interior
+  drawn by the theme, stone border drawn by Hyprland around the toplevel, no
+  transparency; only the rows, input, and mode buttons are live.
 - The lock is transparent in the centre so the live session shows through.
 - Switch live with `SUPER+Shift+T`; both config trees stay installed.
 

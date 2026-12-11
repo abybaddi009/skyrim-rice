@@ -4,18 +4,28 @@
 --  Docs: https://wiki.hypr.land/
 -- =====================================================================
 
-local terminal   = "wezterm start --always-new-process"
-local menu       = "rofi -show drun"
-local windowMenu = "rofi -show window"
-local shouts     = "rofi -show shouts"
-local keys       = "rofi -show keys"
-local fileMgr    = "wezterm start --always-new-process -- ranger"
 local mainMod    = "SUPER"
 local configHome = os.getenv("XDG_CONFIG_HOME")
     or ((os.getenv("HOME") or "") .. "/.config")
+local helpers    = configHome .. "/skyrim-rice/scripts"
+local terminal   = helpers .. "/terminal.sh"
+local rofi       = configHome .. "/rofi/scripts/rofi-x11.sh"
+local menu       = rofi .. " -show drun"
+local windowMenu = rofi .. " -show window"
+local shouts     = rofi .. " -show shouts"
+local keys       = rofi .. " -show keys"
+local fileMgr    = helpers .. "/terminal.sh -- ranger"
 local hold       = configHome .. "/waybar/scripts/hold.py"
 local themeSwitch = configHome .. "/skyrim-rice/switch-theme.sh"
-local helpers   = configHome .. "/skyrim-rice/scripts"
+
+local function is_plugin_loaded(name)
+    for _, plugin in pairs(hl.get_loaded_plugins()) do
+        if plugin.name == name then
+            return true
+        end
+    end
+    return false
+end
 
 -------------------
 ---- AUTOSTART ----
@@ -26,6 +36,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("command -v mako >/dev/null 2>&1 && mako")
+    hl.exec_cmd("command -v nm-applet >/dev/null 2>&1 && nm-applet --indicator")
+    hl.exec_cmd("command -v blueman-applet >/dev/null 2>&1 && blueman-applet")
     hl.exec_cmd(helpers .. "/clipboard.sh watch")
     hl.exec_cmd(hold .. " --reapply")
 end)
@@ -68,14 +80,14 @@ hl.monitor({
 
 hl.config({
     general = {
-        gaps_in  = 5,
-        gaps_out = 12,
+        gaps_in  = 0,
+        gaps_out = 0,
 
-        border_size = 2,
+        border_size = 0,
 
         col = {
-            active_border   = "rgba(8b99a5ff)",
-            inactive_border = "rgba(3a4a55ff)",
+            active_border   = "rgba(00000000)",
+            inactive_border = "rgba(00000000)",
         },
 
         resize_on_border = true,
@@ -86,15 +98,12 @@ hl.config({
     decoration = {
         rounding = 0,
 
-        active_opacity   = 1.0,
-        inactive_opacity = 0.94,
+ active_opacity = 1.0,
+ inactive_opacity = 1.0,
 
-        shadow = {
-            enabled      = true,
-            range        = 22,
-            render_power = 3,
-            color        = 0x88000000,
-        },
+ shadow = {
+ enabled = false,
+ },
 
         blur = {
             enabled  = true,
@@ -108,6 +117,23 @@ hl.config({
         enabled = true,
     },
 })
+
+-- The grand frame is compositor-drawn by imgborders; the built-in border is
+-- transparent so the generated 9-slice stone frame is the only window edge.
+if is_plugin_loaded("imgborders") then
+    hl.config({
+        plugin = {
+            imgborders = {
+                image = configHome .. "/hypr/assets/grand-frame.png",
+                sizes = 307,
+                insets = 0,
+                scale = 0.1,
+                smooth = true,
+                blur = false,
+            },
+        },
+    })
+end
 
 -- Motion: heavy, deliberate, no bounce.
 hl.curve("nordic", { type = "bezier", points = { {0.22, 0.61}, {0.36, 1} } })
@@ -279,6 +305,18 @@ hl.window_rule({
     name  = "float-nm-connection-editor",
     match = { class = "^(nm-connection-editor)$" },
     float = true,
+})
+
+-- The journal is a managed XWayland toplevel (rofi -normal-window) so
+-- imgborders can decorate it with the same stone frame as every window.
+-- Float, center, size and dim around it like a launcher surface.
+hl.window_rule({
+    name  = "rofi-journal",
+    match = { class = "^Rofi$" },
+    float = true,
+    center = true,
+    size = "860 650",
+    dim_around = true,
 })
 
 ----------------

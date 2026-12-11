@@ -2,9 +2,9 @@
 # Opaque night panel, 2px bronze frame, Silkscreen text.
 
 font=Silkscreen 10
-background-color=#0a1218
+background-color=#0e1418
 text-color=#e6dccb
-border-color=#b8975a
+border-color=#7f989c
 border-size=2
 border-radius=0
 width=360

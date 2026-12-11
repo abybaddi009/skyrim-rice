@@ -5,7 +5,7 @@
 @define-color bg #0a1218;
 @define-color surface #101c23;
 @define-color raised #1a2630;
-@define-color border #b8975a;
+@define-color border #7f989c;
 @define-color border_dim #2f3f4a;
 @define-color fg #e6dccb;
 @define-color muted #8b99a5;
@@ -245,4 +245,111 @@ scale slider {
     min-height: 12px;
     border: 2px solid @border;
     background-color: @fg;
+}
+
+/* Applet windows: connection editor, Bluetooth manager, mixer. */
+dialog,
+messagedialog,
+window.dialog {
+    background-color: @bg;
+    color: @fg;
+    border: 2px solid @border;
+}
+
+dialog .dialog-action-area,
+messagedialog .dialog-action-area {
+    padding: 6px;
+    background-color: @surface;
+    border-top: 2px solid @border_dim;
+}
+
+frame,
+frame > border {
+    border: 2px solid @border_dim;
+    background-color: @surface;
+}
+
+treeview.view,
+list,
+listview {
+    background-color: @surface;
+    color: @fg;
+}
+
+treeview.view header button {
+    background-color: @raised;
+    color: @muted;
+    border-color: @border_dim;
+}
+
+treeview.view:selected,
+list row:selected,
+listview > row:selected {
+    background-color: @accent;
+    color: @bg;
+}
+
+combobox button,
+combobox button.combo,
+combobox cellview {
+    background-color: @surface;
+    color: @fg;
+    border: 2px solid @border_dim;
+}
+
+switch {
+    background-color: @raised;
+    border: 2px solid @border_dim;
+}
+
+switch:checked {
+    background-color: @accent;
+    border-color: @border;
+}
+
+switch slider {
+    background-color: @fg;
+    border: 2px solid @border;
+}
+
+levelbar block.filled {
+    background-color: @accent;
+}
+
+levelbar block.empty {
+    background-color: @raised;
+}
+
+infobar {
+    background-color: @surface;
+    color: @fg;
+    border: 2px solid @border_dim;
+}
+
+paned > separator {
+    min-width: 2px;
+    min-height: 2px;
+    background-color: @border_dim;
+}
+
+toolbar {
+    background-color: @surface;
+    border-bottom: 2px solid @border_dim;
+}
+
+menu separator,
+popover separator {
+    min-height: 2px;
+    margin: 4px 6px;
+    background-color: @border_dim;
+}
+
+menuitem:disabled,
+modelbutton:disabled {
+    color: @muted;
+}
+
+menu arrow,
+popover arrow {
+    color: @border;
 }

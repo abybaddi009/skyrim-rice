@@ -8,8 +8,9 @@
 }
 
 window#waybar {
-    background: linear-gradient(180deg, rgba(13, 16, 21, 0.20) 0%, rgba(16, 20, 26, 0.92) 100%);
-    border-bottom: 1px solid #b8975a;
+    background: #070b0f;
+    border: none;
+    border-bottom: 1px solid #7f989c;
     color: #d8cfc0;
 }
 
@@ -31,7 +32,7 @@ window#waybar {
 
 #workspaces button.active {
     color: #c9a86a;
-    border-bottom: 2px solid #b8975a;
+    border-bottom: 2px solid #7f989c;
 }
 
 #workspaces button:hover {
@@ -85,6 +86,18 @@ window#waybar {
     color: #8b99a5;
 }
 
+#battery.full {
+    color: #b8975a;
+}
+
+#battery.charging {
+    color: #d98e5c;
+}
+
+#battery.plugged {
+    color: #d98e5c;
+}
+
 #battery.warning {
     color: #d98e5c;
 }
@@ -95,9 +108,15 @@ window#waybar {
 
 /* Tray: a satchel hung off the compass, not a row of loose icons. */
 #tray {
-    margin-left: 10px;
-    padding: 0 10px;
-    border-left: 1px solid #b8975a;
+    margin: 2px 0 2px 10px;
+    padding: 0 8px;
+    border: 2px solid #7f989c;
+    background: #0a1218;
+}
+
+#tray button {
+    padding: 2px;
+    border: 2px solid transparent;
     background: transparent;
 }
 
@@ -114,6 +133,7 @@ window#waybar {
 }
 
 #tray button:hover {
+    border-color: #7f989c;
     background: rgba(184, 151, 90, 0.16);
 }
 
@@ -122,18 +142,54 @@ window#waybar {
 }
 
 #tray menu {
-    background-color: #0a1218;
-    border: 1px solid #b8975a;
+    padding: 4px 0;
+    background-color: #070b0f;
+    border: 2px solid #7f989c;
     border-radius: 0;
-    color: #d8cfc0;
+    box-shadow: none;
+    color: #e6dccb;
+    font-family: "EB Garamond", "Cinzel", serif;
+    font-size: 13px;
+    letter-spacing: 0.5px;
 }
 
 #tray menu menuitem {
-    padding: 5px 14px;
-    color: #d8cfc0;
+    padding: 5px 16px;
+    color: #e6dccb;
 }
 
-#tray menu menuitem:hover {
+#tray menu menuitem:hover,
+#tray menu menuitem:selected {
     background-color: #c9a86a;
     color: #0a1218;
+}
+
+#tray menu menuitem:disabled {
+    color: #5f6f7a;
+}
+
+#tray menu separator {
+    min-height: 1px;
+    margin: 4px 8px;
+    background-color: #2f3f4a;
+}
+
+#tray menu arrow {
+    color: #7f989c;
+}
+
+#tray menu check,
+#tray menu radio {
+    color: #c9a86a;
+}
+
+tooltip {
+    background: #070b0f;
+    border: 2px solid #7f989c;
+    border-radius: 0;
+}
+
+tooltip label {
+    color: #e6dccb;
+    padding: 6px 8px;
 }

@@ -7,17 +7,21 @@
 #   OPENROUTER_API_KEY=... ./scripts/generate_image.sh PROMPT OUTPUT.png
 #   ./scripts/generate_image.sh --aspect 4:3 --resolution 1K PROMPT OUTPUT.png
 #
-# Optional flags: --aspect RATIO (default 4:3), --resolution 1K|2K|4K|8K.
+# Optional flags: --aspect RATIO (default 4:3), --resolution 1K|2K|4K|8K,
+# --background auto|transparent|opaque (default opaque; transparent for the
+# lock overlay).
 set -euo pipefail
 
 MODEL="${OPENROUTER_IMAGE_MODEL:-google/gemini-nano-banana-3}"
 ASPECT="4:3"
 RESOLUTION="2K"
+BACKGROUND="opaque"
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --aspect)     ASPECT="${2:?missing aspect}"; shift 2 ;;
         --resolution) RESOLUTION="${2:?missing resolution}"; shift 2 ;;
+        --background) BACKGROUND="${2:?missing background}"; shift 2 ;;
         -h|--help)
             sed -n '2,13p' "$0"
             exit 0
@@ -53,12 +57,13 @@ payload="$(jq -n \
     --arg prompt "$PROMPT" \
     --arg aspect "$ASPECT" \
     --arg resolution "$RESOLUTION" \
+    --arg background "$BACKGROUND" \
     '{
         model: $model,
         prompt: $prompt,
         aspect_ratio: $aspect,
         resolution: $resolution,
-        background: "opaque",
+        background: $background,
         n: 1,
         response_format: "b64_json"
     }')"

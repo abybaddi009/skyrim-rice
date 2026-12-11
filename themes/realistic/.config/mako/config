@@ -2,9 +2,9 @@
 # parchment on dark steel, bronze rule, square corners.
 
 font=EB Garamond 11
-background-color=#1a2630f2
+background-color=#0f1519f2
 text-color=#e6dccb
-border-color=#b8975a
+border-color=#7f989c
 border-size=2
 border-radius=0
 width=360

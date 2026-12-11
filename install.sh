@@ -59,11 +59,14 @@ if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
 fi
 cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
 cp "$ROOT/assets/holds.json" "$STORE/holds.json"
+mkdir -p "$CONFIG/hypr/assets"
+cp "$ROOT/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
 
 say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
 cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
    "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" "$ROOT/scripts/screenshot.sh" \
+   "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" \
    "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
@@ -80,6 +83,8 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
          "$STORE/scripts/screenshot.sh" \
+         "$STORE/scripts/terminal.sh" \
+    "$STORE/scripts/power.sh" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/skyrim-date.py" \
          "$STORE/scripts/media.sh" \
@@ -92,13 +97,31 @@ if compgen -G "$ROOT/assets/fonts/*.ttf" >/dev/null; then
     command -v fc-cache >/dev/null && fc-cache -f "$FONTS" >/dev/null
 fi
 
+say "Checking session binaries"
+missing=()
+for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm nm-applet blueman-applet pavucontrol cliphist; do
+    command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
+done
+if [ ${#missing[@]} -gt 0 ]; then
+    printf '  missing: %s\n' "${missing[*]}"
+    cat <<'EOF'
+  install with:
+    sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
+      wezterm grim slurp wl-clipboard cliphist mako libnotify brightnessctl \
+      playerctl network-manager-applet blueman pavucontrol
+EOF
+fi
+
 cat <<EOF
 
 Done: $THEME. Required packages (Arch):
-  hyprland waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
+  hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
   wl-clipboard cliphist mako libnotify brightnessctl playerctl wireplumber pipewire
+  network-manager-applet blueman pavucontrol
   qt5ct qt6ct papirus-icon-theme noto-fonts python
   starship fastfetch
+  Window-frame plugin: hyprpm update; hyprpm add https://codeberg.org/zacoons/imgborders; hyprpm enable imgborders
+  Optional terminal fallback: foot (the launcher tries it after WezTerm)
 
 Switch live between the installed themes with:
   ~/.config/skyrim-rice/switch-theme.sh next

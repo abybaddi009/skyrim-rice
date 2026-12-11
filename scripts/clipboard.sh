@@ -12,7 +12,7 @@ case "${1:-show}" in
                 exit 1
             }
         done
-        chosen="$(cliphist list | rofi -dmenu -i -theme "$CONFIG/rofi/config.rasi" -p "CLIPBOARD")" || exit 0
+        chosen="$(cliphist list | "$CONFIG/rofi/scripts/rofi-x11.sh" -dmenu -i -theme "$CONFIG/rofi/config.rasi" -p "CLIPBOARD")" || exit 0
         [ -n "$chosen" ] || exit 0
         printf '%s' "$chosen" | cliphist decode | wl-copy
         ;;

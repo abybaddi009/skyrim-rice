@@ -62,7 +62,7 @@
     "format": "?",
     "tooltip": true,
     "tooltip-format": "Keybindings — SUPER + Shift + K",
-    "on-click": "rofi -show keys -config $HOME/.config/rofi/keys.rasi"
+    "on-click": "$HOME/.config/rofi/scripts/rofi-x11.sh -show keys -config $HOME/.config/rofi/keys.rasi"
   },
 
   "custom/date": {
@@ -90,19 +90,26 @@
   "pulseaudio": {
     "format": "VOL {volume}%",
     "format-muted": "MUTE",
-    "tooltip": false
+    "tooltip": false,
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
   },
 
   "network": {
     "format-wifi": "NET {signalStrength}%",
     "format-ethernet": "WIRED",
     "format-disconnected": "OFFLINE",
-    "tooltip": false
+    "tooltip": false,
+    "on-click": "nm-connection-editor"
   },
 
   "battery": {
     "format": "BAT {capacity}%",
     "format-charging": "BAT {capacity}%+",
+    "format-full": "BAT {capacity}%",
+    "on-click": "$HOME/.config/skyrim-rice/scripts/power.sh",
     "states": {
       "warning": 20,
       "critical": 10
@@ -125,7 +132,8 @@
       "nm-applet": "$HOME/.config/waybar/icons/network.png",
       "syncthing": "$HOME/.config/waybar/icons/syncthing.png",
       "dropbox-client-*": "$HOME/.config/waybar/icons/dropbox.png",
-      "copyq": "$HOME/.config/waybar/icons/copyq.png"
+      "copyq": "$HOME/.config/waybar/icons/copyq.png",
+      "remmina-icon": "$HOME/.config/waybar/icons/satchel.png"
     }
   }
 }

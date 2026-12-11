@@ -17,9 +17,9 @@
 }
 
 window#waybar {
-    background: #0a1218;
-    border-top: 2px solid #101c23;
-    border-bottom: 2px solid #b8975a;
+    background: #070b0f;
+    border: none;
+    border-bottom: 1px solid #7f989c;
     color: #8b99a5;
 }
 
@@ -116,6 +116,10 @@ window#waybar {
     color: #6fd0b8;
 }
 
+#battery.full {
+    color: #b8975a;
+}
+
 #battery.charging {
     color: #6fd0b8;
 }
@@ -136,7 +140,7 @@ window#waybar {
 #tray {
     margin: 2px 0 2px 8px;
     padding: 0 4px;
-    border: 2px solid #b8975a;
+    border: 2px solid #7f989c;
     background: #0a1218;
 }
 
@@ -163,32 +167,56 @@ window#waybar {
 }
 
 #tray button:hover {
-    border-color: #b8975a;
+    border-color: #7f989c;
     background: #243640;
 }
 
 #tray menu {
-    background-color: #0a1218;
-    border: 2px solid #b8975a;
+    padding: 4px 0;
+    background-color: #070b0f;
+    border: 2px solid #7f989c;
     border-radius: 0;
-    color: #e6dccb;
-}
-
-#tray menu menuitem {
-    padding: 5px 10px;
+    box-shadow: none;
     color: #e6dccb;
     font-family: "Silkscreen", monospace;
     font-size: 10px;
 }
 
-#tray menu menuitem:hover {
+#tray menu menuitem {
+    padding: 5px 12px;
+    color: #e6dccb;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+}
+
+#tray menu menuitem:hover,
+#tray menu menuitem:selected {
     background-color: #c9a86a;
     color: #070b0f;
 }
 
+#tray menu menuitem:disabled {
+    color: #5f6f7a;
+}
+
+#tray menu separator {
+    min-height: 2px;
+    margin: 4px 6px;
+    background-color: #2f3f4a;
+}
+
+#tray menu arrow {
+    color: #7f989c;
+}
+
+#tray menu check,
+#tray menu radio {
+    color: #c9a86a;
+}
+
 tooltip {
     background: #0a1218;
-    border: 2px solid #b8975a;
+    border: 2px solid #7f989c;
     border-radius: 0;
     color: #e6dccb;
 }

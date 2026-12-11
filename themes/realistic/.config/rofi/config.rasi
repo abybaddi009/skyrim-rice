@@ -18,8 +18,9 @@ configuration {
     kb-cancel: "Escape";
 }
 
-/* The Book of Fate: one heavy panel, a bronze rule, and a stone channel.
-   Panel frame: AI-generated, colour-graded, see PROMPTS.md. */
+/* The Book of Fate: one heavy ink panel. Hyprland's imgborders plugin draws
+   the same carved stone frame around this window as it does around every
+   other window; see scripts/rofi-x11.sh and the rofi-journal window rule. */
 * {
     font: "EB Garamond 16";
     background-color: transparent;
@@ -37,15 +38,14 @@ window {
     anchor: center;
     x-offset: 0;
     y-offset: 0;
-    border: 1px;
-    border-color: #b8975a;
-    background-color: #0a1218;
-    background-image: url("journal.png", width);
+    border: 0;
+    background-color: #070b0f;
+    background-image: none;
     padding: 0;
 }
 
 mainbox {
-    padding: 138px 50px 68px 50px;
+    padding: 24px 24px 24px 24px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }
@@ -54,7 +54,7 @@ inputbar {
     margin: 0px;
     background-color: #101c23;
     border: 1px;
-    border-color: #2f3f4a;
+    border-color: #7f989c;
     padding: 11px 15px;
     spacing: 10px;
     children: [ prompt, entry ];
@@ -80,19 +80,19 @@ listview {
     lines: 7;
     spacing: 2px;
     scrollbar: false;
-    background-color: transparent;
+    background-color: #070b0f;
 }
 
 element {
     padding: 9px 13px;
     spacing: 8px;
     border: 0px 0px 1px 0px;
-    border-color: #1a2630;
+    border-color: #7f989c;
     text-color: #d8cfc0;
 }
 
 element normal.normal {
-    background-color: transparent;
+    background-color: #070b0f;
     text-color: #e6dccb;
 }
 
@@ -104,14 +104,14 @@ element alternate.normal {
 element selected.normal {
     background-color: #10202aee;
     text-color: #c9a86a;
-    border-color: #c9a86a;
+    border-color: #7f989c;
     border: 0px 0px 1px 4px;
 }
 
 element selected.active {
     background-color: #10202aee;
     text-color: #c9a86a;
-    border-color: #b8975a;
+    border-color: #7f989c;
     border: 0px 0px 1px 4px;
 }
 
@@ -150,7 +150,7 @@ mode-switcher {
     spacing: 2px;
     padding: 12px 0px 0px 0px;
     border: 1px 0px 0px 0px;
-    border-color: #2f3f4a;
+    border-color: #7f989c;
 }
 
 button {
@@ -168,5 +168,5 @@ button selected {
     text-color: #c9a86a;
     background-color: transparent;
     border: 0px 0px 2px 0px;
-    border-color: #b8975a;
+    border-color: #7f989c;
 }

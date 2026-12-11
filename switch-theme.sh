@@ -61,6 +61,8 @@ cp "$STORE/themes/$THEME/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
 rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
 cp "$STORE/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
 cp "$STORE/holds.json" "$CONFIG/hypr/holds.json"
+mkdir -p "$CONFIG/hypr/assets"
+cp "$STORE/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
 if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
   ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
 fi

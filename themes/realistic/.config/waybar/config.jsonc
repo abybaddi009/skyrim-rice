@@ -46,7 +46,7 @@
         "format": "?",
         "tooltip": true,
         "tooltip-format": "Keybindings — SUPER + Shift + K",
-        "on-click": "rofi -show keys"
+        "on-click": "$HOME/.config/rofi/scripts/rofi-x11.sh -show keys"
     },
 
     "custom/skyrim-date": {
@@ -69,19 +69,28 @@
     "pulseaudio": {
         "format": "VOL {volume}%",
         "format-muted": "MUTE",
-        "tooltip": false
+        "tooltip": false,
+        "on-click": "pavucontrol",
+        "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+        "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
     },
 
     "network": {
         "format-wifi": "NET {essid}",
         "format-ethernet": "WIRED",
         "format-disconnected": "OFFLINE",
-        "tooltip": false
+        "tooltip": false,
+        "on-click": "nm-connection-editor"
     },
 
     "battery": {
         "format": "BAT {capacity}%",
         "format-charging": "BAT {capacity}% +",
+        "format-full": "BAT {capacity}%",
+        "tooltip": true,
+        "tooltip-format": "BAT {capacity}% · {timeTo}",
+        "on-click": "$HOME/.config/skyrim-rice/scripts/power.sh",
         "states": {
             "warning": 20,
             "critical": 10
@@ -91,6 +100,22 @@
 
     "tray": {
         "icon-size": 14,
-        "spacing": 8
+        "spacing": 8,
+        "icons": {
+            "udiskie": "$HOME/.config/waybar/icons/udiskie.png",
+            "steam": "$HOME/.config/waybar/icons/steam.png",
+            "discord": "$HOME/.config/waybar/icons/discord.png",
+            "discord-canary": "$HOME/.config/waybar/icons/discord.png",
+            "TelegramDesktop": "$HOME/.config/waybar/icons/telegram.png",
+            "spotify": "$HOME/.config/waybar/icons/spotify.png",
+            "blueman": "$HOME/.config/waybar/icons/blueman.png",
+            "nm-applet": "$HOME/.config/waybar/icons/network.png",
+            "syncthing": "$HOME/.config/waybar/icons/syncthing.png",
+            "dropbox-client-*": "$HOME/.config/waybar/icons/dropbox.png",
+            "copyq": "$HOME/.config/waybar/icons/copyq.png",
+            "remmina-icon": "$HOME/.config/waybar/icons/satchel.png",
+            "volumeicon": "$HOME/.config/waybar/icons/volume.png",
+            "pasystray": "$HOME/.config/waybar/icons/volume.png"
+        }
     }
 }
