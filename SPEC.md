@@ -245,6 +245,8 @@ with it.
 - Parchment text on black, square. Realistic uses a 1px `border-image` cut
   from the frame (`stone-edge.png`); pixel uses a 2px solid steel rule.
   Critical urgency switches the rule and icon to ember; normal stays stone.
+- The GTK theme's global 1px accent outline is suppressed inside SwayNC;
+  only the stone rule marks a notification edge.
 - Grouping on, bounded visible count, sensible timeout, no image scaling.
 - Acceptance: normal and critical are visually distinct at a glance.
 

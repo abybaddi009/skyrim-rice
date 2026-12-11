@@ -29,6 +29,10 @@
 
 * {
   font-family: "Oswald", "Cinzel", sans-serif;
+  /* The GTK theme paints a 1px bronze focus outline on every widget; inside
+     SwayNC that ring sits just inside the notification's stone border. Only
+     a real focus ring is wanted, never the notification's edge. */
+  outline: none;
 }
 
 notificationwindow,

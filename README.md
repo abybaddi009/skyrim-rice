@@ -151,8 +151,9 @@ tooltips keep their 2px steel rules, and the launcher's outer edge is its
 journal plate, cut from the same frame. The battery and Bluetooth dialogs use
 a plain 9-slice of that frame instead of the journal cover. SwayNC
 notifications reuse the frame's inner lip as a 1px stone rule; critical
-urgency switches that rule to ember. Bronze survives as a text and selection
-accent, never as a panel border.
+urgency switches that rule to ember. The GTK theme's global 1px outline is
+disabled inside SwayNC, so the stone rule is the only notification edge.
+Bronze survives as a text and selection accent, never as a panel border.
 
 Because the plugin draws the decoration, it covers native Wayland clients:
 GTK, Qt, and WezTerm alike. XWayland clients are not decorated; rofi therefore
