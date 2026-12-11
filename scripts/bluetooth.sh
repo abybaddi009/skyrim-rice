@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bluetooth device selector in the journal. blueman's manager needs its applet
-# and does not take the compositor frame, so the bar opens this rofi menu: the
-# same floating journal plate as the rest of the session.
+# Bluetooth device selector. blueman's manager needs its applet and does not
+# take the compositor frame, so the bar opens this rofi menu in the same
+# managed XWayland frame as the rest of the session.
 set -euo pipefail
 
 rofi_theme="$HOME/.config/rofi/frame.rasi"

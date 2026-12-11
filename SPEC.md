@@ -286,11 +286,11 @@ The pixel theme is a full parallel config, not a CSS skin:
   panels with stone rules. The tray sits in a 2px steel frame; common app IDs
   map to 16x16 pixel icons, and its menu is black with the same steel border.
   Unknown SNI icons stay as the application supplies them.
-- Rofi uses the same rasi structure with the stone panel: black ink interior
-  drawn by the theme, stone edge from the per-theme journal plate inside the
-  XWayland toplevel, no transparency; only the rows, input, and mode buttons
-  are live. The launcher and session menus keep the journal cover; the battery
-  and Bluetooth dialogs use a plain 9-slice of the same stone frame.
+- Rofi runs as a managed XWayland toplevel decorated by imgborders. The
+  launcher and session menus draw the per-theme journal plate inside that
+  frame; the battery and Bluetooth dialogs are plain black plates, so the
+  compositor frame is their only edge. No transparency; only the rows, input,
+  and mode buttons are live.
 - The lock is transparent in the centre so the live session shows through.
 - Switch live with `SUPER+Shift+T`; both config trees stay installed.
 

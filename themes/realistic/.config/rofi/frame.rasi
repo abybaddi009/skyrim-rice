@@ -1,10 +1,10 @@
-/* Plain stone dialogs: the same 9-slice grand frame as native windows and the
-   Wi-Fi editor, without the journal cover's painted title. */
+/* Plain dialog plate: the managed XWayland window is decorated by imgborders,
+   so the window carries black ink only and no second rofi edge. */
 @import "config.rasi"
 
 window {
     background-color: #070b0f;
-    background-image: url("frame.png");
+    background-image: none;
 }
 
 mainbox {

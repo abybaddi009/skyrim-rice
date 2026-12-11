@@ -155,16 +155,13 @@ urgency switches that rule to ember. The GTK theme's global 1px outline is
 disabled inside SwayNC, so the stone rule is the only notification edge.
 Bronze survives as a text and selection accent, never as a panel border.
 
-Because the plugin draws the decoration, it covers native Wayland clients:
-GTK, Qt, and WezTerm alike. XWayland clients are not decorated; rofi therefore
-carries its own plate. Rofi runs through `scripts/rofi-x11.sh` as a managed
-XWayland toplevel instead of an override-redirect popup; the `rofi-journal`
-window rule floats, centers, and sizes it, and `rofi/journal.png` supplies the
-same carved edge inside the window. The launcher and session menus keep the
-journal cover; the battery and Bluetooth dialogs use `rofi/frame.png`, a plain
-9-slice of the same `grand-frame.png`, so they match native windows and the
-Wi-Fi editor. Without the plugin the built-in 2px border is the fallback;
-rofi keeps its plate.
+Because the plugin draws the decoration, it covers GTK, Qt, and WezTerm alike.
+Rofi runs through `scripts/rofi-x11.sh` as a managed XWayland toplevel, so
+imgborders decorates it too; the `rofi-journal` window rule floats, centers,
+and sizes it. The launcher and session menus draw the journal cover inside
+that frame. The battery and Bluetooth dialogs are plain black plates inside
+the same frame, with no second rofi edge. Without the plugin the built-in 2px
+border is the fallback.
 
 ## Tray
 Waybar's tray gets a 2px steel frame, a square hover state, and a themed

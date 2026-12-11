@@ -18,9 +18,9 @@ configuration {
     kb-cancel: "Escape";
 }
 
-/* The Book of Fate: one heavy ink panel. The journal plate carries the
-   same carved stone edge as the windows; rofi is an XWayland surface, so
-   the frame belongs to the plate, not to a compositor decoration. */
+/* The Book of Fate: one heavy ink panel. Rofi is a managed XWayland
+   toplevel decorated by imgborders; the journal plate is interior art,
+   not the window's edge. */
 * {
     font: "Oswald 14";
     background-color: transparent;
