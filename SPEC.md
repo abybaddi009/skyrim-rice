@@ -148,7 +148,10 @@ on a compass, not numbered buttons.
   battery, tray.
 - Active workspace: gold marker plus a hairline underline. Inactive: steel,
   no boxes. Urgent: ember.
-- Height 30–34px, single row, no inner cards, no module backgrounds.
+- Height 30-34px, single row, no inner cards, no module backgrounds.
+- The bottom rule is a 1px strip cut from the frame
+  (`scripts/make_stone_rule.py`); the tray, menu, and tooltip frames keep
+  their 2px steel rules.
 - Media module is mandatory: `playerctl` is already a dependency and unused.
 - Acceptance: fits 1280 logical px without overlap; active state updates
   within 100ms; no text truncation at 1024px.

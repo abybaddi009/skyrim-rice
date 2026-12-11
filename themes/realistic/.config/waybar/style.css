@@ -10,7 +10,8 @@
 window#waybar {
     background: #070b0f;
     border: none;
-    border-bottom: 1px solid #7f989c;
+    border-bottom: 1px solid transparent;
+ border-image: url("stone-rule.png") 0 0 1 0 repeat;
     color: #d8cfc0;
 }
 

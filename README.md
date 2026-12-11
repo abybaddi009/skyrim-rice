@@ -81,6 +81,7 @@ Oswald, and JetBrains Mono are copied from `assets/fonts/`.
 | `scripts/make_wallpaper.py` | procedural fallback for the eight realistic scenes |
 | `scripts/make_pixel_art.py` | generates the pixel theme's wallpapers and lock word wall |
 | `scripts/make_pixel_icons.py` | generates the 16x16 pixel tray icon overrides |
+| `scripts/make_stone_rule.py` | cuts the 1px stone rule for the bar from the chrome frame |
 | `scripts/make_cursors.py` | converts the CC BY cursor art into both Xcursor themes |
 | `scripts/osd.sh` | volume / mic / brightness OSD through mako |
 | `scripts/clipboard.sh` | cliphist history in the rofi journal |
@@ -136,9 +137,10 @@ edge is the generated 9-slice stone frame, drawn by the `imgborders` Hyprland
 plugin from `themes/*/assets/chrome/grand-frame.png`, installed to
 `~/.config/hypr/assets/grand-frame.png`. `border_size` is 0 and both border
 colours are transparent, so only the stone frame marks the edge. The bar is
-black with a 1px stone bottom edge; its tray, menus, tooltips, and the
-launcher use the same stone edge with black interiors. Bronze survives as a text and
-selection accent, never as a panel border.
+black with a 1px stone rule cut from the frame; the tray, menus, and
+tooltips keep their 2px steel rules, and the launcher's outer edge is the
+full imgborders frame. Bronze survives as a text and selection accent,
+never as a panel border.
 
 Because the plugin draws the decoration, it covers GTK, Qt, and XWayland
 windows alike. Rofi runs through `scripts/rofi-x11.sh` with `-normal-window`,
