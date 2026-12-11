@@ -18,9 +18,9 @@ configuration {
     kb-cancel: "Escape";
 }
 
-/* The Book of Fate: one heavy ink panel. Hyprland's imgborders plugin draws
-   the same carved stone frame around this window as it does around every
-   other window; see scripts/rofi-x11.sh and the rofi-journal window rule. */
+/* The Book of Fate: one heavy ink panel. The journal plate carries the
+   same carved stone edge as the windows; rofi is an XWayland surface, so
+   the frame belongs to the plate, not to a compositor decoration. */
 * {
     font: "Oswald 14";
     background-color: transparent;
@@ -40,12 +40,12 @@ window {
     y-offset: 0;
     border: 0;
     background-color: #070b0f;
-    background-image: none;
+    background-image: url("journal.png");
     padding: 0;
 }
 
 mainbox {
-    padding: 20px 20px 20px 20px;
+    padding: 28px 28px 28px 28px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }

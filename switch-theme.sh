@@ -30,10 +30,12 @@ if [ -d "$CONFIG/rofi/scripts" ]; then
     cp -a "$CONFIG/rofi/scripts/." "$rofi_scripts/"
 fi
 
-for dir in hypr rofi waybar mako wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
     rm -rf "$CONFIG/$dir"
     cp -a "$STORE/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
+
+rm -rf "$CONFIG/mako"
 
 rm -f "$CONFIG/starship.toml"
 cp "$STORE/themes/$THEME/.config/starship.toml" "$CONFIG/starship.toml"
@@ -83,7 +85,12 @@ if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
     setsid -f hyprpaper >/dev/null 2>&1 || true
 
     pkill -x mako 2>/dev/null || true
-    setsid -f mako >/dev/null 2>&1 || true
+    pkill -x swaync 2>/dev/null || true
+    setsid -f swaync >/dev/null 2>&1 || true
+
+ pkill -x nm-applet 2>/dev/null || true
+ pkill -x blueman-applet 2>/dev/null || true
+ systemctl --user mask blueman-applet.service 2>/dev/null || true
 
     sleep 0.5
     "$CONFIG/waybar/scripts/hold.py" --reapply >/dev/null 2>&1 || true

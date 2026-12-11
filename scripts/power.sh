@@ -15,9 +15,9 @@ done
 if [ -n "$bat_dir" ]; then
     capacity="$(cat "$bat_dir/capacity" 2>/dev/null || printf '?')"
     status="$(cat "$bat_dir/status" 2>/dev/null || printf 'Unknown')"
-    info="BAT ${capacity}% · ${status}"
+    info="${capacity}% · ${status}"
 else
-    info="BAT unknown"
+    info="Battery unknown"
 fi
 
 choice="$(printf '%s\n' "Lock" "Log out" "Suspend" "Hibernate" "Reboot" "Shut down" \

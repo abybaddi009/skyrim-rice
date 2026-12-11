@@ -3,7 +3,7 @@ FROM docker.io/library/archlinux:latest
 # Throwaway test environment: full Hyprland stack inside the container.
 RUN pacman -Syu --noconfirm --needed \
       hyprland waybar hyprpaper hyprlock hypridle rofi wezterm \
-      grim slurp mako jq python wl-clipboard mesa libglvnd \
+      grim slurp swaync jq python wl-clipboard mesa libglvnd \
       noto-fonts ttf-jetbrains-mono-nerd otf-font-awesome dbus \
       papirus-icon-theme playerctl \
  && pacman -Scc --noconfirm

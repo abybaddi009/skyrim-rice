@@ -1,6 +1,6 @@
 /* SKYRIM RICE · REALISTIC · waybar — parchment strip over dark steel */
 * {
-    font-family: "Oswald", "Cinzel", "Noto Serif", sans-serif;
+    font-family: "Oswald", "Cinzel", "Noto Serif", "CaskaydiaCove Nerd Font", sans-serif;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 1.5px;
@@ -82,6 +82,7 @@ window#waybar {
 #custom-media,
 #pulseaudio,
 #network,
+#bluetooth,
 #battery,
 #tray {
     padding: 0 9px;

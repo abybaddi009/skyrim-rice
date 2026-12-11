@@ -20,6 +20,7 @@
   "modules-right": [
     "custom/media",
     "pulseaudio",
+    "bluetooth",
     "network",
     "battery",
     "tray"
@@ -98,17 +99,25 @@
   },
 
   "network": {
-    "format-wifi": "NET {signalStrength}%",
+    "format-wifi": "{signalStrength}%",
     "format-ethernet": "WIRED",
     "format-disconnected": "OFFLINE",
     "tooltip": false,
     "on-click": "nm-connection-editor"
   },
 
+  "bluetooth": {
+    "format": "BT",
+    "format-connected": "BT·{num_connections}",
+    "tooltip-format": "{controller_alias}",
+    "tooltip-format-connected": "{controller_alias} · {num_connections} connected",
+    "on-click": "$HOME/.config/skyrim-rice/scripts/bluetooth.sh"
+  },
+
   "battery": {
-    "format": "BAT {capacity}%",
-    "format-charging": "BAT {capacity}%+",
-    "format-full": "BAT {capacity}%",
+    "format": "{capacity}%",
+    "format-charging": "{capacity}%+",
+    "format-full": "{capacity}%",
     "on-click": "$HOME/.config/skyrim-rice/scripts/power.sh",
     "states": {
       "warning": 20,

@@ -1,0 +1,114 @@
+/* Pixel courier: opaque slate, 2px stone frame, Silkscreen. */
+:root {
+  --cc-bg: #0e1418;
+
+  --noti-border-color: #7f989c;
+  --noti-bg: 14, 20, 24;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: #070b0f;
+  --noti-bg-hover: #18222a;
+  --noti-bg-focus: rgba(24, 34, 42, 1);
+  --noti-close-bg: #2f3f4a;
+  --noti-close-bg-hover: #7f989c;
+
+  --text-color: #e6dccb;
+  --text-color-disabled: #5f6f7a;
+
+  --bg-selected: #c9a86a;
+
+  --notification-icon-size: 32px;
+  --notification-app-icon-size: 14px;
+  --notification-group-icon-size: 20px;
+
+  --border: 2px solid #7f989c;
+  --border-radius: 0;
+  --notification-shadow: none;
+  --font-size-body: 10pt;
+  --font-size-summary: 10pt;
+}
+
+* {
+  font-family: "Silkscreen", "Oswald", sans-serif;
+}
+
+notificationwindow,
+blankwindow {
+  background: transparent;
+}
+
+.notification-row {
+  background: none;
+  outline: none;
+}
+
+.notification-row .notification-background .notification {
+  border: 2px solid #7f989c;
+  border-radius: 0;
+  background: #0e1418;
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: #d98e5c;
+}
+
+.notification-default-action {
+  padding: 7px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.notification-default-action:hover {
+  background: #18222a;
+}
+
+.notification-content {
+  padding: 0;
+}
+
+.summary {
+  color: #e6dccb;
+  font-family: "Silkscreen", "Oswald", sans-serif;
+  font-size: 10pt;
+  font-weight: normal;
+}
+
+.body {
+  color: #e6dccb;
+  font-family: "Silkscreen", "Oswald", sans-serif;
+  font-size: 10pt;
+  font-weight: normal;
+}
+
+.time {
+  display: none;
+}
+
+.image,
+.body-image {
+  border-radius: 0;
+}
+
+.close-button {
+  min-width: 18px;
+  min-height: 18px;
+  margin: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: #2f3f4a;
+  color: #e6dccb;
+}
+
+.close-button:hover {
+  background: #7f989c;
+  color: #0a1218;
+}
+
+.control-center {
+  background: #0e1418;
+  color: #e6dccb;
+  border: 2px solid #7f989c;
+  border-radius: 0;
+  box-shadow: none;
+}

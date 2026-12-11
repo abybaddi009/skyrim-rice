@@ -28,10 +28,13 @@ mkdir -p "$CONFIG" "$FONTS"
 mkdir -p "$STORE/themes"
 cp -a "$ROOT/themes/." "$STORE/themes/"
 
-for dir in hypr rofi waybar mako wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
     rm -rf "$CONFIG/$dir"
     cp -a "$ROOT/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
+
+# mako was replaced by swaync; drop its obsolete config.
+rm -rf "$CONFIG/mako"
 
 # Waybar does not shell-expand tray icon paths.
 sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"
@@ -66,7 +69,7 @@ say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
 cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
    "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" "$ROOT/scripts/screenshot.sh" \
-   "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" \
+   "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" "$ROOT/scripts/bluetooth.sh" \
    "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
@@ -85,6 +88,7 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$STORE/scripts/screenshot.sh" \
          "$STORE/scripts/terminal.sh" \
     "$STORE/scripts/power.sh" \
+    "$STORE/scripts/bluetooth.sh" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/skyrim-date.py" \
          "$STORE/scripts/media.sh" \
@@ -99,7 +103,7 @@ fi
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm nm-applet blueman-applet pavucontrol cliphist; do
+for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm nm-applet blueman-applet pavucontrol cliphist swaync; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -107,7 +111,7 @@ if [ ${#missing[@]} -gt 0 ]; then
     cat <<'EOF'
   install with:
     sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-      wezterm grim slurp wl-clipboard cliphist mako libnotify brightnessctl \
+      wezterm grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
       playerctl network-manager-applet blueman pavucontrol
 EOF
 fi
@@ -116,7 +120,7 @@ cat <<EOF
 
 Done: $THEME. Required packages (Arch):
   hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm grim slurp
-  wl-clipboard cliphist mako libnotify brightnessctl playerctl wireplumber pipewire
+  wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
   network-manager-applet blueman pavucontrol
   qt5ct qt6ct papirus-icon-theme noto-fonts python
   starship fastfetch

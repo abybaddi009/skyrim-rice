@@ -10,7 +10,7 @@ Two Skyrim-flavoured Hyprland rices, one repo:
   common applets.
 
 Both passes carry GTK 3/4 and Qt 5/6 chrome, themed cursors, Starship and
-Fastfetch colours, a mako OSD, clipboard history, and screenshots.
+Fastfetch colours, a swaync OSD, clipboard history, and screenshots.
 
 Hyprland 0.57 Lua config; Wayland only. Design intent, surface specs, and
 verification: [SPEC.md](SPEC.md).
@@ -29,7 +29,7 @@ The installer copies one theme into `~/.config`, stores **both** themes under
 `~/.config/skyrim-rice/themes`, installs the bundled fonts into
 `~/.local/share/fonts`, both cursor themes into `~/.local/share/icons`, and
 writes the active theme to `~/.config/skyrim-rice/theme`. Existing `hypr`,
-`rofi`, `waybar`, `mako`, `wezterm`, `gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`,
+`rofi`, `waybar`, `swaync`, `wezterm`, `gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`,
 `starship.toml`, and `fastfetch` are replaced; back them up first.
 
 Switch later without the repo:
@@ -46,11 +46,19 @@ Packages (Arch):
 
 ```sh
 sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-  wezterm grim slurp wl-clipboard cliphist mako libnotify \
+  wezterm grim slurp wl-clipboard cliphist swaync libnotify \
   playerctl wireplumber pipewire brightnessctl \
   network-manager-applet blueman pavucontrol \
   qt5ct qt6ct papirus-icon-theme python noto-fonts starship fastfetch
 ```
+
+`mako` is retired in favour of `swaync`. After `swaync` is running, remove it:
+
+```sh
+sudo pacman -R mako
+```
+
+Keep `libnotify` and `jq`: the OSD and session helpers still use them.
 
 The window frame is drawn by the `imgborders` plugin:
 
@@ -70,7 +78,7 @@ Oswald, and JetBrains Mono are copied from `assets/fonts/`.
 
 | Path | What |
 |---|---|
-| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, mako, WezTerm, lock, wallpaper |
+| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, swaync, WezTerm, lock, wallpaper |
 | `themes/pixel/` | pixel theme: same surfaces, Silkscreen, 16-colour art |
 | `themes/*/.config/gtk-*` | GTK 3/4 CSS and settings per pass |
 | `themes/*/.config/qt*ct` | Qt 5/6 colour schemes and fonts per pass |
@@ -81,10 +89,11 @@ Oswald, and JetBrains Mono are copied from `assets/fonts/`.
 | `scripts/make_wallpaper.py` | procedural fallback for the eight realistic scenes |
 | `scripts/make_pixel_art.py` | generates the pixel theme's wallpapers and lock word wall |
 | `scripts/make_pixel_icons.py` | generates the 16x16 pixel tray icon overrides |
-| `scripts/make_stone_rule.py` | cuts the 1px stone rule for the bar from the chrome frame |
+| `scripts/make_stone_rule.py` | cuts the bar rule and swaync edge from the chrome frame |
 | `scripts/make_cursors.py` | converts the CC BY cursor art into both Xcursor themes |
-| `scripts/osd.sh` | volume / mic / brightness OSD through mako |
+| `scripts/osd.sh` | volume / mic / brightness OSD through swaync |
 | `scripts/clipboard.sh` | cliphist history in the rofi journal |
+| `scripts/bluetooth.sh` | Bluetooth device selector in the rofi journal |
 | `scripts/screenshot.sh` | region, full-screen, and saved screenshots |
 | `scripts/make_lock_art.py` | composites the realistic lock art per hold |
 | `scripts/import_generated.py` | maps art in `generated/` onto the realistic contract |
@@ -132,43 +141,50 @@ this session from KDE), it can override the GTK theme and font from
 `settings.ini`; the per-theme CSS still loads. A native Hyprland login has no
 XSETTINGS daemon and uses the files directly.
 
-The display manager runs before the session and is not themed. Every window
-edge is the generated 9-slice stone frame, drawn by the `imgborders` Hyprland
-plugin from `themes/*/assets/chrome/grand-frame.png`, installed to
+The display manager runs before the session and is not themed. Every native
+window edge is the generated 9-slice stone frame, drawn by the `imgborders`
+Hyprland plugin from `themes/*/assets/chrome/grand-frame.png`, installed to
 `~/.config/hypr/assets/grand-frame.png`. `border_size` is 0 and both border
 colours are transparent, so only the stone frame marks the edge. The bar is
 black with a 1px stone rule cut from the frame; the tray, menus, and
-tooltips keep their 2px steel rules, and the launcher's outer edge is the
-full imgborders frame. Bronze survives as a text and selection accent,
-never as a panel border.
+tooltips keep their 2px steel rules, and the launcher's outer edge is its
+journal plate, cut from the same frame. SwayNC notifications reuse the
+frame's inner lip as a 1px stone rule; critical urgency switches that rule to
+ember. Bronze survives
+as a text and selection accent, never as a panel border.
 
-Because the plugin draws the decoration, it covers GTK, Qt, and XWayland
-windows alike. Rofi runs through `scripts/rofi-x11.sh` with `-normal-window`,
-making it a managed XWayland toplevel instead of an override-redirect popup;
-the `rofi-journal` window rule floats, centers, and sizes it, and the plugin
-frames it like any other window. Without the plugin the built-in 2px border is
-the fallback — except on rofi, whose popup form is never decorated.
+Because the plugin draws the decoration, it covers native Wayland clients:
+GTK, Qt, and WezTerm alike. XWayland clients are not decorated; rofi therefore
+carries its own plate. Rofi runs through `scripts/rofi-x11.sh` as a managed
+XWayland toplevel instead of an override-redirect popup; the `rofi-journal`
+window rule floats, centers, and sizes it, and `rofi/journal.png` supplies the
+same carved edge inside the window. Without the plugin the built-in 2px border
+is the fallback; rofi keeps the journal plate.
 
 ## Tray
-Waybar's tray gets a 2px stone frame, a square hover state, and a themed
-black menu (Oswald for realistic, Silkscreen for pixel) inside a stone border.
-Both sessions start
-`nm-applet` and `blueman-applet` when those binaries are installed, so WiFi
-and Bluetooth have a tray UI. Both themes remap the tray icons: realistic
-uses bronze line art generated by `scripts/make_realistic_icons.py`; pixel
-uses 16x16 pixel icons generated by `scripts/make_pixel_icons.py`. Known
-applets are udiskie, Steam, Discord, Telegram, Spotify, Blueman,
-NetworkManager, Syncthing, Dropbox, CopyQ, and Remmina; unknown SNI apps keep
-their own icon because Waybar cannot recolour arbitrary app-supplied pixmaps.
+Waybar's tray gets a 2px steel frame, a square hover state, and a themed
+black menu (Oswald for realistic, Silkscreen for pixel) inside a steel border.
+The NetworkManager and Blueman tray applets are retired: `switch-theme.sh`
+masks `blueman-applet.service`, and neither applet autostarts, so no applet
+icon idles in the tray. The tray still holds ordinary SNI apps. Both themes
+remap the tray icons: realistic uses bronze line art generated by
+`scripts/make_realistic_icons.py`; pixel uses 16x16 pixel icons generated by
+`scripts/make_pixel_icons.py`. Known applets are udiskie, Steam, Discord,
+Telegram, Spotify, Syncthing, Dropbox, CopyQ, and Remmina; unknown SNI apps
+keep their own icon because Waybar cannot recolour arbitrary app-supplied
+pixmaps.
 
-The bar's network module opens `nm-connection-editor`, which gets the
-per-theme GTK CSS, so the connection UI matches the session. The volume
-module opens `pavucontrol` on click and toggles mute on right-click; scroll
-adjusts the sink. `pavucontrol` is in the package list above.
+The bar's network glyph opens `nm-connection-editor`, a floating Wayland
+window that gets the stone frame from imgborders. The bluetooth glyph opens
+`scripts/bluetooth.sh`, a rofi device selector (connect, disconnect, scan)
+inside the same floating journal plate; the network icon carries the SSID and
+signal in its tooltip. The volume module opens `pavucontrol` on
+click and toggles mute on right-click; scroll adjusts the sink. `pavucontrol`
+is in the package list above.
 
 The bar's battery module is the battery surface: full/charging colours, a
 tooltip, and a click that opens the themed power menu (`rofi/power.rasi`,
-same journal plate) with the live `BAT n% · status` and Lock, Log out,
+same journal plate) with the live `n% · status` and Lock, Log out,
 Suspend, Hibernate, Reboot, and Shut down. It is a bar module, not a tray
 applet; there is no stock battery applet in the session.
 
@@ -276,12 +292,13 @@ gold · `#6fd0b8` teal · `#3e8f8a` deep teal · `#d98e5c` ember · `#8a452a` ru
 - `hyprland --verify-config` against both repository configs: zero errors.
 - `hyprctl reload` applies the imgborders frame: image set, `sizes 307`,
   `scale 0.085`, built-in border 0, both border colours transparent; the frame
-  renders around the active window and around the rofi toplevel opened by
-  `scripts/rofi-x11.sh` (floating, centered, 780x590 realistic / 700x520 pixel).
+  renders around native windows. Rofi is XWayland and undecorated; the
+  `rofi-journal` window rule floats and centers it (780x590 realistic /
+  700x520 pixel) and `rofi/journal.png` carries the stone edge.
 - The live 1920x1080 panel runs at monitor `scale = 1`; `scale = "auto"`
   resolved to 1.5 and enlarged every surface by 50%.
 - Nested Hyprland renders both themes at 1280x720: waybar, hyprpaper,
-  WezTerm, rofi, mako, hold switching, and hyprlock.
+  WezTerm, rofi, swaync, hold switching, and hyprlock.
 - Realistic lock follows hold 4 (coast); pixel lock follows the live desktop.
 - `hyprctl configerrors` empty and WezTerm runtime config errors empty in the
   nested runs.

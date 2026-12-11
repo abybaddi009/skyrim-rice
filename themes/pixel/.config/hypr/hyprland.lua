@@ -35,9 +35,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("command -v mako >/dev/null 2>&1 && mako")
-    hl.exec_cmd("command -v nm-applet >/dev/null 2>&1 && nm-applet --indicator")
-    hl.exec_cmd("command -v blueman-applet >/dev/null 2>&1 && blueman-applet")
+    hl.exec_cmd("command -v swaync >/dev/null 2>&1 && swaync")
     hl.exec_cmd(helpers .. "/clipboard.sh watch")
     hl.exec_cmd(hold .. " --reapply")
 end)
@@ -308,6 +306,12 @@ hl.window_rule({
 hl.window_rule({
     name  = "float-nm-connection-editor",
     match = { class = "^(nm-connection-editor)$" },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "float-blueman-manager",
+    match = { class = "^(blueman-manager)$" },
     float = true,
 })
 

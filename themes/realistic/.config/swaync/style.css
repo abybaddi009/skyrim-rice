@@ -1,0 +1,117 @@
+/* Skyrim rice courier: parchment on dark steel, stone rule, square. */
+:root {
+  --cc-bg: rgba(15, 21, 25, 0.95);
+
+  --noti-border-color: #7f989c;
+  --noti-bg: 15, 21, 25;
+  --noti-bg-alpha: 0.95;
+  --noti-bg-darker: #070b0f;
+  --noti-bg-hover: #18222a;
+  --noti-bg-focus: rgba(24, 34, 42, 0.95);
+  --noti-close-bg: #2f3f4a;
+  --noti-close-bg-hover: #7f989c;
+
+  --text-color: #e6dccb;
+  --text-color-disabled: #5f6f7a;
+
+  --bg-selected: #c9a86a;
+
+  --notification-icon-size: 32px;
+  --notification-app-icon-size: 14px;
+  --notification-group-icon-size: 20px;
+
+  --border: 1px solid #7f989c;
+  --border-radius: 0;
+  --notification-shadow: none;
+  --font-size-body: 10pt;
+  --font-size-summary: 10pt;
+}
+
+* {
+  font-family: "Oswald", "Cinzel", sans-serif;
+}
+
+notificationwindow,
+blankwindow {
+  background: transparent;
+}
+
+.notification-row {
+  background: none;
+  outline: none;
+}
+
+/* One courier panel cut from the same stone as the window frame. */
+.notification-row .notification-background .notification {
+  border: 1px solid transparent;
+  border-image: url("stone-edge.png") 1 repeat;
+  border-radius: 0;
+  background: rgba(15, 21, 25, 0.95);
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-image: none;
+  border: 1px solid #d98e5c;
+}
+
+.notification-default-action {
+  padding: 10px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.notification-default-action:hover {
+  background: #18222a;
+}
+
+.notification-content {
+  padding: 0;
+}
+
+.summary {
+  color: #e6dccb;
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 10pt;
+  font-weight: normal;
+}
+
+.body {
+  color: #e6dccb;
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 10pt;
+  font-weight: normal;
+}
+
+.time {
+  display: none;
+}
+
+.image,
+.body-image {
+  border-radius: 0;
+}
+
+.close-button {
+  min-width: 18px;
+  min-height: 18px;
+  margin: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: #2f3f4a;
+  color: #e6dccb;
+}
+
+.close-button:hover {
+  background: #7f989c;
+  color: #0a1218;
+}
+
+.control-center {
+  background: rgba(15, 21, 25, 0.95);
+  color: #e6dccb;
+  border: 1px solid #7f989c;
+  border-radius: 0;
+  box-shadow: none;
+}

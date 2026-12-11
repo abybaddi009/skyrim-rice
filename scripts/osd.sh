@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Skyrim rice on-screen display: volume, microphone, brightness.
-# All output goes through mako with a replaceable private-sync notification.
+# All output goes through swaync; the fixed replace-id coalesces OSD updates.
 set -euo pipefail
 
 notify() {
     command -v notify-send >/dev/null 2>&1 || exit 0
-    notify-send -a "Skyrim rice" -u low -t 1400 \
+    notify-send -a "Skyrim rice" -u low -t 1400 -r 9911 \
         -h string:x-canonical-private-synchronous:skyrim-osd "$1" "$2"
 }
 

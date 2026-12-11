@@ -134,7 +134,7 @@ anti-aliasing in pixel art.
 | Terminal | Spellbook | WezTerm | implemented |
 | Lock | Word wall | hyprlock | implemented |
 | Launcher | Journal | rofi-wayland | implemented |
-| Notifications | Courier | mako | implemented |
+| Notifications | Courier | swaync | implemented |
 | Idle | Choreography | hypridle | implemented |
 | Wallpaper | Holds | generated art; hyprpaper IPC | implemented, one scene per hold |
 
@@ -222,15 +222,15 @@ Intent: a menu with sections, not a search box.
   Sidebar mode presents the sections as a journal index; rows use an icon
   and a single-line label because rofi cannot render a two-line row.
 - Theme: rasi, black fill inside the carved stone border, no blur, square.
-- The realistic plate is a managed XWayland rofi toplevel (`rofi -normal-window`,
-  floated, centered, and sized by the `rofi-journal` window rule), decorated by
-  the same imgborders frame as any window: the same stone edge as the window
-  frame, black ink interior. Live rows, input, and mode buttons stay real
-  widgets. The stone border and selected-row gold channel share one material
-  language. The pixel launcher uses the same stone frame with hard geometry and
-  Silkscreen rows. An override-redirect or layer-surface rofi is deliberately
-  skipped by the decoration system, which is why the wrapper forces a normal
-  toplevel.
+- The plate is a managed XWayland rofi toplevel, floated, centered, and sized
+  by the `rofi-journal` window rule. imgborders does not decorate XWayland
+  clients, so `rofi/journal.png` supplies the edge: the realistic plate uses
+  the same carved stone as the windows, black ink interior; the pixel plate
+  uses the pixel journal with hard geometry and Silkscreen rows. Live rows,
+  input, and mode buttons stay real widgets. The stone border and selected-row
+  gold channel share one material language. An override-redirect or
+  layer-surface rofi is deliberately skipped, which is why the wrapper forces a
+  normal toplevel.
 - Upgrade path: Quickshell QML if the launcher must animate, preview, or
   show thumbnails. Rofi cannot do any of those, and its script modes are
   synchronous.
@@ -242,8 +242,9 @@ with it.
 
 ### 4.5 Notifications — courier
 
-- Parchment text on black, stone rule, square. Critical urgency switches the
-  rule and icon to ember; normal stays stone.
+- Parchment text on black, square. Realistic uses a 1px `border-image` cut
+  from the frame (`stone-edge.png`); pixel uses a 2px solid steel rule.
+  Critical urgency switches the rule and icon to ember; normal stays stone.
 - Grouping on, bounded visible count, sensible timeout, no image scaling.
 - Acceptance: normal and critical are visually distinct at a glance.
 
@@ -280,12 +281,13 @@ The pixel theme is a full parallel config, not a CSS skin:
   pixel; 16:9 outputs crop the 16:10 source.
 - The bar is a black strip with a 1px stone bottom edge, solid end-caps,
   block workspace cells, and a compact compass; notifications are black
-  panels with stone rules. The tray sits in a 2px stone frame; common app IDs
-  map to 16x16 pixel icons, and its menu is black with the same stone border.
+  panels with stone rules. The tray sits in a 2px steel frame; common app IDs
+  map to 16x16 pixel icons, and its menu is black with the same steel border.
   Unknown SNI icons stay as the application supplies them.
 - Rofi uses the same rasi structure with the stone panel: black ink interior
-  drawn by the theme, stone border drawn by Hyprland around the toplevel, no
-  transparency; only the rows, input, and mode buttons are live.
+  drawn by the theme, stone edge from the per-theme journal plate inside the
+  XWayland toplevel, no transparency; only the rows, input, and mode buttons
+  are live.
 - The lock is transparent in the centre so the live session shows through.
 - Switch live with `SUPER+Shift+T`; both config trees stay installed.
 
@@ -308,7 +310,7 @@ small: colour, type, and cursor, never a toolkit rewrite.
   art to the 16-colour palette, thresholds alpha, and upscales with nearest
   sampling; the realistic set preserves the source. Animated source cursors
   keep their frames and timing.
-- **OSD** — volume, microphone, and brightness changes emit a short mako
+- **OSD** — volume, microphone, and brightness changes emit a short swaync
   notification with the pass styling instead of an unthemed overlay.
 - **Clipboard / screenshots** — `cliphist` history opens in the themed rofi
   journal; region and full-screen captures pipe to `wl-clipboard` and notify.
