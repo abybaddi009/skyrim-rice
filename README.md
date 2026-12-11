@@ -148,18 +148,22 @@ Hyprland plugin from `themes/*/assets/chrome/grand-frame.png`, installed to
 colours are transparent, so only the stone frame marks the edge. The bar is
 black with a 1px stone rule cut from the frame; the tray, menus, and
 tooltips keep their 2px steel rules, and the launcher's outer edge is its
-journal plate, cut from the same frame. SwayNC notifications reuse the
-frame's inner lip as a 1px stone rule; critical urgency switches that rule to
-ember. Bronze survives
-as a text and selection accent, never as a panel border.
+journal plate, cut from the same frame. The battery and Bluetooth dialogs use
+a plain 9-slice of that frame instead of the journal cover. SwayNC
+notifications reuse the frame's inner lip as a 1px stone rule; critical
+urgency switches that rule to ember. Bronze survives as a text and selection
+accent, never as a panel border.
 
 Because the plugin draws the decoration, it covers native Wayland clients:
 GTK, Qt, and WezTerm alike. XWayland clients are not decorated; rofi therefore
 carries its own plate. Rofi runs through `scripts/rofi-x11.sh` as a managed
 XWayland toplevel instead of an override-redirect popup; the `rofi-journal`
 window rule floats, centers, and sizes it, and `rofi/journal.png` supplies the
-same carved edge inside the window. Without the plugin the built-in 2px border
-is the fallback; rofi keeps the journal plate.
+same carved edge inside the window. The launcher and session menus keep the
+journal cover; the battery and Bluetooth dialogs use `rofi/frame.png`, a plain
+9-slice of the same `grand-frame.png`, so they match native windows and the
+Wi-Fi editor. Without the plugin the built-in 2px border is the fallback;
+rofi keeps its plate.
 
 ## Tray
 Waybar's tray gets a 2px steel frame, a square hover state, and a themed
@@ -177,14 +181,14 @@ pixmaps.
 The bar's network glyph opens `nm-connection-editor`, a floating Wayland
 window that gets the stone frame from imgborders. The bluetooth glyph opens
 `scripts/bluetooth.sh`, a rofi device selector (connect, disconnect, scan)
-inside the same floating journal plate; the network icon carries the SSID and
-signal in its tooltip. The volume module opens `pavucontrol` on
+inside the plain stone frame used by native windows; the network icon carries
+the SSID and signal in its tooltip. The volume module opens `pavucontrol` on
 click and toggles mute on right-click; scroll adjusts the sink. `pavucontrol`
 is in the package list above.
 
 The bar's battery module is the battery surface: full/charging colours, a
 tooltip, and a click that opens the themed power menu (`rofi/power.rasi`,
-same journal plate) with the live `n% · status` and Lock, Log out,
+plain stone frame) with the live `n% · status` and Lock, Log out,
 Suspend, Hibernate, Reboot, and Shut down. It is a bar module, not a tray
 applet; there is no stock battery applet in the session.
 

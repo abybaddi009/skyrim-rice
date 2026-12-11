@@ -1,0 +1,12 @@
+/* Plain stone dialogs: the same 9-slice grand frame as native windows and the
+   Wi-Fi editor, without the journal cover's painted title. */
+@import "config.rasi"
+
+window {
+    background-color: #070b0f;
+    background-image: url("frame.png");
+}
+
+mainbox {
+    padding: 36px 36px 36px 36px;
+}

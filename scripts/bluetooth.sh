@@ -4,7 +4,7 @@
 # same floating journal plate as the rest of the session.
 set -euo pipefail
 
-rofi_theme="$HOME/.config/rofi/config.rasi"
+rofi_theme="$HOME/.config/rofi/frame.rasi"
 rofi_bin="$HOME/.config/rofi/scripts/rofi-x11.sh"
 
 notify() { notify-send "Skyrim rice" "$1" >/dev/null 2>&1 || true; }
