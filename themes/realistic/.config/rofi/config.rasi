@@ -45,7 +45,7 @@ window {
 }
 
 mainbox {
-    padding: 28px 28px 28px 28px;
+    padding: 120px 28px 28px 28px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }

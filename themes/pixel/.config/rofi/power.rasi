@@ -1,7 +1,7 @@
 @import "config.rasi"
 
 mainbox {
-    padding: 36px 36px 36px 36px;
+    padding: 110px 36px 36px 36px;
     children: [ message, listview ];
 }
 
