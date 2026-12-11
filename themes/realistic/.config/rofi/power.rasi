@@ -1,13 +1,13 @@
 @import "config.rasi"
 
 mainbox {
-    padding: 24px 24px 24px 24px;
+    padding: 20px 20px 20px 20px;
     children: [ message, listview ];
 }
 
 message {
-    padding: 0 0 16px 0;
+    padding: 0 0 14px 0;
     background-color: transparent;
     text-color: #c9a86a;
-    font: "Cinzel 14";
+    font: "Oswald 13";
 }

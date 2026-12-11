@@ -91,7 +91,7 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$STORE/switch-theme.sh"
 printf '%s\n' "$THEME" > "$STORE/theme"
 
-say "Installing fonts (Silkscreen, Cinzel, EB Garamond, JetBrains Mono)"
+say "Installing fonts (Silkscreen, Cinzel, Oswald, JetBrains Mono)"
 if compgen -G "$ROOT/assets/fonts/*.ttf" >/dev/null; then
     cp "$ROOT/assets/fonts/"*.ttf "$FONTS/"
     command -v fc-cache >/dev/null && fc-cache -f "$FONTS" >/dev/null

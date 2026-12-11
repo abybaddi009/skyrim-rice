@@ -3,7 +3,7 @@
 Two Skyrim-flavoured Hyprland rices, one repo:
 
 - **realistic** — charcoal, cold steel, parchment and ember. Square corners,
-  serif type, generated hold landscapes, a word-wall lock.
+  Cinzel display and Oswald menu type, generated hold landscapes, a word-wall lock.
 - **pixel** — a 320x200 16-colour RPG rendered at 8x (2560x1600),
   Silkscreen type, a stone window frame, a black bar in a 2px stone frame,
   a pixel compass bar, pixel hold art, and a framed tray with pixel icons for
@@ -64,19 +64,19 @@ hyprpm enable imgborders
 alacritty, or xterm) if WezTerm fails to launch.
 
 Fonts are bundled, so the Nerd Font package is optional: Silkscreen, Cinzel,
-EB Garamond, and JetBrains Mono are copied from `assets/fonts/`.
+Oswald, and JetBrains Mono are copied from `assets/fonts/`.
 
 ## What's in here
 
 | Path | What |
 |---|---|
-| `themes/realistic/` | serif theme: Hyprland, bar, rofi, mako, WezTerm, lock, wallpaper |
+| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, mako, WezTerm, lock, wallpaper |
 | `themes/pixel/` | pixel theme: same surfaces, Silkscreen, 16-colour art |
 | `themes/*/.config/gtk-*` | GTK 3/4 CSS and settings per pass |
 | `themes/*/.config/qt*ct` | Qt 5/6 colour schemes and fonts per pass |
 | `themes/*/assets/cursors/` | Xcursor sets `skyrim-realistic`, `skyrim-pixel` |
 | `assets/cursors/LICENSE` | CC BY attribution for the cursor art |
-| `assets/fonts/` | Silkscreen + Cinzel + EB Garamond + JetBrains Mono (SIL OFL) |
+| `assets/fonts/` | Silkscreen + Cinzel + Oswald + JetBrains Mono (SIL OFL) |
 | `assets/holds.json` | workspace → hold → scene map |
 | `scripts/make_wallpaper.py` | procedural fallback for the eight realistic scenes |
 | `scripts/make_pixel_art.py` | generates the pixel theme's wallpapers and lock word wall |
@@ -149,7 +149,7 @@ the fallback — except on rofi, whose popup form is never decorated.
 
 ## Tray
 Waybar's tray gets a 2px stone frame, a square hover state, and a themed
-black menu (serif for realistic, Silkscreen for pixel) inside a stone border.
+black menu (Oswald for realistic, Silkscreen for pixel) inside a stone border.
 Both sessions start
 `nm-applet` and `blueman-applet` when those binaries are installed, so WiFi
 and Bluetooth have a tray UI. Both themes remap the tray icons: realistic
@@ -273,9 +273,11 @@ gold · `#6fd0b8` teal · `#3e8f8a` deep teal · `#d98e5c` ember · `#8a452a` ru
 
 - `hyprland --verify-config` against both repository configs: zero errors.
 - `hyprctl reload` applies the imgborders frame: image set, `sizes 307`,
-  `scale 0.1`, built-in border 0, both border colours transparent; the frame
+  `scale 0.085`, built-in border 0, both border colours transparent; the frame
   renders around the active window and around the rofi toplevel opened by
-  `scripts/rofi-x11.sh` (floating, centered, 860x650 realistic / 760x560 pixel).
+  `scripts/rofi-x11.sh` (floating, centered, 780x590 realistic / 700x520 pixel).
+- The live 1920x1080 panel runs at monitor `scale = 1`; `scale = "auto"`
+  resolved to 1.5 and enlarged every surface by 50%.
 - Nested Hyprland renders both themes at 1280x720: waybar, hyprpaper,
   WezTerm, rofi, mako, hold switching, and hyprlock.
 - Realistic lock follows hold 4 (coast); pixel lock follows the live desktop.

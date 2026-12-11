@@ -51,12 +51,12 @@ config.font = wezterm.font_with_fallback({
     "JetBrains Mono",
     "JetBrainsMono Nerd Font",
     "DejaVu Sans Mono",
-    "EB Garamond",
+    "Oswald",
     "Cinzel",
     "Noto Color Emoji",
 })
-config.font_size = 13.5
-config.line_height = 1.12
+config.font_size = 12.0
+config.line_height = 1.08
 
 -- A cold vertical wash, dimmed just enough to keep the scene visible.
 config.window_background_opacity = 0.88
@@ -64,7 +64,7 @@ config.window_background_gradient = {
     colors = { "#0a1218", "#101c23" },
     orientation = "Vertical",
 }
-config.window_padding = { left = 24, right = 24, top = 18, bottom = 18 }
+config.window_padding = { left = 20, right = 20, top = 14, bottom = 14 }
 config.window_decorations = "RESIZE"
 config.enable_wayland = true
 
@@ -72,7 +72,7 @@ config.enable_wayland = true
 config.enable_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = true
 config.use_fancy_tab_bar = false
-config.tab_max_width = 28
+config.tab_max_width = 24
 config.tab_bar_at_bottom = false
 config.colors = {
     tab_bar = {
@@ -86,7 +86,7 @@ config.colors = {
 }
 config.window_frame = {
     font = wezterm.font({ family = "Cinzel", weight = "Regular" }),
-    font_size = 11.0,
+    font_size = 10.0,
     active_titlebar_bg = "#0a1218",
     inactive_titlebar_bg = "#0a1218",
 }

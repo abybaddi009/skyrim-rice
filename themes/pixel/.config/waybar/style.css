@@ -30,8 +30,8 @@ window#waybar {
 }
 
 #workspaces button {
-    min-width: 24px;
-    padding: 0 4px;
+    min-width: 22px;
+    padding: 0 3px;
     margin: 0;
     border: 0;
     border-right: 1px solid #2f3f4a;
@@ -57,14 +57,14 @@ window#waybar {
 }
 
 #custom-hold {
-    padding: 0 8px;
+    padding: 0 7px;
     background: #101c23;
     border-right: 1px solid #2f3f4a;
     color: #c9a86a;
 }
 
 #custom-wordmark {
-    padding: 0 10px;
+    padding: 0 8px;
     background: #1a2630;
     border-right: 2px solid #2f3f4a;
     color: #b8975a;
@@ -72,7 +72,7 @@ window#waybar {
 }
 
 #custom-keys {
-    padding: 0 9px;
+    padding: 0 8px;
     background: #101c23;
     border-right: 1px solid #2f3f4a;
     color: #c9a86a;
@@ -86,7 +86,7 @@ window#waybar {
 
 /* Centre: Tamrielic date and the clock block. */
 #custom-date {
-    padding: 0 8px;
+    padding: 0 7px;
     background: #0a1218;
     border-left: 1px solid #2f3f4a;
     border-right: 1px solid #2f3f4a;
@@ -94,8 +94,8 @@ window#waybar {
 }
 
 #clock {
-    min-width: 64px;
-    padding: 0 8px;
+    min-width: 58px;
+    padding: 0 7px;
     background: #101c23;
     border-right: 1px solid #2f3f4a;
     color: #e6dccb;
@@ -107,7 +107,7 @@ window#waybar {
 #pulseaudio,
 #network,
 #battery {
-    padding: 0 8px;
+    padding: 0 7px;
     border-left: 1px solid #2f3f4a;
     color: #8b99a5;
 }
@@ -138,20 +138,20 @@ window#waybar {
 }
 
 #tray {
-    margin: 2px 0 2px 8px;
-    padding: 0 4px;
+    margin: 1px 0 1px 6px;
+    padding: 0 3px;
     border: 2px solid #7f989c;
     background: #0a1218;
 }
 
 #tray button {
-    padding: 2px;
+    padding: 1px;
     border: 2px solid transparent;
     background: transparent;
 }
 
 #tray widget > image {
-    padding: 0 2px;
+    padding: 0 1px;
 }
 
 #tray > .passive {
@@ -172,7 +172,7 @@ window#waybar {
 }
 
 #tray menu {
-    padding: 4px 0;
+    padding: 3px 0;
     background-color: #070b0f;
     border: 2px solid #7f989c;
     border-radius: 0;
@@ -183,7 +183,7 @@ window#waybar {
 }
 
 #tray menu menuitem {
-    padding: 5px 12px;
+    padding: 4px 10px;
     color: #e6dccb;
     font-family: "Silkscreen", monospace;
     font-size: 10px;
@@ -201,7 +201,7 @@ window#waybar {
 
 #tray menu separator {
     min-height: 2px;
-    margin: 4px 6px;
+    margin: 3px 5px;
     background-color: #2f3f4a;
 }
 

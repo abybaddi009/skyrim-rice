@@ -15,8 +15,8 @@
 @define-color teal #6fd0b8;
 
 * {
-    font-family: "EB Garamond", "Cinzel", serif;
-    font-size: 12pt;
+    font-family: "Oswald", "Cinzel", sans-serif;
+    font-size: 11pt;
     outline-color: alpha(@accent, 0.55);
     outline-style: solid;
     outline-width: 1px;
@@ -37,8 +37,8 @@ window.csd {
 headerbar,
 .titlebar,
 .csd headerbar {
-    min-height: 34px;
-    padding: 2px 8px;
+    min-height: 30px;
+    padding: 2px 6px;
     background-color: @surface;
     background-image: none;
     border-bottom: 1px solid @border;
@@ -48,14 +48,14 @@ headerbar,
 
 headerbar .title {
     font-family: "Cinzel", serif;
-    font-size: 12pt;
+    font-size: 11pt;
     letter-spacing: 1px;
     color: @accent;
 }
 
 headerbar button.titlebutton {
-    min-width: 24px;
-    min-height: 24px;
+    min-width: 22px;
+    min-height: 22px;
     padding: 0;
     border: 1px solid transparent;
     background: transparent;
@@ -77,8 +77,8 @@ button,
 button.flat,
 button.image-button,
 spinbutton button {
-    min-height: 24px;
-    padding: 4px 10px;
+    min-height: 22px;
+    padding: 3px 8px;
     border: 1px solid @border_dim;
     background-color: @raised;
     background-image: none;
@@ -112,7 +112,7 @@ entry,
 spinbutton,
 searchentry,
 textview text {
-    padding: 5px 8px;
+    padding: 4px 7px;
     border: 1px solid @border_dim;
     background-color: @surface;
     background-image: none;
@@ -147,7 +147,7 @@ popover > contents,
 
 menuitem,
 modelbutton {
-    padding: 4px 10px;
+    padding: 3px 8px;
     color: @fg;
 }
 
@@ -165,7 +165,7 @@ separator {
 }
 
 tooltip {
-    padding: 4px 8px;
+    padding: 3px 6px;
     border: 1px solid @border;
     background-color: @raised;
     color: @fg;
@@ -178,7 +178,7 @@ notebook > header {
 }
 
 notebook > header tab {
-    padding: 4px 12px;
+    padding: 3px 10px;
     border: 1px solid transparent;
     color: @muted;
 }

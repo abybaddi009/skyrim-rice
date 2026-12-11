@@ -58,19 +58,19 @@ config.font = wezterm.font_with_fallback({
     "JetBrainsMono Nerd Font",
     "Noto Color Emoji",
 })
-config.font_size = 12.0
+config.font_size = 11.0
 config.line_height = 1.0
 
 -- Flat cells, no wash, no transparency. The scene stays outside the pane.
 config.window_background_opacity = 1.0
-config.window_padding = { left = 8, right = 8, top = 8, bottom = 8 }
+config.window_padding = { left = 6, right = 6, top = 6, bottom = 6 }
 config.window_decorations = "NONE"
 config.enable_wayland = true
 
 -- Tabs: hard blocks, gold active cell, no rounded chrome.
 config.use_fancy_tab_bar = false
 config.hide_tab_bar_if_only_one_tab = true
-config.tab_max_width = 24
+config.tab_max_width = 22
 config.tab_bar_at_bottom = false
 config.colors = {
     tab_bar = {

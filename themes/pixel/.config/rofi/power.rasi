@@ -1,12 +1,12 @@
 @import "config.rasi"
 
 mainbox {
-    padding: 24px 24px 24px 24px;
+    padding: 20px 20px 20px 20px;
     children: [ message, listview ];
 }
 
 message {
-    padding: 0 0 10px 0;
+    padding: 0 0 8px 0;
     background-color: transparent;
     text-color: #b8975a;
     font: "Silkscreen 8";

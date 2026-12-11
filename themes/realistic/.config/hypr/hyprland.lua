@@ -71,7 +71,7 @@ hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = "auto",
+    scale    = 1,
 })
 
 -----------------------
@@ -127,7 +127,7 @@ if is_plugin_loaded("imgborders") then
                 image = configHome .. "/hypr/assets/grand-frame.png",
                 sizes = 307,
                 insets = 0,
-                scale = 0.1,
+                scale = 0.085,
                 smooth = true,
                 blur = false,
             },
@@ -315,7 +315,7 @@ hl.window_rule({
     match = { class = "^Rofi$" },
     float = true,
     center = true,
-    size = "860 650",
+    size = "780 590",
     dim_around = true,
 })
 

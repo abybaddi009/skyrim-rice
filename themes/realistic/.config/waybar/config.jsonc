@@ -2,7 +2,7 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 30,
+    "height": 29,
     "spacing": 4,
     "margin-top": 0,
     "margin-left": 0,
@@ -99,7 +99,7 @@
     },
 
     "tray": {
-        "icon-size": 14,
+        "icon-size": 12,
         "spacing": 8,
         "icons": {
             "udiskie": "$HOME/.config/waybar/icons/udiskie.png",

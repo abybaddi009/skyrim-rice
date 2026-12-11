@@ -30,8 +30,8 @@ configuration {
 }
 
 window {
-    width: 760px;
-    height: 560px;
+    width: 700px;
+    height: 520px;
     location: center;
     anchor: center;
     x-offset: 0;
@@ -43,18 +43,18 @@ window {
 }
 
 mainbox {
-    padding: 24px 24px 24px 24px;
+    padding: 20px 20px 20px 20px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }
 
 inputbar {
-    margin: 8px 0px 0px 0px;
+    margin: 6px 0px 0px 0px;
     background-color: #101c23;
     border: 2px;
     border-color: #7f989c;
-    padding: 8px;
-    spacing: 8px;
+    padding: 6px;
+    spacing: 7px;
     children: [ prompt, entry ];
 }
 
@@ -71,7 +71,7 @@ entry {
 }
 
 listview {
-    margin: 8px 0px 0px 0px;
+    margin: 6px 0px 0px 0px;
     columns: 1;
     lines: 7;
     spacing: 2px;
@@ -80,8 +80,8 @@ listview {
 }
 
 element {
-    padding: 8px 10px;
-    spacing: 8px;
+    padding: 7px 9px;
+    spacing: 7px;
     border: 0px 0px 1px 0px;
     border-color: #7f989c;
     text-color: #e6dccb;
@@ -131,20 +131,20 @@ element-text selected.urgent {
 }
 
 element-icon {
-    size: 16px;
+    size: 14px;
     background-color: transparent;
 }
 
 mode-switcher {
     orientation: horizontal;
     spacing: 2px;
-    padding: 8px 0px 0px 0px;
+    padding: 6px 0px 0px 0px;
     border: 2px 0px 0px 0px;
     border-color: #7f989c;
 }
 
 button {
-    padding: 8px;
+    padding: 6px;
     expand: true;
     text-color: #8b99a5;
     background-color: transparent;

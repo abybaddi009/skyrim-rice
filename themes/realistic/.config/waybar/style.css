@@ -1,7 +1,7 @@
 /* SKYRIM RICE · REALISTIC · waybar — parchment strip over dark steel */
 * {
-    font-family: "Cinzel", "EB Garamond", "Noto Serif", serif;
-    font-size: 13px;
+    font-family: "Oswald", "Cinzel", "Noto Serif", sans-serif;
+    font-size: 10px;
     font-weight: 600;
     letter-spacing: 1.5px;
     min-height: 0;
@@ -17,13 +17,13 @@ window#waybar {
 .modules-left,
 .modules-center,
 .modules-right {
-    padding: 0 14px;
+    padding: 0 12px;
 }
 
 /* Workspaces: roman numerals, gold when focused */
 #workspaces button {
-    padding: 0 9px;
-    margin: 4px 2px;
+    padding: 0 6px;
+    margin: 3px 2px;
     color: #5f6f7a;
     background: transparent;
     border: none;
@@ -48,15 +48,16 @@ window#waybar {
 /* Center */
 #custom-skyrim {
     color: #b8975a;
-    font-size: 12px;
-    letter-spacing: 4px;
-    padding: 0 10px;
+    font-family: "Cinzel", serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 0 9px;
 }
 
 #custom-keys {
     color: #b8975a;
-    padding: 0 7px;
-    font-size: 14px;
+    padding: 0 6px;
+    font-size: 11px;
     letter-spacing: 0;
 }
 
@@ -73,7 +74,7 @@ window#waybar {
 #clock {
     color: #e6dccb;
     letter-spacing: 2px;
-    padding: 0 10px;
+    padding: 0 9px;
 }
 
 /* Right */
@@ -82,7 +83,7 @@ window#waybar {
 #network,
 #battery,
 #tray {
-    padding: 0 10px;
+    padding: 0 9px;
     color: #8b99a5;
 }
 
@@ -108,14 +109,14 @@ window#waybar {
 
 /* Tray: a satchel hung off the compass, not a row of loose icons. */
 #tray {
-    margin: 2px 0 2px 10px;
-    padding: 0 8px;
+    margin: 1px 0 1px 8px;
+    padding: 0 6px;
     border: 2px solid #7f989c;
     background: #0a1218;
 }
 
 #tray button {
-    padding: 2px;
+    padding: 1px;
     border: 2px solid transparent;
     background: transparent;
 }
@@ -138,23 +139,23 @@ window#waybar {
 }
 
 #tray image {
-    padding: 0 2px;
+    padding: 0 1px;
 }
 
 #tray menu {
-    padding: 4px 0;
+    padding: 3px 0;
     background-color: #070b0f;
     border: 2px solid #7f989c;
     border-radius: 0;
     box-shadow: none;
     color: #e6dccb;
-    font-family: "EB Garamond", "Cinzel", serif;
-    font-size: 13px;
+    font-family: "Oswald", "Cinzel", sans-serif;
+    font-size: 10px;
     letter-spacing: 0.5px;
 }
 
 #tray menu menuitem {
-    padding: 5px 16px;
+    padding: 4px 14px;
     color: #e6dccb;
 }
 
@@ -170,7 +171,7 @@ window#waybar {
 
 #tray menu separator {
     min-height: 1px;
-    margin: 4px 8px;
+    margin: 3px 6px;
     background-color: #2f3f4a;
 }
 
@@ -191,5 +192,5 @@ tooltip {
 
 tooltip label {
     color: #e6dccb;
-    padding: 6px 8px;
+    padding: 5px 7px;
 }

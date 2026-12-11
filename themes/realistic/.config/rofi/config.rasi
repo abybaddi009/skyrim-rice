@@ -8,7 +8,7 @@ configuration {
     drun-display-format: "{name}";
     window-format: "{w} · {c}";
     sidebar-mode: false;
-    font: "EB Garamond 16";
+    font: "Oswald 14";
     terminal: "wezterm";
     matching: "normal";
     sort: true;
@@ -22,7 +22,7 @@ configuration {
    the same carved stone frame around this window as it does around every
    other window; see scripts/rofi-x11.sh and the rofi-journal window rule. */
 * {
-    font: "EB Garamond 16";
+    font: "Oswald 14";
     background-color: transparent;
     text-color: #8b99a5;
     border: 0;
@@ -32,8 +32,8 @@ configuration {
 }
 
 window {
-    width: 860px;
-    height: 650px;
+    width: 780px;
+    height: 590px;
     location: center;
     anchor: center;
     x-offset: 0;
@@ -45,7 +45,7 @@ window {
 }
 
 mainbox {
-    padding: 24px 24px 24px 24px;
+    padding: 20px 20px 20px 20px;
     spacing: 0;
     children: [ inputbar, listview, mode-switcher ];
 }
@@ -55,27 +55,27 @@ inputbar {
     background-color: #101c23;
     border: 1px;
     border-color: #7f989c;
-    padding: 11px 15px;
-    spacing: 10px;
+    padding: 9px 12px;
+    spacing: 7px;
     children: [ prompt, entry ];
 }
 
 prompt {
     content: "✦";
-    font: "Cinzel 18";
+    font: "Cinzel 16";
     text-color: #c9a86a;
-    padding: 0px 4px 0px 0px;
+    padding: 0px 3px 0px 0px;
 }
 
 entry {
-    font: "EB Garamond 17";
+    font: "Oswald 15";
     text-color: #e6dccb;
     placeholder: "Seek your fate...";
     placeholder-color: #5f6f7a;
 }
 
 listview {
-    margin: 10px 0px 0px 0px;
+    margin: 8px 0px 0px 0px;
     columns: 1;
     lines: 7;
     spacing: 2px;
@@ -84,8 +84,8 @@ listview {
 }
 
 element {
-    padding: 9px 13px;
-    spacing: 8px;
+    padding: 7px 11px;
+    spacing: 7px;
     border: 0px 0px 1px 0px;
     border-color: #7f989c;
     text-color: #d8cfc0;
@@ -123,7 +123,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "EB Garamond 16";
+    font: "Oswald 14";
     text-color: #e6dccb;
     vertical-align: 0.5;
 }
@@ -141,27 +141,27 @@ element-text selected.urgent {
 }
 
 element-icon {
-    size: 18px;
+    size: 16px;
     background-color: transparent;
 }
 
 mode-switcher {
     orientation: horizontal;
     spacing: 2px;
-    padding: 12px 0px 0px 0px;
+    padding: 9px 0px 0px 0px;
     border: 1px 0px 0px 0px;
     border-color: #7f989c;
 }
 
 button {
-    padding: 10px 14px;
+    padding: 8px 12px;
     expand: true;
     text-color: #8b99a5;
     background-color: transparent;
     border: 0;
-    font-family: "Cinzel";
-    font-size: 10px;
-    letter-spacing: 2px;
+    font-family: "Oswald";
+    font-size: 9px;
+    letter-spacing: 1px;
 }
 
 button selected {
