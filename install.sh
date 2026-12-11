@@ -11,8 +11,8 @@ STORE="$CONFIG/skyrim-rice"
 
 case "${1:-realistic}" in
     --theme) THEME="${2:-}" ;;
-    realistic|pixel) THEME="$1" ;;
-    *) THEME="$1" ;;
+    realistic|pixel) THEME="${1:-realistic}" ;;
+    *) THEME="${1:-}" ;;
 esac
 if [[ "$THEME" != "realistic" && "$THEME" != "pixel" ]]; then
     echo "usage: $0 [realistic|pixel]" >&2
