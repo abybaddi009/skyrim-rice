@@ -1,0 +1,168 @@
+/* SKYRIM RICE · PIXEL · control center
+   Hard pixel cells, Silkscreen, 2px steel rules, no carved stone inside. */
+window.control-center-window {
+    background-color: #0a1014;
+    color: #e6dccb;
+}
+
+.control-center-box {
+    padding: 28px 26px 26px 26px;
+}
+
+.control-header {
+    padding: 0 0 8px 0;
+}
+
+.control-title {
+    font-family: "Silkscreen", monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #c9a86a;
+}
+
+.control-row {
+    border-top: 2px solid #2f3f4a;
+    padding: 10px 0 4px 0;
+}
+
+.control-icon {
+    font-family: "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", monospace;
+    font-size: 14px;
+    color: #c9a86a;
+}
+
+.control-label {
+    font-family: "Silkscreen", monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #8b99a5;
+}
+
+.control-value {
+    font-family: "Silkscreen", monospace;
+    font-size: 9px;
+    color: #e6dccb;
+}
+
+button.control-chevron {
+    font-family: "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", monospace;
+    font-size: 14px;
+    color: #c9a86a;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 2px;
+}
+
+button.control-chevron:hover {
+    color: #e6dccb;
+}
+
+scale.control-slider {
+    margin: 2px 0 0 0;
+}
+
+scale.control-slider trough {
+    min-height: 2px;
+    background-color: #0a1014;
+    border: 1px solid #2f3f4a;
+    border-radius: 0;
+}
+
+scale.control-slider highlight {
+    background-color: #c9a86a;
+    border-radius: 0;
+}
+
+scale.control-slider slider {
+    min-width: 13px;
+    min-height: 13px;
+    margin: 0;
+    background-color: #c9a86a;
+    border: 1px solid #0a1014;
+    border-radius: 0;
+}
+
+progressbar.control-battery {
+    min-height: 4px;
+    margin: 2px 0 0 0;
+}
+
+progressbar.control-battery trough {
+    background-color: #0a1014;
+    border: 1px solid #2f3f4a;
+    border-radius: 0;
+}
+
+progressbar.control-battery progress {
+    background-color: #c9a86a;
+    border-radius: 0;
+}
+
+/* Calendar popup opened from the Waybar date widget. */
+window.calendar-window {
+    background-color: #0a1014;
+    color: #e6dccb;
+}
+
+.calendar-box {
+    padding: 28px 26px 26px 26px;
+}
+
+.calendar-title {
+    font-family: "Silkscreen", monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #c9a86a;
+}
+
+.calendar-subtitle {
+    font-family: "Silkscreen", monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #8b99a5;
+}
+
+calendar.calendar-grid {
+    background: transparent;
+    color: #e6dccb;
+    border: 2px solid #2f3f4a;
+    padding: 8px;
+    font-family: "Silkscreen", monospace;
+    font-size: 10px;
+}
+
+calendar.calendar-grid header {
+    border-bottom: 2px solid #2f3f4a;
+    padding-bottom: 6px;
+}
+
+calendar.calendar-grid button {
+    color: #8b99a5;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+calendar.calendar-grid button:hover {
+    color: #e6dccb;
+}
+
+calendar.calendar-grid label.day-name {
+    color: #8b99a5;
+    font-size: 9px;
+}
+
+calendar.calendar-grid label.other-month {
+    color: #2f3f4a;
+}
+
+calendar.calendar-grid label.today {
+    background-color: #c9a86a;
+    color: #0a1014;
+}
+
+calendar.calendar-grid label:selected {
+    background-color: #c9a86a;
+    color: #0a1014;
+}

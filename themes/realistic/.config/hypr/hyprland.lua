@@ -9,7 +9,7 @@ local configHome = os.getenv("XDG_CONFIG_HOME")
     or ((os.getenv("HOME") or "") .. "/.config")
 local helpers    = configHome .. "/skyrim-rice/scripts"
 local terminal   = helpers .. "/terminal.sh"
-local rofi       = configHome .. "/rofi/scripts/rofi-x11.sh"
+local rofi       = helpers .. "/rofi-x11.sh"
 local menu       = rofi .. " -show drun"
 local windowMenu = rofi .. " -show window"
 local shouts     = rofi .. " -show shouts"
@@ -32,6 +32,7 @@ end
 -------------------
 
 hl.on("hyprland.start", function()
+    hl.exec_cmd(helpers .. "/load-plugins.sh")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
@@ -303,6 +304,20 @@ hl.window_rule({
     name  = "float-nm-connection-editor",
     match = { class = "^(nm-connection-editor)$" },
     float = true,
+})
+
+hl.window_rule({
+    name = "float-control-center",
+    match = { class = "^(org.skyrim.ControlCenter)$" },
+    float = true,
+    move  = "monitor_w-446 40",
+})
+
+hl.window_rule({
+    name = "float-calendar",
+    match = { class = "^(org.skyrim.Calendar)$" },
+    float = true,
+    move  = "monitor_w-446 40",
 })
 
 hl.window_rule({

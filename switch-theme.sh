@@ -30,7 +30,7 @@ if [ -d "$CONFIG/rofi/scripts" ]; then
     cp -a "$CONFIG/rofi/scripts/." "$rofi_scripts/"
 fi
 
-for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center; do
     rm -rf "$CONFIG/$dir"
     cp -a "$STORE/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done

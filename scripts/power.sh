@@ -21,7 +21,7 @@ else
 fi
 
 choice="$(printf '%s\n' "Lock" "Log out" "Suspend" "Hibernate" "Reboot" "Shut down" \
-    | "$config_home/rofi/scripts/rofi-x11.sh" -dmenu -i -p "POWER" -mesg "$info" -theme "$rofi_theme")" || exit 0
+    | "$config_home/skyrim-rice/scripts/rofi-x11.sh" -dmenu -i -p "POWER" -mesg "$info" -theme "$rofi_theme")" || exit 0
 [ -n "$choice" ] || exit 0
 
 case "$choice" in

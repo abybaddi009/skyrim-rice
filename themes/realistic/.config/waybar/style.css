@@ -80,33 +80,10 @@ window#waybar {
 
 /* Right */
 #custom-media,
-#pulseaudio,
-#network,
-#bluetooth,
-#battery,
-#tray {
+#tray,
+#custom-settings {
     padding: 0 9px;
     color: #8b99a5;
-}
-
-#battery.full {
-    color: #b8975a;
-}
-
-#battery.charging {
-    color: #d98e5c;
-}
-
-#battery.plugged {
-    color: #d98e5c;
-}
-
-#battery.warning {
-    color: #d98e5c;
-}
-
-#battery.critical {
-    color: #c46a5a;
 }
 
 /* Tray: a satchel hung off the compass, not a row of loose icons. */

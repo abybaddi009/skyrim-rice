@@ -54,9 +54,12 @@ blankwindow {
   box-shadow: none;
 }
 
+.notification-row .notification-background .notification.low {
+  border-image-source: url("stone-edge-low.png");
+}
+
 .notification-row .notification-background .notification.critical {
-  border-image: none;
-  border: 1px solid #d98e5c;
+  border-image-source: url("stone-edge-critical.png");
 }
 
 .notification-default-action {
@@ -115,7 +118,8 @@ blankwindow {
 .control-center {
   background: rgba(15, 21, 25, 0.95);
   color: #e6dccb;
-  border: 1px solid #7f989c;
+  border: 1px solid transparent;
+  border-image: url("stone-edge.png") 1 repeat;
   border-radius: 0;
   box-shadow: none;
 }

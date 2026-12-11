@@ -1,0 +1,172 @@
+/* SKYRIM RICE · REALISTIC · control center
+   The compositor's imgborders frame is the outer stone edge; this sheet
+   styles the black interior, steel rules, parchment text, and bronze sliders. */
+window.control-center-window {
+    background-color: #070b0f;
+    color: #e6dccb;
+}
+
+.control-center-box {
+    padding: 32px 30px 30px 30px;
+}
+
+.control-header {
+    padding: 0 0 10px 0;
+}
+
+.control-title {
+    font-family: "Cinzel", "Noto Serif", serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #c9a86a;
+}
+
+.control-row {
+    border-top: 1px solid #2f3f4a;
+    padding: 11px 0 5px 0;
+}
+
+.control-icon {
+    font-family: "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", monospace;
+    font-size: 16px;
+    color: #c9a86a;
+}
+
+.control-label {
+    font-family: "Oswald", "Cinzel", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #8b99a5;
+}
+
+.control-value {
+    font-family: "EB Garamond", serif;
+    font-size: 12px;
+    color: #e6dccb;
+}
+
+button.control-chevron {
+    font-family: "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", monospace;
+    font-size: 16px;
+    color: #c9a86a;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 2px;
+}
+
+button.control-chevron:hover {
+    color: #e6dccb;
+}
+
+scale.control-slider {
+    margin: 2px 0 0 0;
+}
+
+scale.control-slider trough {
+    min-height: 3px;
+    background-color: #070b0f;
+    border: 1px solid #2f3f4a;
+    border-radius: 0;
+}
+
+scale.control-slider highlight {
+    background-color: #c9a86a;
+    border-radius: 0;
+}
+
+scale.control-slider slider {
+    min-width: 13px;
+    min-height: 13px;
+    margin: 0;
+    background-color: #c9a86a;
+    border: 1px solid #070b0f;
+    border-radius: 0;
+}
+
+progressbar.control-battery {
+    min-height: 4px;
+    margin: 2px 0 0 0;
+}
+
+progressbar.control-battery trough {
+    background-color: #070b0f;
+    border: 1px solid #2f3f4a;
+    border-radius: 0;
+}
+
+progressbar.control-battery progress {
+    background-color: #c9a86a;
+    border-radius: 0;
+}
+
+/* Calendar popup opened from the Waybar date widget. */
+window.calendar-window {
+    background-color: #070b0f;
+    color: #e6dccb;
+}
+
+.calendar-box {
+    padding: 31px 31px 31px 31px;
+}
+
+.calendar-title {
+    font-family: "Cinzel", "Noto Serif", serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #c9a86a;
+}
+
+.calendar-subtitle {
+    font-family: "EB Garamond", serif;
+    font-size: 12px;
+    color: #8b99a5;
+}
+
+calendar.calendar-grid {
+    background: transparent;
+    color: #e6dccb;
+    border: 1px solid #2f3f4a;
+    padding: 8px;
+    font-family: "EB Garamond", serif;
+    font-size: 14px;
+}
+
+calendar.calendar-grid header {
+    border-bottom: 1px solid #2f3f4a;
+    padding-bottom: 6px;
+}
+
+calendar.calendar-grid button {
+    color: #8b99a5;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+calendar.calendar-grid button:hover {
+    color: #e6dccb;
+}
+
+calendar.calendar-grid label.day-name {
+    color: #8b99a5;
+    font-size: 11px;
+}
+
+calendar.calendar-grid label.other-month {
+    color: #5f6f7a;
+}
+
+calendar.calendar-grid label.today {
+    background-color: #c9a86a;
+    color: #070b0f;
+    font-weight: 600;
+}
+
+calendar.calendar-grid label:selected {
+    background-color: #c9a86a;
+    color: #070b0f;
+}

@@ -17,11 +17,26 @@
 * {
     font-family: "Oswald", "Cinzel", sans-serif;
     font-size: 11pt;
+    border-radius: 0;
+}
+
+button:focus,
+entry:focus,
+spinbutton:focus,
+dropdown:focus,
+combobox:focus,
+scale:focus,
+checkbutton:focus,
+radiobutton:focus,
+switch:focus,
+menuitem:focus,
+tab:focus,
+listboxrow:focus,
+treeview:focus {
     outline-color: alpha(@accent, 0.55);
     outline-style: solid;
     outline-width: 1px;
     outline-offset: -2px;
-    border-radius: 0;
 }
 
 window,

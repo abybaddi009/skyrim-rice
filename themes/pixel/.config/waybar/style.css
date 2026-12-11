@@ -104,9 +104,7 @@ window#waybar {
 
 /* Right: readouts. Each one is a hard cell, not a rounded pill. */
 #custom-media,
-#pulseaudio,
-#network,
-#battery {
+#custom-settings {
     padding: 0 7px;
     border-left: 1px solid #2f3f4a;
     color: #8b99a5;
@@ -114,27 +112,6 @@ window#waybar {
 
 #custom-media {
     color: #6fd0b8;
-}
-
-#battery.full {
-    color: #b8975a;
-}
-
-#battery.charging {
-    color: #6fd0b8;
-}
-
-#battery.warning {
-    color: #c9a86a;
-}
-
-#battery.critical {
-    background: #d98e5c;
-    color: #070b0f;
-}
-
-#pulseaudio.muted {
-    color: #2f3f4a;
 }
 
 #tray {

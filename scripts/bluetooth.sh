@@ -4,8 +4,9 @@
 # managed XWayland frame as the rest of the session.
 set -euo pipefail
 
-rofi_theme="$HOME/.config/rofi/frame.rasi"
-rofi_bin="$HOME/.config/rofi/scripts/rofi-x11.sh"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+rofi_theme="$config_home/rofi/frame.rasi"
+rofi_bin="$config_home/skyrim-rice/scripts/rofi-x11.sh"
 
 notify() { notify-send "Skyrim rice" "$1" >/dev/null 2>&1 || true; }
 
@@ -41,5 +42,18 @@ choose() {
             ;;
     esac
 }
+
+powered="$(bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}')"
+if [ -z "$powered" ]; then
+    notify "No Bluetooth controller"
+    exit 0
+fi
+if [ "$powered" != "yes" ]; then
+    choice="$("$rofi_bin" -dmenu -i -p "BLUETOOTH" -theme "$rofi_theme" \
+        -mesg "Bluetooth is off" <<<"TURN ON BLUETOOTH")" || exit 0
+    [ "$choice" = "TURN ON BLUETOOTH" ] || exit 0
+    bluetoothctl power on >/dev/null 2>&1 || true
+    notify "Bluetooth on"
+fi
 
 choose "$(printf 'SCAN\n%s' "$(devices)")"

@@ -28,7 +28,7 @@ mkdir -p "$CONFIG" "$FONTS"
 mkdir -p "$STORE/themes"
 cp -a "$ROOT/themes/." "$STORE/themes/"
 
-for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center; do
     rm -rf "$CONFIG/$dir"
     cp -a "$ROOT/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
@@ -68,8 +68,10 @@ cp "$ROOT/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/gran
 say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
 cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
-   "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" "$ROOT/scripts/screenshot.sh" \
+   "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" \
    "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" "$ROOT/scripts/bluetooth.sh" \
+   "$ROOT/scripts/wifi.sh" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
+   "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" \
    "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
@@ -77,18 +79,24 @@ cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.s
     "$CONFIG/waybar/scripts/"
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
+cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
 chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$CONFIG/waybar/scripts/skyrim-date.py" \
          "$CONFIG/waybar/scripts/media.sh" \
          "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/keys.sh" \
+         "$CONFIG/rofi/scripts/rofi-x11.sh" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
-         "$STORE/scripts/screenshot.sh" \
          "$STORE/scripts/terminal.sh" \
     "$STORE/scripts/power.sh" \
     "$STORE/scripts/bluetooth.sh" \
+    "$STORE/scripts/wifi.sh" \
+    "$STORE/scripts/control_center.py" \
+    "$STORE/scripts/control-center.sh" \
+    "$STORE/scripts/calendar.py" \
+    "$STORE/scripts/load-plugins.sh" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/skyrim-date.py" \
          "$STORE/scripts/media.sh" \
@@ -103,7 +111,7 @@ fi
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm nm-applet blueman-applet pavucontrol cliphist swaync; do
+for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm nm-applet blueman-applet pavucontrol cliphist swaync iw jq; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -112,7 +120,8 @@ if [ ${#missing[@]} -gt 0 ]; then
   install with:
     sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
       wezterm grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
-      playerctl network-manager-applet blueman pavucontrol
+      playerctl network-manager-applet blueman pavucontrol iw \
+  python python-gobject gtk4 jq
 EOF
 fi
 

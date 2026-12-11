@@ -18,11 +18,26 @@
     font-family: "Silkscreen", monospace;
     font-size: 10pt;
     letter-spacing: 0;
+    border-radius: 0;
+}
+
+button:focus,
+entry:focus,
+spinbutton:focus,
+dropdown:focus,
+combobox:focus,
+scale:focus,
+checkbutton:focus,
+radiobutton:focus,
+switch:focus,
+menuitem:focus,
+tab:focus,
+listboxrow:focus,
+treeview:focus {
     outline-color: @accent;
     outline-style: solid;
     outline-width: 2px;
     outline-offset: -3px;
-    border-radius: 0;
 }
 
 window,

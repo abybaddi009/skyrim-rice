@@ -1,3 +1,9 @@
 __pycache__/
 *.pyc
-out/
+out/*
+!out/realistic-desktop.png
+!out/realistic-launcher.png
+!out/realistic-control-center.png
+!out/realistic-calendar.png
+!out/pixel-desktop.png
+!out/pixel-launcher.png

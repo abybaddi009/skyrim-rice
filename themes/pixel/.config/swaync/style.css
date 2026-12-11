@@ -52,6 +52,10 @@ blankwindow {
   box-shadow: none;
 }
 
+.notification-row .notification-background .notification.low {
+  border-color: #5f6f7a;
+}
+
 .notification-row .notification-background .notification.critical {
   border-color: #d98e5c;
 }

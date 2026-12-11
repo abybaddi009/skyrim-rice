@@ -19,11 +19,8 @@
   ],
   "modules-right": [
     "custom/media",
-    "pulseaudio",
-    "bluetooth",
-    "network",
-    "battery",
-    "tray"
+    "tray",
+    "custom/settings"
   ],
 
   "hyprland/workspaces": {
@@ -59,18 +56,26 @@
     "tooltip": false
   },
 
-  "custom/keys": {
-    "format": "?",
-    "tooltip": true,
-    "tooltip-format": "Keybindings — SUPER + Shift + K",
-    "on-click": "$HOME/.config/rofi/scripts/rofi-x11.sh -show keys -config $HOME/.config/rofi/keys.rasi"
-  },
+    "custom/keys": {
+        "format": "?",
+        "tooltip": true,
+        "tooltip-format": "Keybindings — SUPER + Shift + K",
+        "on-click": "$HOME/.config/skyrim-rice/scripts/rofi-x11.sh -show keys -config $HOME/.config/rofi/keys.rasi"
+    },
 
-  "custom/date": {
+    "custom/settings": {
+        "format": "󰒓",
+        "tooltip": true,
+        "tooltip-format": "Control Center",
+        "on-click": "$HOME/.config/skyrim-rice/scripts/control-center.sh"
+    },
+
+    "custom/date": {
     "exec": "$HOME/.config/waybar/scripts/skyrim-date.py --short",
     "interval": 60,
     "format": "{text}",
-    "tooltip": false
+    "tooltip": false,
+    "on-click": "$HOME/.config/skyrim-rice/scripts/calendar.py"
   },
 
   "clock": {
@@ -85,45 +90,6 @@
     "format": "{text}",
     "max-length": 30,
     "on-click": "playerctl play-pause",
-    "tooltip": false
-  },
-
-  "pulseaudio": {
-    "format": "VOL {volume}%",
-    "format-muted": "MUTE",
-    "tooltip": false,
-    "on-click": "pavucontrol",
-    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
-    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
-  },
-
-  "network": {
-    "format-wifi": "{signalStrength}%",
-    "format-ethernet": "WIRED",
-    "format-disconnected": "OFFLINE",
-    "tooltip": false,
-    "on-click": "nm-connection-editor"
-  },
-
-  "bluetooth": {
-    "format": "BT",
-    "format-connected": "BT·{num_connections}",
-    "tooltip-format": "{controller_alias}",
-    "tooltip-format-connected": "{controller_alias} · {num_connections} connected",
-    "on-click": "$HOME/.config/skyrim-rice/scripts/bluetooth.sh"
-  },
-
-  "battery": {
-    "format": "{capacity}%",
-    "format-charging": "{capacity}%+",
-    "format-full": "{capacity}%",
-    "on-click": "$HOME/.config/skyrim-rice/scripts/power.sh",
-    "states": {
-      "warning": 20,
-      "critical": 10
-    },
-    "interval": 30,
     "tooltip": false
   },
 

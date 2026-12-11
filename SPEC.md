@@ -144,7 +144,7 @@ Intent: a heading strip rather than a status bar. Workspaces are positions
 on a compass, not numbered buttons.
 
 - Content, left to right: cardinal tick strip with the active hold marked by
-  a diamond, wordmark, Tamrielic date, clock, media, volume, network,
+  a diamond, wordmark, Tamrielic date, clock, media, volume, Bluetooth,
   battery, tray.
 - Active workspace: gold marker plus a hairline underline. Inactive: steel,
   no boxes. Urgent: ember.
@@ -243,8 +243,10 @@ with it.
 ### 4.5 Notifications — courier
 
 - Parchment text on black, square. Realistic uses a 1px `border-image` cut
-  from the frame (`stone-edge.png`); pixel uses a 2px solid steel rule.
-  Critical urgency switches the rule and icon to ember; normal stays stone.
+  from the frame; low urgency uses cold steel-blue, normal stone, critical an
+  ember stone rule. Pixel uses a 2px solid rule in the same three colours.
+  The realistic urgency changes the stone colour; it never falls back to a
+  solid border.
 - The GTK theme's global 1px accent outline is suppressed inside SwayNC;
   only the stone rule marks a notification edge.
 - Grouping on, bounded visible count, sensible timeout, no image scaling.
@@ -396,7 +398,7 @@ mandatory media module added.
 
 Phase 2 — Compass. The bar is a heading strip with the eight holds, an active
 gold marker and hairline, the SKYRIM wordmark, Tamrielic date, clock, media,
-volume, network, battery, and tray.
+volume, Bluetooth, battery, and tray.
 
 Phase 3 — Word wall. Generated lock art, inscription clock, Tamrielic date,
 stone input field with inline Thu'um states, corner brackets, and the live
