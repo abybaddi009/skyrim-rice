@@ -1,0 +1,166 @@
+/* SKYRIM RICE · REALISTIC · connection dialogs
+Charcoal plate, bronze hairlines, journal-row typography. */
+window.connect-window {
+ background-color: #0a1218;
+ color: #e6dccb;
+}
+.connect-box {
+ padding: 30px 28px 24px 28px;
+}
+.connect-header {
+ padding: 0 0 10px 0;
+}
+.connect-title {
+ font-family: "Cinzel", "EB Garamond", serif;
+ font-size: 15px;
+ font-weight: 600;
+ letter-spacing: 3px;
+ color: #c9a86a;
+}
+button.connect-icon {
+ background: transparent;
+ border: none;
+ box-shadow: none;
+ padding: 2px 4px;
+}
+button.connect-icon:hover {
+ background-color: #10202a;
+}
+button.connect-icon:disabled {
+ opacity: 0.4;
+}
+.connect-icon-fallback {
+ font-family: "CaskaydiaCove Nerd Font", "FiraCode Nerd Font", monospace;
+ font-size: 16px;
+ color: #c9a86a;
+}
+window.connect-window scrolledwindow,
+window.connect-window scrolledwindow > viewport,
+window.connect-window .connect-list {
+    background: none;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+window.connect-window scrollbar,
+window.connect-window scrollbar > range,
+window.connect-window scrollbar > range > trough {
+    background: none;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+window.connect-window scrollbar > range > trough > slider {
+    background: #2f3f4a;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    min-width: 3px;
+    min-height: 32px;
+}
+.connect-rule {
+ padding: 0 0 4px 0;
+}
+button.connect-row {
+ background: transparent;
+ border: none;
+ border-bottom: 1px solid #1b2831;
+ border-radius: 0;
+ box-shadow: none;
+ padding: 10px 4px;
+}
+button.connect-row:hover {
+ background-color: #10202a;
+}
+.connect-name {
+ font-family: "EB Garamond", "Noto Serif", serif;
+ font-size: 15px;
+ color: #e6dccb;
+}
+.connect-name.active {
+ color: #c9a86a;
+}
+.connect-meta {
+ font-family: "Oswald", sans-serif;
+ font-size: 10px;
+ letter-spacing: 1.5px;
+ color: #8b99a5;
+}
+.connect-meta.active {
+ color: #c9a86a;
+}
+button.connect-action-row {
+ background: transparent;
+ border: none;
+ border-bottom: 1px solid #1b2831;
+ border-radius: 0;
+ box-shadow: none;
+ padding: 10px 4px;
+}
+button.connect-action-row:hover {
+ background-color: #10202a;
+}
+.connect-action-label {
+ font-family: "Oswald", sans-serif;
+ font-size: 11px;
+ letter-spacing: 2px;
+ color: #c9a86a;
+}
+.connect-auth {
+ padding: 18px 0 0 0;
+}
+.connect-subtitle {
+ font-family: "Oswald", sans-serif;
+ font-size: 11px;
+ letter-spacing: 2px;
+ color: #c9a86a;
+}
+entry.connect-entry {
+ background-color: #101c23;
+ border: 1px solid #7f989c;
+ border-radius: 0;
+ color: #e6dccb;
+ font-family: "EB Garamond", serif;
+ font-size: 14px;
+ padding: 6px 8px;
+}
+entry.connect-entry:focus {
+ border-color: #c9a86a;
+}
+button.connect-action {
+ background-color: transparent;
+ border: 1px solid #c9a86a;
+ border-radius: 0;
+ color: #c9a86a;
+ font-family: "Oswald", sans-serif;
+ font-size: 10px;
+ letter-spacing: 2px;
+ padding: 6px 12px;
+}
+button.connect-action:hover {
+ background-color: #10202a;
+}
+button.connect-action:disabled {
+ opacity: 0.4;
+}
+.connect-error {
+ font-family: "Oswald", sans-serif;
+ font-size: 10px;
+ letter-spacing: 1px;
+ color: #d98e5c;
+}
+.connect-footer {
+ border-top: 1px solid #2f3f4a;
+ padding: 8px 0 0 0;
+}
+.connect-status {
+ font-family: "Oswald", sans-serif;
+ font-size: 10px;
+ letter-spacing: 1.5px;
+ color: #8b99a5;
+}
+spinner {
+ color: #c9a86a;
+}

@@ -1,0 +1,402 @@
+[
+  {
+    "family": "icon",
+    "file": "scan-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-off-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-off-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "power-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "mic-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "mic-muted-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "brightness-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "chevron-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "scan-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-off-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-off-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "power-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "mic-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "mic-muted-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "icon",
+    "file": "brightness-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "16-colour palette, hard 24/48px grid, no anti-aliasing"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-nw.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "hard-edged L knot, mirrored from one corner"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-ne.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "hard-edged L knot, mirrored from one corner"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-sw.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "hard-edged L knot, mirrored from one corner"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-se.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "hard-edged L knot, mirrored from one corner"
+  },
+  {
+    "family": "rule",
+    "file": "rule-ornament.png",
+    "width": 1200,
+    "height": 32,
+    "provenance": "procedural",
+    "note": "2px bronze rule, 1px grid"
+  },
+  {
+    "family": "rule",
+    "file": "rule-thin.png",
+    "width": 1200,
+    "height": 8,
+    "provenance": "procedural",
+    "note": "1px hairline with central diamond"
+  },
+  {
+    "family": "hold",
+    "file": "hold-1.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 1"
+  },
+  {
+    "family": "hold",
+    "file": "hold-2.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 2"
+  },
+  {
+    "family": "hold",
+    "file": "hold-3.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 3"
+  },
+  {
+    "family": "hold",
+    "file": "hold-4.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 4"
+  },
+  {
+    "family": "hold",
+    "file": "hold-5.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 5"
+  },
+  {
+    "family": "hold",
+    "file": "hold-6.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 6"
+  },
+  {
+    "family": "hold",
+    "file": "hold-7.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 7"
+  },
+  {
+    "family": "hold",
+    "file": "hold-8.png",
+    "width": 96,
+    "height": 96,
+    "provenance": "procedural",
+    "note": "12-colour subset of the theme palette, quantised twin of realistic hold 8"
+  },
+  {
+    "family": "wordmark",
+    "file": "wordmark.png",
+    "width": 600,
+    "height": 140,
+    "provenance": "procedural",
+    "note": "Silkscreen typeset, thresholded to hard pixels"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-mage.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "procedural",
+    "note": "1px steel star-lines, bronze stars"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-warrior.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "procedural",
+    "note": "1px steel star-lines, bronze stars"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-thief.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "procedural",
+    "note": "1px steel star-lines, bronze stars"
+  },
+  {
+    "family": "weather",
+    "file": "weather-clear.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, 1px grid"
+  },
+  {
+    "family": "weather",
+    "file": "weather-cloud.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, 1px grid"
+  },
+  {
+    "family": "weather",
+    "file": "weather-rain.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, 1px grid"
+  },
+  {
+    "family": "weather",
+    "file": "weather-snow.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, 1px grid"
+  },
+  {
+    "family": "weather",
+    "file": "weather-fog.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour palette, 1px grid"
+  },
+  {
+    "family": "moon",
+    "file": "moon-0.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-1.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-2.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-3.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-4.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-5.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-6.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-7.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "16-colour steel disc, bronze rim, hard phase mask"
+  }
+]

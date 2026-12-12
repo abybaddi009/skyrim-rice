@@ -58,6 +58,40 @@ button.control-chevron:hover {
     color: #e6dccb;
 }
 
+/* Wi-Fi and Bluetooth power switches: hard 2px cells, no rounding. */
+switch.control-switch {
+    min-width: 34px;
+    min-height: 16px;
+    margin-left: 6px;
+    background-color: #0a1014;
+    border: 2px solid #2f3f4a;
+    border-radius: 0;
+    color: #0a1014;
+}
+
+switch.control-switch > slider {
+    min-width: 12px;
+    min-height: 12px;
+    margin: 0;
+    background-color: #8b99a5;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+switch.control-switch:checked {
+    background-color: #c9a86a;
+    border-color: #c9a86a;
+}
+
+switch.control-switch:checked > slider {
+    background-color: #0a1014;
+}
+
+switch.control-switch:disabled {
+    opacity: 0.35;
+}
+
 scale.control-slider {
     margin: 2px 0 0 0;
 }

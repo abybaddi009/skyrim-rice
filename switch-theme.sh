@@ -25,15 +25,31 @@ fi
 
 # Rofi scripts are shared by both themes and must survive the directory swap.
 rofi_scripts="$(mktemp -d)"
-trap 'rm -rf "$rofi_scripts"' EXIT
+# font.lua and tabbar.lua are machine-local WezTerm choices, not theme files.
+wezterm_local="$(mktemp -d)"
+trap 'rm -rf "$rofi_scripts" "$wezterm_local"' EXIT
 if [ -d "$CONFIG/rofi/scripts" ]; then
     cp -a "$CONFIG/rofi/scripts/." "$rofi_scripts/"
 fi
+if [ -d "$CONFIG/wezterm" ]; then
+    for f in font.lua tabbar.lua; do
+        [ -f "$CONFIG/wezterm/$f" ] && cp -a "$CONFIG/wezterm/$f" "$wezterm_local/"
+    done
+fi
 
-for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center; do
+for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
     rm -rf "$CONFIG/$dir"
     cp -a "$STORE/themes/$THEME/.config/$dir" "$CONFIG/$dir"
 done
+
+# GTK prefers GSettings over settings.ini when the schema is present; write
+# the icon theme there too or an old GNOME value keeps winning.
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' 2>/dev/null || true
+fi
+
+# KDE apps do not read the qt6ct palette; keep their view colors per theme.
+cp "$STORE/themes/$THEME/.config/kdeglobals" "$CONFIG/kdeglobals"
 
 rm -rf "$CONFIG/mako"
 
@@ -47,6 +63,13 @@ cp -a "$STORE/themes/"*/assets/cursors/. "$ICONS/"
 
 mkdir -p "$CONFIG/rofi/scripts" "$CONFIG/waybar/scripts"
 cp -a "$rofi_scripts/." "$CONFIG/rofi/scripts/"
+mkdir -p "$CONFIG/wezterm"
+cp "$STORE/wezterm/engine.lua" "$STORE/wezterm/tabbar_themes.lua" "$CONFIG/wezterm/"
+for f in font.lua tabbar.lua; do
+    if [ -f "$wezterm_local/$f" ]; then
+        cp -a "$wezterm_local/$f" "$CONFIG/wezterm/"
+    fi
+done
 cp "$STORE/scripts/hold.py" "$STORE/scripts/skyrim-date.py" "$STORE/scripts/media.sh" \
     "$CONFIG/waybar/scripts/"
 chmod +x "$CONFIG/rofi/scripts/keys.sh" "$CONFIG/rofi/scripts/shouts.sh" \

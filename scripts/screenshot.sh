@@ -4,7 +4,7 @@ set -euo pipefail
 
 notify() {
     command -v notify-send >/dev/null 2>&1 || return 0
-    notify-send -a "Skyrim rice" -i camera-photo -t 1800 "$1" "$2"
+    notify-send -a "The Hold" -i camera-photo -t 1800 "$1" "$2"
 }
 
 command -v grim >/dev/null 2>&1 || {

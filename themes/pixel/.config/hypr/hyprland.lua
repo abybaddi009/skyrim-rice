@@ -13,7 +13,7 @@ local rofi      = helpers .. "/rofi-x11.sh"
 local menu      = rofi .. " -show drun"
 local windowMenu = rofi .. " -show window"
 local shouts    = rofi .. " -show shouts"
-local fileMgr   = helpers .. "/terminal.sh -- ranger"
+local fileMgr   = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
 local hold      = configHome .. "/waybar/scripts/hold.py"
 local themeSwitch = configHome .. "/skyrim-rice/switch-theme.sh"
 local keys      = rofi .. " -show keys -config " .. configHome .. "/rofi/keys.rasi"
@@ -126,7 +126,7 @@ if is_plugin_loaded("imgborders") then
         plugin = {
             imgborders = {
                 image = configHome .. "/hypr/assets/grand-frame.png",
-                sizes = 307,
+                sizes = 300,
                 insets = 0,
                 scale = 0.085,
                 smooth = false,

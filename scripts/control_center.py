@@ -3,8 +3,8 @@
 
 A single-instance GTK4 toplevel. Hyprland's imgborders plugin draws the same
 stone frame around it as every other window. Volume, battery, Wi-Fi,
-Bluetooth, brightness, and microphone are read live; Wi-Fi and Bluetooth
-chevrons hand off to the themed rofi selectors.
+Bluetooth, brightness, and microphone are read live; the Wi-Fi and Bluetooth
+chevrons open the GTK4 connection panes.
 """
 from __future__ import annotations
 
@@ -24,8 +24,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 SKYRIM = CONFIG_HOME / "skyrim-rice"
-WIFI = SKYRIM / "scripts" / "wifi.sh"
-BLUETOOTH = SKYRIM / "scripts" / "bluetooth.sh"
+WIFI = SKYRIM / "scripts" / "connect-dialog.sh"
 
 APP_ID = "org.skyrim.ControlCenter"
 
@@ -88,10 +87,12 @@ def brightness_state() -> int | None:
         return None
 
 
-def wifi_state() -> tuple[str | None, str | None, int | None]:
+def wifi_state() -> tuple[str | None, str | None, int | None, bool]:
+    radio = run(["nmcli", "-t", "-f", "WIFI", "radio"])
+    enabled = radio is not None and radio.returncode == 0 and radio.stdout.strip() == "enabled"
     status = run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "device", "status"])
     if status is None or status.returncode != 0:
-        return None, None, None
+        return None, None, None, enabled
     device = None
     connected = False
     for line in status.stdout.splitlines():
@@ -102,9 +103,9 @@ def wifi_state() -> tuple[str | None, str | None, int | None]:
             if connected:
                 break
     if device is None:
-        return None, None, None
+        return None, None, None, enabled
     if not connected:
-        return device, None, None
+        return device, None, None, enabled
 
     # ``nmcli device wifi list`` can block for seconds while it scans. The
     # association already knows its SSID and signal; ask the driver instead.
@@ -123,8 +124,8 @@ def wifi_state() -> tuple[str | None, str | None, int | None]:
                     continue
                 signal = max(0, min(100, 2 * (dbm + 100)))
     if ssid is not None:
-        return device, ssid, signal
-    return device, "Connected", None
+        return device, ssid, signal, enabled
+    return device, "Connected", None, enabled
 
 
 def bluetooth_state() -> tuple[bool | None, int]:
@@ -203,10 +204,11 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
         root: Gtk.Box,
         icon: str,
         title: str,
-        chevron: tuple[str, Path] | None = None,
+        chevron: tuple[str, Path, str] | None = None,
         slider: bool = False,
         bar: bool = False,
-    ) -> tuple[Gtk.Label, Gtk.Scale | None, Gtk.ProgressBar | None]:
+        switch: bool = False,
+    ) -> tuple[Gtk.Label, Gtk.Scale | None, Gtk.ProgressBar | None, Gtk.Switch | None]:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         box.add_css_class("control-row")
 
@@ -231,13 +233,20 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
         head.append(title_label)
         head.append(value)
 
+        switch_button = None
+        if switch:
+            switch_button = Gtk.Switch()
+            switch_button.add_css_class("control-switch")
+            switch_button.set_valign(Gtk.Align.CENTER)
+            head.append(switch_button)
+
         if chevron is not None:
-            tooltip, script = chevron
+            tooltip, script, mode = chevron
             button = Gtk.Button(label=ICON_CHEVRON)
             button.add_css_class("control-chevron")
             button.set_has_frame(False)
             button.set_tooltip_text(tooltip)
-            button.connect("clicked", lambda _button, s=script: self._spawn(s))
+            button.connect("clicked", lambda _button, s=script, m=mode: self._spawn(s, m))
             head.append(button)
 
         box.append(head)
@@ -259,33 +268,38 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
             box.append(progress)
 
         root.append(box)
-        return value, scale, progress
+        return value, scale, progress, switch_button
 
     def _build_rows(self, root: Gtk.Box) -> None:
-        self.volume_value, self.volume_scale, _ = self._add_row(
+        self.volume_value, self.volume_scale, _, _ = self._add_row(
             root, ICON_VOLUME, "VOLUME", slider=True
         )
-        self.battery_value, _, self.battery_bar = self._add_row(
+        self.battery_value, _, self.battery_bar, _ = self._add_row(
             root, ICON_BATTERY, "BATTERY", bar=True
         )
-        self.wifi_value, _, _ = self._add_row(
+        self.wifi_value, _, _, self.wifi_switch = self._add_row(
             root,
             ICON_WIFI,
             "WI-FI",
-            chevron=("Open Wi-Fi networks", WIFI),
+            chevron=("Open Wi-Fi networks", WIFI, "wifi"),
+            switch=True,
         )
-        self.bluetooth_value, _, _ = self._add_row(
+        self.bluetooth_value, _, _, self.bluetooth_switch = self._add_row(
             root,
             ICON_BLUETOOTH,
             "BLUETOOTH",
-            chevron=("Open Bluetooth devices", BLUETOOTH),
+            chevron=("Open Bluetooth devices", WIFI, "bluetooth"),
+            switch=True,
         )
-        self.brightness_value, self.brightness_scale, _ = self._add_row(
+        self.brightness_value, self.brightness_scale, _, _ = self._add_row(
             root, ICON_BRIGHTNESS, "BRIGHTNESS", slider=True
         )
-        self.mic_value, self.mic_scale, _ = self._add_row(
+        self.mic_value, self.mic_scale, _, _ = self._add_row(
             root, ICON_MIC, "MICROPHONE", slider=True
         )
+
+        self.wifi_switch.connect("state-set", self._on_wifi_switch)
+        self.bluetooth_switch.connect("state-set", self._on_bluetooth_switch)
 
     def _wire_sliders(self) -> None:
         assert self.volume_scale is not None
@@ -306,6 +320,36 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
             return False
 
         self._timers[key] = GLib.timeout_add(80, fire)
+
+    def _toggle(self, commands: list[list[str]]) -> None:
+        def worker() -> None:
+            for command in commands:
+                run(command, timeout=8.0)
+            GLib.idle_add(self._kick_refresh)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _kick_refresh(self) -> bool:
+        self._refresh()
+        return GLib.SOURCE_REMOVE
+
+    def _on_wifi_switch(self, _switch: Gtk.Switch, state: bool) -> bool:
+        if not self._updating:
+            self._toggle([["nmcli", "radio", "wifi", "on" if state else "off"]])
+        return False
+
+    def _on_bluetooth_switch(self, _switch: Gtk.Switch, state: bool) -> bool:
+        if not self._updating:
+            if state:
+                # A soft rfkill block survives suspend and session restarts;
+                # the switch owns the radio, so lift it before BlueZ commits.
+                self._toggle([
+                    ["rfkill", "unblock", "bluetooth"],
+                    ["bluetoothctl", "power", "on"],
+                ])
+            else:
+                self._toggle([["bluetoothctl", "power", "off"]])
+        return False
 
     def _on_volume(self, scale: Gtk.Scale) -> None:
         if self._updating:
@@ -334,10 +378,10 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
         self.brightness_value.set_text(f"{value}%")
         self._queue("brightness", lambda: run(["brightnessctl", "set", f"{value}%"]))
 
-    def _spawn(self, script: Path) -> None:
+    def _spawn(self, script: Path, mode: str) -> None:
         try:
             subprocess.Popen(
-                [str(script)],
+                [str(script), mode],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -398,8 +442,12 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
                 self.battery_value.set_text(f"{capacity}%{suffix}")
                 self.battery_bar.set_fraction(max(0.0, min(1.0, capacity / 100)))
 
-            _device, ssid, signal = state["wifi"]
-            if _device is None:
+            _device, ssid, signal, wifi_on = state["wifi"]
+            self.wifi_switch.set_active(wifi_on)
+            self.wifi_switch.set_sensitive(_device is not None)
+            if not wifi_on:
+                self.wifi_value.set_text("Off")
+            elif _device is None:
                 self.wifi_value.set_text("No Wi-Fi")
             elif ssid is None:
                 self.wifi_value.set_text("Disconnected")
@@ -408,6 +456,8 @@ class ControlCenterWindow(Gtk.ApplicationWindow):
                 self.wifi_value.set_text(f"{ssid}{strength}")
 
             powered, connections = state["bluetooth"]
+            self.bluetooth_switch.set_active(bool(powered))
+            self.bluetooth_switch.set_sensitive(powered is not None)
             if powered is None:
                 self.bluetooth_value.set_text("No controller")
             elif not powered:

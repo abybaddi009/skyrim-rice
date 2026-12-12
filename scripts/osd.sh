@@ -5,7 +5,7 @@ set -euo pipefail
 
 notify() {
     command -v notify-send >/dev/null 2>&1 || exit 0
-    notify-send -a "Skyrim rice" -u low -t 1400 -r 9911 \
+    notify-send -a "The Hold" -u low -t 1400 -r 9911 \
         -h string:x-canonical-private-synchronous:skyrim-osd "$1" "$2"
 }
 

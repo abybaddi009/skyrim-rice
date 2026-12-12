@@ -41,16 +41,36 @@ def tamrielic_date(today: datetime.date) -> str:
     return f"{ordinal(day)} of {MONTHS[month]}, 4E 201"
 
 
+def theme_name() -> str:
+    try:
+        theme = (SKYRIM / "theme").read_text().strip()
+    except OSError:
+        theme = ""
+    return theme if theme in ("realistic", "pixel") else "realistic"
+
+
+def ui_asset(name: str) -> Path:
+    return SKYRIM / "themes" / theme_name() / "assets" / "ui" / name
+
+
 def css_path() -> Path:
     live = CONFIG_HOME / "control-center" / "style.css"
     if live.exists():
         return live
-    theme = "realistic"
-    try:
-        theme = (SKYRIM / "theme").read_text().strip() or theme
-    except OSError:
-        pass
-    return SKYRIM / "themes" / theme / ".config" / "control-center" / "style.css"
+    return SKYRIM / "themes" / theme_name() / ".config" / "control-center" / "style.css"
+
+
+PHASES = (
+    "NEW MOON", "WAXING CRESCENT", "FIRST QUARTER", "WAXING GIBBOUS",
+    "FULL MOON", "WANING GIBBOUS", "LAST QUARTER", "WANING CRESCENT",
+)
+
+
+def moon_phase(today: datetime.date) -> int:
+    reference = datetime.date(2000, 1, 6)
+    period = 29.530588853
+    age = ((today - reference).days % period + period) % period
+    return int(round(age / period * 8)) % 8
 
 
 class CalendarWindow(Gtk.ApplicationWindow):
@@ -71,10 +91,21 @@ class CalendarWindow(Gtk.ApplicationWindow):
         title.set_xalign(0)
         root.append(title)
 
-        subtitle = Gtk.Label(label=tamrielic_date(datetime.date.today()))
+        today = datetime.date.today()
+        date_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        subtitle = Gtk.Label(label=tamrielic_date(today))
         subtitle.add_css_class("calendar-subtitle")
         subtitle.set_xalign(0)
-        root.append(subtitle)
+        subtitle.set_hexpand(True)
+        date_row.append(subtitle)
+        phase = moon_phase(today)
+        moon = ui_asset(f"moon-{phase}.png")
+        if moon.is_file():
+            image = Gtk.Image.new_from_file(str(moon))
+            image.set_pixel_size(20)
+            image.set_tooltip_text(PHASES[phase])
+            date_row.append(image)
+        root.append(date_row)
 
         calendar = Gtk.Calendar()
         calendar.add_css_class("calendar-grid")

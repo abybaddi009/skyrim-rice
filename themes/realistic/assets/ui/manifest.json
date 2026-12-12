@@ -1,0 +1,402 @@
+[
+  {
+    "family": "icon",
+    "file": "scan-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-off-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-off-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "power-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "mic-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "mic-muted-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "brightness-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "chevron-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "scan-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "wifi-off-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "bluetooth-off-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "power-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "mic-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "mic-muted-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "brightness-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-nw.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "nano-banana",
+    "note": "one corner source, alpha-matted, mirrored/rotated"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-ne.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "nano-banana",
+    "note": "one corner source, alpha-matted, mirrored/rotated"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-sw.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "nano-banana",
+    "note": "one corner source, alpha-matted, mirrored/rotated"
+  },
+  {
+    "family": "filigree",
+    "file": "filigree-se.png",
+    "width": 256,
+    "height": 256,
+    "provenance": "nano-banana",
+    "note": "one corner source, alpha-matted, mirrored/rotated"
+  },
+  {
+    "family": "rule",
+    "file": "rule-ornament.png",
+    "width": 1200,
+    "height": 32,
+    "provenance": "procedural",
+    "note": "1200x32 bronze rule with knot boss, 4x drawn"
+  },
+  {
+    "family": "rule",
+    "file": "rule-thin.png",
+    "width": 1200,
+    "height": 8,
+    "provenance": "procedural",
+    "note": "1200x8 hairline with central diamond"
+  },
+  {
+    "family": "hold",
+    "file": "hold-1.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Whiterun: a rearing horse, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-2.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Morthal: a tall marsh reed with two seed heads rising from still water, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-3.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Falkreath: a lone pine tree, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-4.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Solitude: a wolf's head in profile, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-5.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Windhelm: a bear's head facing forward, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-6.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Riften: a stooping falcon with spread wings, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-7.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Markarth: a ram's head with curved horns, alpha-matted from 2K source"
+  },
+  {
+    "family": "hold",
+    "file": "hold-8.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "nano-banana",
+    "note": "Winterhold: a single six-armed snowflake, alpha-matted from 2K source"
+  },
+  {
+    "family": "wordmark",
+    "file": "wordmark.png",
+    "width": 1200,
+    "height": 260,
+    "provenance": "procedural",
+    "note": "typeset in Cinzel 700 with a rune/knot underline; model text was not used so the spelling is exact"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-mage.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "procedural",
+    "note": "parchment star-lines with bronze stars, 4x lines"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-warrior.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "procedural",
+    "note": "parchment star-lines with bronze stars, 4x lines"
+  },
+  {
+    "family": "constellation",
+    "file": "constellation-thief.png",
+    "width": 512,
+    "height": 512,
+    "provenance": "procedural",
+    "note": "parchment star-lines with bronze stars, 4x lines"
+  },
+  {
+    "family": "weather",
+    "file": "weather-clear.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "etched bronze glyph, 4x drawn"
+  },
+  {
+    "family": "weather",
+    "file": "weather-cloud.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "etched bronze glyph, 4x drawn"
+  },
+  {
+    "family": "weather",
+    "file": "weather-rain.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "etched bronze glyph, 4x drawn"
+  },
+  {
+    "family": "weather",
+    "file": "weather-snow.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "etched bronze glyph, 4x drawn"
+  },
+  {
+    "family": "weather",
+    "file": "weather-fog.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "etched bronze glyph, 4x drawn"
+  },
+  {
+    "family": "moon",
+    "file": "moon-0.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-1.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-2.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-3.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-4.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-5.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-6.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  },
+  {
+    "family": "moon",
+    "file": "moon-7.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "steel disc, bronze rim, lit-phase mask"
+  }
+]

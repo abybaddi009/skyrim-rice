@@ -153,7 +153,30 @@ def build_svg() -> str:
     return "\n".join(parts) + "\n"
 
 
-def build_composite(wordwall: Path, wallpaper: Path, out: Path) -> None:
+UI = ROOT / "themes" / "realistic" / "assets" / "ui"
+CONSTELLATIONS = ("constellation-mage.png", "constellation-warrior.png", "constellation-thief.png")
+
+
+def _overlay(base: Image.Image, name: str, size: int, xy: tuple[int, int], opacity: float) -> None:
+    path = UI / name
+    if not path.is_file():
+        return
+    art = Image.open(path).convert("RGBA")
+    art.thumbnail((size, size), Image.Resampling.LANCZOS)
+    if opacity < 1:
+        art.putalpha(art.getchannel("A").point(lambda v: int(v * opacity)))
+    base.alpha_composite(art, xy)
+
+
+def decorate(base: Image.Image, hold_id: int) -> None:
+    """Etch the hold sigil, a faint constellation, and corner tracery into the scene."""
+    _overlay(base, CONSTELLATIONS[(hold_id - 1) % len(CONSTELLATIONS)], 900, ((W - 900) // 2, 330), 0.16)
+    _overlay(base, f"hold-{hold_id}.png", 300, ((W - 300) // 2, 1050), 0.45)
+    _overlay(base, "filigree-sw.png", 300, (60, H - 360), 0.32)
+    _overlay(base, "filigree-se.png", 300, (W - 360, H - 360), 0.32)
+
+
+def build_composite(wordwall: Path, wallpaper: Path, out: Path, hold_id: int) -> None:
     """Bake the blurred scene under the alpha word wall.
 
     hyprlock's image `size` is a fixed pixel height, so a single image widget
@@ -167,6 +190,7 @@ def build_composite(wordwall: Path, wallpaper: Path, out: Path) -> None:
     wall = Image.open(wordwall).convert("RGBA")
     base = scene.convert("RGBA")
     base.alpha_composite(wall)
+    decorate(base, hold_id)
     out.parent.mkdir(parents=True, exist_ok=True)
     base.convert("RGB").save(out, optimize=True)
     print(f"wrote {out.relative_to(ROOT)}")
@@ -182,7 +206,7 @@ def main() -> None:
     holds = json.loads((ROOT / "assets" / "holds.json").read_text())
     for hold in holds:
         wallpaper = ROOT / "themes" / "realistic" / "assets" / "wallpapers" / f"{hold['scene']}.png"
-        build_composite(png, wallpaper, OUT / f"lock-{hold['scene']}.png")
+        build_composite(png, wallpaper, OUT / f"lock-{hold['scene']}.png", hold["id"])
 
 
 if __name__ == "__main__":

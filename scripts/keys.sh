@@ -34,7 +34,7 @@ key_names = {
     "PRINT": "PRINT", "slash": "/", "comma": ",", "period": ".",
 }
 exec_names = (
-    ("wezterm start --always-new-process -- ranger", "FILES / RANGER"),
+    ("env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin", "FILES / DOLPHIN"),
     ("wezterm start --always-new-process", "TERMINAL"),
     ("rofi-x11.sh -show drun", "APPLICATIONS"),
     ("rofi-x11.sh -show window", "WINDOW SWITCHER"),

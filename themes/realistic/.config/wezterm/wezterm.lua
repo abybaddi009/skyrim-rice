@@ -5,10 +5,27 @@
 -- =====================================================================
 
 local wezterm = require("wezterm")
-local config = wezterm.config_builder()
 
-config.color_schemes = {
-    ["Skyrim"] = {
+-- Shared engine, installed next to this file. Fall back to the standard XDG
+-- path because WezTerm may load the legacy ~/.wezterm.lua symlink instead.
+local engine
+for _, path in ipairs({
+    wezterm.config_dir .. "/engine.lua",
+    wezterm.home_dir .. "/.config/wezterm/engine.lua",
+}) do
+    local ok, value = pcall(dofile, path)
+    if ok and type(value) == "function" then
+        engine = value
+        break
+    end
+end
+if not engine then
+    error("wezterm engine.lua not found next to " .. wezterm.config_dir)
+end
+
+local spec = {
+    scheme_name = "Skyrim",
+    colors = {
         foreground      = "#e6dccb",
         background      = "#0a1218",
         cursor_bg       = "#6fd0b8",
@@ -20,7 +37,6 @@ config.color_schemes = {
         split           = "#2f3f4a",
         compose_cursor  = "#d98e5c",
         visual_bell     = "#6fd0b8",
-
         ansi = {
             "#0a1218", -- black / night
             "#8a452a", -- red / rust
@@ -42,62 +58,53 @@ config.color_schemes = {
             "#e6dccb", -- bright white / parchment
         },
     },
-}
-
-config.color_scheme = "Skyrim"
-
--- Type: monospace cells with the serif faces kept for chrome and fallback.
-config.font = wezterm.font_with_fallback({
-    "JetBrains Mono",
-    "JetBrainsMono Nerd Font",
-    "DejaVu Sans Mono",
-    "Oswald",
-    "Cinzel",
-    "Noto Color Emoji",
-})
-config.font_size = 12.0
-config.line_height = 1.08
-
--- A cold vertical wash, dimmed just enough to keep the scene visible.
-config.window_background_opacity = 0.88
-config.window_background_gradient = {
-    colors = { "#0a1218", "#101c23" },
-    orientation = "Vertical",
-}
-config.window_padding = { left = 20, right = 20, top = 14, bottom = 14 }
-config.window_decorations = "RESIZE"
-config.enable_wayland = true
-
--- Quiet tabs: a thin bronze rule, no rounded chrome.
-config.enable_tab_bar = true
-config.hide_tab_bar_if_only_one_tab = true
-config.use_fancy_tab_bar = false
-config.tab_max_width = 24
-config.tab_bar_at_bottom = false
-config.colors = {
-    tab_bar = {
-        background         = "#0a1218",
-        active_tab         = { bg_color = "#1a2630", fg_color = "#e6dccb", intensity = "Bold" },
-        inactive_tab       = { bg_color = "#0a1218", fg_color = "#5f6f7a" },
-        inactive_tab_hover = { bg_color = "#101c23", fg_color = "#c9a86a" },
-        new_tab            = { bg_color = "#0a1218", fg_color = "#8b99a5" },
-        new_tab_hover      = { bg_color = "#1a2630", fg_color = "#c9a86a" },
+    typography = {
+        -- Monospace cells with the serif faces kept for chrome and fallback.
+        fonts = {
+            "JetBrains Mono",
+            "JetBrainsMono Nerd Font",
+            "DejaVu Sans Mono",
+            "Oswald",
+            "Cinzel",
+            "Noto Color Emoji",
+        },
+        font_size = 12.0,
+        line_height = 1.08,
+        title_font = "Cinzel",
+        title_size = 10,
     },
-}
-config.window_frame = {
-    font = wezterm.font({ family = "Cinzel", weight = "Regular" }),
-    font_size = 10.0,
-    active_titlebar_bg = "#0a1218",
-    inactive_titlebar_bg = "#0a1218",
+    window = {
+        opacity = 0.88,
+        -- A cold vertical wash, dimmed just enough to keep the scene visible.
+        gradient = { colors = { "#0a1218", "#101c23" }, orientation = "Vertical" },
+        padding = { left = 20, right = 20, top = 14, bottom = 14 },
+        decorations = "RESIZE",
+        tab_bar = true,
+        fancy_tab_bar = false,
+        hide_tab_bar_if_only_one_tab = true,
+        tab_max_width = 24,
+        tab_bar_at_bottom = false,
+        status_bar = true,
+        integrated_title_buttons = false,
+    },
+    cursor = { style = "BlinkingBlock", blink_rate = 600 },
+    -- Quiet tabs: a thin bronze rule, flat row.
+    tabbar_default = { separator = "rule", style = "flat" },
 }
 
-config.default_cursor_style = "BlinkingBlock"
-config.cursor_blink_rate = 600
+local config = engine(wezterm, spec)
+
+-- Quiet tabs: the built-in tab bar keeps the theme's own cell colours.
+config.colors = config.colors or {}
+config.colors.tab_bar = {
+    background         = "#0a1218",
+    active_tab         = { bg_color = "#1a2630", fg_color = "#e6dccb", intensity = "Bold" },
+    inactive_tab       = { bg_color = "#0a1218", fg_color = "#5f6f7a" },
+    inactive_tab_hover = { bg_color = "#101c23", fg_color = "#c9a86a" },
+    new_tab            = { bg_color = "#0a1218", fg_color = "#8b99a5" },
+    new_tab_hover      = { bg_color = "#1a2630", fg_color = "#c9a86a" },
+}
+
 config.inactive_pane_hsb = { saturation = 0.8, brightness = 0.7 }
-config.scrollback_lines = 10000
-config.enable_scroll_bar = false
-config.audible_bell = "Disabled"
-config.window_close_confirmation = "NeverPrompt"
-config.check_for_updates = false
 
 return config

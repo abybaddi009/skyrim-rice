@@ -8,7 +8,7 @@ case "${1:-show}" in
         for cmd in cliphist rofi wl-copy; do
             command -v "$cmd" >/dev/null 2>&1 || {
                 command -v notify-send >/dev/null 2>&1 &&
-                    notify-send -a "Skyrim rice" "CLIPBOARD" "$cmd is not installed"
+                    notify-send -a "The Hold" "CLIPBOARD" "$cmd is not installed"
                 exit 1
             }
         done
@@ -19,7 +19,7 @@ case "${1:-show}" in
     clear)
         command -v cliphist >/dev/null 2>&1 || exit 1
         cliphist wipe
-        command -v notify-send >/dev/null 2>&1 && notify-send -a "Skyrim rice" "CLIPBOARD" "History cleared"
+        command -v notify-send >/dev/null 2>&1 && notify-send -a "The Hold" "CLIPBOARD" "History cleared"
         ;;
     store)
         command -v cliphist >/dev/null 2>&1 || exit 1

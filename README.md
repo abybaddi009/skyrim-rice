@@ -7,8 +7,8 @@ Two Skyrim-flavoured Hyprland rices from one repo:
 - **pixel** - a 320x200 16-colour RPG at 8x; Silkscreen type, pixel holds,
   a compass bar, and a framed tray with pixel icons.
 
-Both ship GTK 3/4 and Qt 5/6 chrome, themed cursors, Starship/Fastfetch
-colours, a swaync OSD, clipboard history, a control center, a calendar, and
+Both ship GTK 3/4 and Qt 5/6 chrome, Papirus-Dark icons, themed cursors,
+Starship/Fastfetch colours, a swaync OSD, clipboard history, a control center, a calendar, and
 screenshots. Hyprland 0.57 Lua config; Wayland only. Details:
 [SPEC.md](SPEC.md).
 
@@ -39,8 +39,8 @@ The installer copies one theme into `~/.config`, stores **both** themes under
 `~/.config/skyrim-rice/themes`, installs the bundled fonts and cursor themes,
 and writes the active theme to `~/.config/skyrim-rice/theme`. Existing
 `hypr`, `rofi`, `waybar`, `swaync`, `wezterm`, `gtk-3.0`, `gtk-4.0`,
-`qt5ct`, `qt6ct`, `starship.toml`, and `fastfetch` are replaced; back them up
-first.
+`qt5ct`, `qt6ct`, `kdeglobals`, `starship.toml`, and `fastfetch` are replaced;
+back them up first.
 
 Switch later without the repo:
 
@@ -56,7 +56,7 @@ Packages (Arch):
 
 ```sh
 sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-  wezterm grim slurp wl-clipboard cliphist swaync libnotify jq iw \
+  wezterm dolphin grim slurp wl-clipboard cliphist swaync libnotify jq iw \
   playerctl wireplumber pipewire brightnessctl \
   network-manager-applet blueman pavucontrol \
   qt5ct qt6ct papirus-icon-theme noto-fonts \
@@ -77,14 +77,40 @@ hyprpm enable imgborders
 session start, so the guarded frame block applies after the plugin loads.
 Fonts are bundled, so the Nerd Font package is optional.
 
+## Terminal
+
+WezTerm ships with the rice palette (`Skyrim` and `Skyrim Pixel`, one per
+theme); the type and the tab bar are chosen per machine at install time. Both
+palettes share `assets/wezterm/engine.lua`, installed next to the config.
+
+```sh
+./install.sh --font-pick              # choose the terminal family
+./install.sh --font 'Victor Mono Nerd Font'
+./install.sh --tabbar-list            # previews for every separator and style
+./install.sh --tabbar-pick            # choose both interactively
+./install.sh --tabbar-separator rule --tabbar-style flat
+```
+
+The first interactive install asks for both when no choice is saved yet. The
+choice lives in `$XDG_CONFIG_HOME/wezterm/font.lua` and `tabbar.lua`, never in
+the repo, and `switch-theme.sh` carries it across a theme swap.
+
+Separators: `powerline`, `rounded`, `slant`, `backslant`, `flames`, `pixel`,
+`wave`, `rule`, `none`. Styles: `subtle`, `strong`, `flat`, `underline`.
+Without a saved choice WezTerm uses the `rule` separator and the `flat` style.
+`fzf` makes the font picker searchable; without it the installer lists the
+monospace families.
+
 ## Bar and control center
 
 The bar carries the hold/compass, the Tamrielic date (click it for the
 calendar), the clock, media, the tray, and a cog. The cog opens the control
 center: volume, battery, Wi-Fi with SSID and signal, Bluetooth, brightness,
-and microphone. The chevrons open the themed rofi Wi-Fi and Bluetooth
-selectors. There are no separate volume, battery, or Bluetooth modules on the
-bar.
+and microphone. Wi-Fi and Bluetooth each carry a bronze switch that toggles
+the radio (`nmcli radio wifi`, `bluetoothctl power`); the chevrons open GTK4
+Wi-Fi and Bluetooth panes with a scan button, live signal, and an inline
+password field. There are no separate volume, battery, or
+Bluetooth modules on the bar.
 
 Tray icons use generated bronze line art (realistic) or 16x16 pixel icons
 (pixel); unknown SNI icons keep their own art. NetworkManager and Blueman
@@ -119,6 +145,7 @@ is a transparent word wall over the live desktop.
 | Keys | Action |
 |---|---|
 | `SUPER` + `Return` | terminal |
+| `SUPER` + `E` | file manager (Dolphin) |
 | `SUPER` + `R` | rofi applications |
 | `SUPER` + `Tab` | rofi window switcher |
 | `SUPER` + `Shift` + `R` | rofi shouts (lock, suspend, logout, reboot) |
@@ -141,10 +168,10 @@ is a transparent word wall over the live desktop.
 
 | Path | What |
 |---|---|
-| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, swaync, WezTerm, lock, wallpaper |
+| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, swaync, WezTerm, lock, connection pane, wallpaper |
 | `themes/pixel/` | Silkscreen/16-colour theme for the same surfaces |
 | `themes/*/.config/gtk-*`, `qt*ct` | GTK 3/4 and Qt 5/6 chrome |
-| `themes/*/assets/` | wallpapers, lock art, icons, cursors, stone frames |
+| `themes/*/assets/` | wallpapers, lock art, transparent UI art, icons, cursors, stone frames |
 | `scripts/` | control center, calendar, OSD, Wi-Fi/Bluetooth, clipboard, theme helpers, art generators |
 | `assets/` | fonts, cursor art, holds map |
 | `install.sh`, `switch-theme.sh` | deployment and live theme switch |
@@ -174,6 +201,13 @@ The nested bindings use `ALT` in that example: `ALT+Return`, `ALT+R`,
   `python3 scripts/make_pixel_icons.py`.
 - Cursors: `python3 scripts/make_cursors.py`; source attribution is in
   `assets/cursors/LICENSE`.
+- UI icons, filigree, hold sigils, constellations, weather and moon phases:
+  `python3 scripts/make_ui_art.py` (both themes, transparent PNGs plus
+  `manifest.json`; `--family`, `--only`, `--verify`, model sources cached in
+  `generated/ui/`). The connection panes and calendar read the installed
+  copies from `themes/<theme>/assets/ui/`.
+- Lock scenes: `python3 scripts/make_lock_art.py` bakes the wallpaper under
+  the word wall and etches the hold sigil, constellation and corner tracery.
 - Launcher plates and external generation prompts: [PROMPTS.md](PROMPTS.md).
 - Do not run a procedural generator over imported generated art unless you
   intend to replace it.

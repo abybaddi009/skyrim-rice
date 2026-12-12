@@ -9,7 +9,7 @@ mkdir -p "$(dirname "$log")"
 [ "${1:-}" = "--" ] && shift
 
 if [ "$#" -gt 0 ] && ! command -v "$1" >/dev/null 2>&1; then
-    notify-send "Skyrim rice" "Command not found: $1" 2>/dev/null || true
+    notify-send "The Hold" "Command not found: $1" 2>/dev/null || true
     exit 127
 fi
 
@@ -37,5 +37,5 @@ for term in foot kitty alacritty xterm; do
     printf '%s %s failed (%d)\n' "$(date -Is)" "$term" "$rc" >>"$log"
 done
 
-notify-send "Skyrim rice" "No terminal could be launched; see $log" 2>/dev/null || true
+notify-send "The Hold" "No terminal could be launched; see $log" 2>/dev/null || true
 exit 1

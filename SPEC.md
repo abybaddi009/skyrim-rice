@@ -50,7 +50,7 @@ world.
 - Configuration lives in the repo. Interactive-only tweaks are considered
   bugs, not personalisation.
 
-Non-goals: theming third-party apps beyond a GTK/Qt baseline, animated video
+Non-goals: theming third-party apps beyond the GTK/Qt/KDE color bridge, animated video
 wallpapers, game audio, patching Hyprland.
 
 ## 3. Design language
@@ -144,8 +144,7 @@ Intent: a heading strip rather than a status bar. Workspaces are positions
 on a compass, not numbered buttons.
 
 - Content, left to right: cardinal tick strip with the active hold marked by
-  a diamond, wordmark, Tamrielic date, clock, media, volume, Bluetooth,
-  battery, tray.
+  a diamond, Tamrielic date, clock, media, volume, Bluetooth, battery, tray.
 - Active workspace: gold marker plus a hairline underline. Inactive: steel,
   no boxes. Urgent: ember.
 - Height 30-34px, single row, no inner cards, no module backgrounds.
@@ -290,9 +289,9 @@ The pixel theme is a full parallel config, not a CSS skin:
   Unknown SNI icons stay as the application supplies them.
 - Rofi runs as a managed XWayland toplevel decorated by imgborders. The
   launcher and session menus draw the per-theme journal plate inside that
-  frame; the battery and Bluetooth dialogs are plain black plates, so the
-  compositor frame is their only edge. No transparency; only the rows, input,
-  and mode buttons are live.
+  frame; the battery dialog is a plain black plate, and the Wi-Fi/Bluetooth
+  connection panes are GTK4 toplevels with the same imgborders edge. No
+  transparency; only the rows, input, and mode buttons are live.
 - The lock is transparent in the centre so the live session shows through.
 - Switch live with `SUPER+Shift+T`; both config trees stay installed.
 
@@ -303,12 +302,15 @@ small: colour, type, and cursor, never a toolkit rewrite.
 
 - **GTK 3 / GTK 4** — per-theme `gtk.css` and `settings.ini`. Night canvas,
   parchment text, bronze frame rules, square controls, and the pass font.
-  Icons stay Adwaita (or Papirus when installed); a full icon set is out of
-  scope.
-- **Qt 5 / Qt 6** — per-theme `qt5ct` and `qt6ct` palettes with Fusion controls,
+  Icons use Papirus-Dark (`papirus-icon-theme`), shared with Qt and KDE; the
+  tray icons stay hand-drawn. The installer and switcher also write the GNOME
+  `icon-theme` key because GTK prefers GSettings over `settings.ini`.
+- **Qt 5 / Qt 6 / KDE** — per-theme `qt5ct` and `qt6ct` palettes with Fusion controls,
   the same night/slate/parchment/bronze mapping, and the pass font. Apps pick
   the platform theme through `QT_QPA_PLATFORMTHEME`; both configs ship so a
-  single env selection remains possible.
+  single env selection remains possible. KDE apps (Dolphin) launch with the KDE
+  platform theme (`QT_QPA_PLATFORMTHEME=kde`) and read the per-theme
+  `kdeglobals`; `[Icons] Theme=Papirus-Dark` gives the same icon theme.
 - **Cursors** — Xcursor sets `skyrim-realistic` and `skyrim-pixel`, converted
   from Sirea's CC BY Skyrim cursor art (link in `assets/cursors/LICENSE`).
   Both keep the source silhouettes and hotspots. The pixel set quantises the
@@ -397,7 +399,7 @@ blur on every layer surface, the launcher no-animation rule removed, and a
 mandatory media module added.
 
 Phase 2 — Compass. The bar is a heading strip with the eight holds, an active
-gold marker and hairline, the SKYRIM wordmark, Tamrielic date, clock, media,
+gold marker and hairline, a compass diamond, Tamrielic date, clock, media,
 volume, Bluetooth, battery, and tray.
 
 Phase 3 — Word wall. Generated lock art, inscription clock, Tamrielic date,
