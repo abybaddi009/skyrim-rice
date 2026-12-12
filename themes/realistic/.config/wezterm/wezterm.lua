@@ -78,7 +78,7 @@ local spec = {
         -- A cold vertical wash, dimmed just enough to keep the scene visible.
         gradient = { colors = { "#0a1218", "#101c23" }, orientation = "Vertical" },
         padding = { left = 20, right = 20, top = 14, bottom = 14 },
-        decorations = "RESIZE",
+        decorations = "NONE",
         tab_bar = true,
         fancy_tab_bar = false,
         hide_tab_bar_if_only_one_tab = true,
