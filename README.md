@@ -136,7 +136,9 @@ fallback.
 
 Workspaces 1-8 map to Whiterun/tundra, Morthal/marsh, Falkreath/pine,
 Solitude/coast, Windhelm/volcanic, Riften/autumn, Markarth/stone, and
-Winterhold/glacier. `hold.py` swaps the wallpaper. The realistic lock cycles
+Winterhold/glacier. `hold.py` swaps the wallpaper. `SUPER+Shift+W` opens a
+rofi picker for a one-off wallpaper; the next workspace change restores the
+hold's scene. The realistic lock cycles
 1 fps frames from `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4` (hyprlock
 `reload_cmd`, cross-faded); the pixel lock is a transparent word wall over
 the live desktop. If the lock screen stalls (for example after a VT switch),
@@ -152,6 +154,7 @@ the session permanently locked.
 | `SUPER` + `E` | file manager (Dolphin) |
 | `SUPER` + `R` | rofi applications |
 | `SUPER` + `Tab` | rofi window switcher |
+| `SUPER` + `Shift` + `W` | wallpaper picker (grid preview, fill, one-off) |
 | `SUPER` + `Shift` + `R` | rofi shouts (lock, suspend, logout, reboot) |
 | `SUPER` + `Shift` + `K` | keybindings page (also the bar's `?`) |
 | `SUPER` + `Shift` + `T` | switch realistic <-> pixel |

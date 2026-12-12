@@ -1,5 +1,5 @@
 -- Tab bar choices. install.sh writes the machine-local tabbar.lua that names
--- one separator and one style; wezterm.lua reads both files.
+-- one separator, one style and one placement; wezterm.lua reads both files.
 --
 -- separators  the glyph that closes each tab, drawn in the tab's fill on the
 --             next tab's fill so the blocks stay joined. "line" draws it in
@@ -26,6 +26,12 @@ return {
 		strong = { desc = "Alternating fills, strong", shade = 0.16 },
 		flat = { desc = "Flat row, no alternation", shade = 0 },
 		underline = { desc = "Flat row, active tab underlined", shade = 0, active = "underline" },
+	},
+	-- WezTerm's built-in tab bar only supports the top and bottom edges
+	-- (config.tab_bar_at_bottom); there is no left/right tab bar.
+	placements = {
+		top = { desc = "Above the panes" },
+		bottom = { desc = "Below the panes" },
 	},
 	-- Single-name selections written by older installers keep their look.
 	legacy = {

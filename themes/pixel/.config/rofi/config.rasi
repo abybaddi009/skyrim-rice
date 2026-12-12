@@ -1,8 +1,9 @@
 configuration {
-    modi: "drun,windows:~/.config/rofi/scripts/windows.sh,shouts:~/.config/rofi/scripts/shouts.sh,keys:~/.config/rofi/scripts/keys.sh";
+    modi: "drun,windows:~/.config/rofi/scripts/windows.sh,wallpaper:~/.config/rofi/scripts/wallpaper.sh,shouts:~/.config/rofi/scripts/shouts.sh,keys:~/.config/rofi/scripts/keys.sh";
     show-icons: false;
     display-drun: "RUN";
     display-windows: "WINDOWS";
+    display-wallpaper: "WALLPAPER";
     display-shouts: "SHOUTS";
     display-keys: "KEYS";
     drun-display-format: "{name}";

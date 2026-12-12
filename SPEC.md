@@ -137,7 +137,7 @@ anti-aliasing in pixel art.
 | Launcher | Journal | rofi-wayland | implemented |
 | Notifications | Courier | swaync | implemented |
 | Idle | Choreography | hypridle | implemented |
-| Wallpaper | Holds | generated art; hyprpaper IPC | implemented, one scene per hold |
+| Wallpaper | Holds | generated art; hyprpaper IPC; rofi picker | implemented, one scene per hold |
 
 ### 4.1 Bar — compass
 
@@ -176,9 +176,9 @@ Intent: the terminal should sit inside the scene, not on top of it.
 - Acceptance: config loads without errors; palette matches the bar; window
   blur is visible; tab bar hidden at one tab.
 
-Open: keep WezTerm or revert to kitty. WezTerm buys Lua parity with the
-compositor, tabs, opacity/gradient, and ligatures; it costs GPU time and a
-heavier start than kitty.
+Decision: WezTerm. Kitty was dropped; the launcher falls back to foot,
+alacritty or xterm. WezTerm buys Lua parity with the compositor, tabs,
+opacity/gradient, and ligatures; it costs GPU time and a heavier start.
 
 ### 4.3 Lock — live scene / word wall
 
@@ -272,6 +272,10 @@ Intent: workspaces are regions, and the desktop remembers where you are.
 - Swap on workspace change through `hyprctl hyprpaper wallpaper`, with a
   bounded retry for daemon startup. Scenes: tundra (1), marsh (2), pine (3),
   coast (4), volcanic (5), autumn (6), stone (7), glacier (8).
+- A rofi picker (`SUPER+Shift+W`) shows a grid of wallpaper previews, asks
+  for a fill mode (cover/contain/tile/fill), and sets a one-off scene; it
+  does not touch the hold map, so the next workspace change re-applies the
+  hold's wallpaper.
 - Acceptance: swap completes under 300ms with no fallback-colour flash;
   resume picks the wallpaper for the active workspace, not workspace one.
 

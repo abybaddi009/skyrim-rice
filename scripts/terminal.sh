@@ -25,7 +25,7 @@ if command -v wezterm >/dev/null 2>&1; then
     printf '%s wezterm failed (%d)\n' "$(date -Is)" "$rc" >>"$log"
 fi
 
-for term in foot kitty alacritty xterm; do
+for term in foot alacritty xterm; do
     command -v "$term" >/dev/null 2>&1 || continue
     if { [ "$term" = xterm ] || [ "$term" = alacritty ]; } && [ "$#" -gt 0 ]; then
         "$term" -e "$@" >>"$log" 2>&1

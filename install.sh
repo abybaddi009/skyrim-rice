@@ -13,12 +13,14 @@ TABBAR_CONFIG="$CONFIG/wezterm/tabbar.lua"
 WEZTERM_ASSETS="$ROOT/assets/wezterm"
 DEFAULT_SEPARATOR="rule"
 DEFAULT_STYLE="flat"
+DEFAULT_PLACEMENT="top"
 
 THEME="realistic"
 FONT_CHOICE=""
 PICK_FONT=0
 SEPARATOR_CHOICE=""
 STYLE_CHOICE=""
+PLACEMENT_CHOICE=""
 PICK_TABBAR=0
 
 usage() {
@@ -34,10 +36,11 @@ per machine and saved in $XDG_CONFIG_HOME/wezterm.
   --font-pick             Choose the font interactively
   --tabbar-separator NAME Use NAME as the tab bar separator and save it
   --tabbar-style NAME     Use NAME as the tab bar style and save it
-  --tabbar-pick           Choose the separator and style interactively
-  --tabbar-list           Print the separators and styles with previews
+  --tabbar-placement NAME Use NAME as the tab bar placement (top, bottom)
+  --tabbar-pick           Choose the separator, style and placement interactively
+  --tabbar-list           Print the separators, styles and placements with previews
 
-Without a saved selection the first interactive install asks for both.
+A plain interactive install asks for the font and the tab bar choices; saved values are the defaults.
 EOF
 }
 
@@ -61,6 +64,10 @@ while [ $# -gt 0 ]; do
             [ $# -ge 2 ] || { usage >&2; exit 2; }
             STYLE_CHOICE="$2"; shift 2 ;;
         --tabbar-style=*) STYLE_CHOICE="${1#*=}"; shift ;;
+        --tabbar-placement)
+            [ $# -ge 2 ] || { usage >&2; exit 2; }
+            PLACEMENT_CHOICE="$2"; shift 2 ;;
+        --tabbar-placement=*) PLACEMENT_CHOICE="${1#*=}"; shift ;;
         --tabbar-pick) PICK_TABBAR=1; shift ;;
         --tabbar-list) LIST_TABBAR=1; shift ;;
         -h | --help) usage; exit 0 ;;
@@ -118,7 +125,7 @@ lua_quote() {
 }
 
 pick_font() {
-    local fonts filtered choice count i
+    local fonts filtered choice count i default=${1:-}
     if ! fonts=$(list_fonts); then
         printf 'No font list available; type a font family name (blank to skip): ' >&2
         IFS= read -r choice || return 1
@@ -129,7 +136,7 @@ pick_font() {
 
     if command -v fzf >/dev/null 2>&1; then
         choice=$(printf '%s\n' "$fonts" |
-            fzf --height=60% --reverse --prompt='Terminal font> ') || return 1
+            fzf --height=60% --reverse --query "$default" --prompt='Terminal font> ') || return 1
         [ -n "$choice" ] || return 1
         printf '%s\n' "$choice"
         return 0
@@ -162,10 +169,10 @@ pick_font() {
 }
 
 install_font() {
-    local font=$FONT_CHOICE
-    if [ -z "$font" ] && [ -e "$FONT_CONFIG" ]; then
-        printf '  font    existing %s\n' "$FONT_CONFIG"
-        return 0
+    local font=$FONT_CHOICE saved=""
+    if [ -e "$FONT_CONFIG" ]; then
+        saved=$(sed -n 's/^return "\(.*\)"$/\1/p' "$FONT_CONFIG" | sed -n '1p')
+        [ -n "$saved" ] && printf '  font    existing %s\n' "$saved"
     fi
 
     if [ -z "$font" ]; then
@@ -174,7 +181,7 @@ install_font() {
             exit 2
         fi
         if [ "$PICK_FONT" -eq 1 ] || { [ -t 0 ] && [ -t 1 ]; }; then
-            if ! font=$(pick_font); then
+            if ! font=$(pick_font "$saved"); then
                 printf '  font    unchanged\n'
                 return 0
             fi
@@ -194,6 +201,7 @@ tabbar_data() {
         BEGIN { section = ""; FS = "\"" }
         /^[[:space:]]*separators = \{/ { section = "S"; next }
         /^[[:space:]]*styles = \{/ { section = "Y"; next }
+        /^[[:space:]]*placements = \{/ { section = "P"; next }
         /^[[:space:]]*legacy = \{/ { section = "L"; next }
         section != "" && /^[[:space:]]*[a-z][a-z-]* = \{/ {
             name = $1
@@ -210,6 +218,8 @@ tabbar_data() {
                 sub(/,.*/, "", shade)
                 print "Y|" name "|" $2 "|" sprintf("%d", shade * 1000 + 0.5) "|" \
                     ($4 == "" ? "block" : $4)
+            } else if (section == "P") {
+                print "P|" name "|" $2
             } else if (section == "L") {
                 print "L|" name "|" $2 "|" $4
             }
@@ -225,9 +235,11 @@ tabbar_field() {
 
 list_separators() { tabbar_data | awk -F'|' '$1 == "S" { print $2 "|" $3 }'; }
 list_styles() { tabbar_data | awk -F'|' '$1 == "Y" { print $2 "|" $3 }'; }
+list_placements() { tabbar_data | awk -F'|' '$1 == "P" { print $2 "|" $3 }'; }
 
 separator_known() { [ -n "$(tabbar_field S "$1" 2)" ]; }
 style_known() { [ -n "$(tabbar_field Y "$1" 2)" ]; }
+placement_known() { [ -n "$(tabbar_field P "$1" 2)" ]; }
 
 # tabbar_themes.lua stores glyphs as \u{...} escapes; encode the code point to
 # UTF-8 bytes here so the preview does not depend on bash's escape support.
@@ -329,13 +341,17 @@ list_tabbar_choices() {
         tabbar_preview "$DEFAULT_SEPARATOR" "$name"
         printf '\n'
     done < <(list_styles)
+    printf "Placements (WezTerm's built-in tab bar has top and bottom only):\n"
+    while IFS='|' read -r name desc; do
+        printf '%s  %s\n' "$name" "$desc"
+    done < <(list_placements)
 }
 
 # Arrow-key picker: the preview strip is redrawn under the list every time
 # the selection moves. fzf cannot style a preview command's output, so the
 # tab bar pickers stay on the terminal.
 pick_tui() {
-    local title=$1 default=$2 preview=$3 entries=$4 companion=$5
+    local title=$1 default=$2 preview=$3 entries=$4 companion=${5:-}
     local name desc i sel=0 count height key rest
     local -a names=()
     local -a descs=()
@@ -405,7 +421,7 @@ pick_tui() {
 # Numbered fallback for piped stdin: previews are listed inline and one line
 # is read per question.
 pick_numbered() {
-    local title=$1 default=$2 entries=$3 preview=$4 companion=$5
+    local title=$1 default=$2 entries=$3 preview=$4 companion=${5:-}
     local choice count i name desc
     count=$(printf '%s\n' "$entries" | wc -l | tr -d '[:space:]')
     printf '%s:\n' "$title" >&2
@@ -434,7 +450,7 @@ pick_numbered() {
 # The caller captures stdout through a command substitution, so only stdin
 # decides whether the picker can read keys.
 pick_list() {
-    local title=$1 default=$2 entries=$3 preview=$4 companion=$5
+    local title=$1 default=$2 entries=$3 preview=$4 companion=${5:-}
     [ -n "$entries" ] || return 1
     if [ -t 0 ]; then
         pick_tui "$title" "$default" "$preview" "$entries" "$companion"
@@ -445,30 +461,39 @@ pick_list() {
 
 separator_preview() { tabbar_preview "$1" "${2:-$DEFAULT_STYLE}"; }
 style_preview() { tabbar_preview "${2:-$DEFAULT_SEPARATOR}" "$1"; }
+placement_preview() { printf 'tabbar %s\n' "$1"; }
 
 pick_separator() { pick_list "Tab bar separator" "$1" "$(list_separators)" separator_preview "$2"; }
 pick_style() { pick_list "Tab bar style" "$1" "$(list_styles)" style_preview "$2"; }
+pick_placement() { pick_list "Tab bar placement" "$1" "$(list_placements)" placement_preview; }
 
 pick_tabbar() {
-    local sep=$1 style=$2 force=${3:-0}
+    local sep=$1 style=$2 place=$3 force=${4:-0}
+    # Each picker is independent: a cancel (q/Esc) keeps that value and still
+    # asks the next one, so the placement step cannot be skipped by the
+    # separator or style picker returning non-zero.
     if [ "$force" -eq 1 ] || [ -z "$sep" ]; then
-        sep=$(pick_separator "${sep:-$DEFAULT_SEPARATOR}" "$style") || return 1
+        sep=$(pick_separator "${sep:-$DEFAULT_SEPARATOR}" "$style") || sep=${sep:-$DEFAULT_SEPARATOR}
     fi
     if [ "$force" -eq 1 ] || [ -z "$style" ]; then
-        style=$(pick_style "${style:-$DEFAULT_STYLE}" "$sep") || return 1
+        style=$(pick_style "${style:-$DEFAULT_STYLE}" "$sep") || style=${style:-$DEFAULT_STYLE}
     fi
-    printf '%s\n%s\n' "$sep" "$style"
+    if [ "$force" -eq 1 ] || [ -z "$place" ]; then
+        place=$(pick_placement "${place:-$DEFAULT_PLACEMENT}") || place=${place:-$DEFAULT_PLACEMENT}
+    fi
+    printf '%s\n%s\n%s\n' "$sep" "$style" "$place"
 }
 
 # The saved selection: a table written by this installer, or a single theme
 # name from an older install mapped through the legacy table.
 read_tabbar() {
-    local sep style legacy mapped
+    local sep style place legacy mapped
     [ -e "$TABBAR_CONFIG" ] || return 1
     sep=$(sed -n 's/.*separator *= *"\([^"]*\)".*/\1/p' "$TABBAR_CONFIG" | sed -n '1p')
     style=$(sed -n 's/.*style *= *"\([^"]*\)".*/\1/p' "$TABBAR_CONFIG" | sed -n '1p')
+    place=$(sed -n 's/.*placement *= *"\([^"]*\)".*/\1/p' "$TABBAR_CONFIG" | sed -n '1p')
     if [ -n "$sep" ] && [ -n "$style" ]; then
-        printf '%s|%s\n' "$sep" "$style"
+        printf '%s|%s|%s\n' "$sep" "$style" "${place:-$DEFAULT_PLACEMENT}"
         return 0
     fi
     legacy=$(sed -n 's/^return "\([^"]*\)"$/\1/p' "$TABBAR_CONFIG" | sed -n '1p')
@@ -476,11 +501,12 @@ read_tabbar() {
     mapped=$(tabbar_data |
         awk -F'|' -v n="$legacy" '$1 == "L" && $2 == n { print $3 "|" $4; exit }')
     [ -n "$mapped" ] || return 1
-    printf '%s\n' "$mapped"
+    printf '%s|%s\n' "$mapped" "${place:-$DEFAULT_PLACEMENT}"
 }
 
 install_tabbar() {
-    local sep=$SEPARATOR_CHOICE style=$STYLE_CHOICE stored picked
+    local sep=$SEPARATOR_CHOICE style=$STYLE_CHOICE place=$PLACEMENT_CHOICE stored picked rest
+    local explicit=0 force=0
 
     if [ -n "$sep" ] && ! separator_known "$sep"; then
         printf 'error: unknown tab bar separator %s (choose: %s)\n' "$sep" \
@@ -492,40 +518,59 @@ install_tabbar() {
             "$(list_styles | cut -d'|' -f1 | paste -sd, -)" >&2
         exit 2
     fi
+    if [ -n "$place" ] && ! placement_known "$place"; then
+        printf 'error: unknown tab bar placement %s (choose: %s)\n' "$place" \
+            "$(list_placements | cut -d'|' -f1 | paste -sd, -)" >&2
+        exit 2
+    fi
 
-    if [ -z "$sep" ] || [ -z "$style" ]; then
+    if [ -z "$sep" ] || [ -z "$style" ] || [ -z "$place" ]; then
         if stored=$(read_tabbar); then
             sep=${sep:-${stored%%|*}}
-            style=${style:-${stored#*|}}
+            rest=${stored#*|}
+            style=${style:-${rest%%|*}}
+            place=${place:-${rest#*|}}
         elif [ -e "$TABBAR_CONFIG" ]; then
             printf 'WARN    cannot read %s; leaving it untouched\n' "$TABBAR_CONFIG" >&2
             return 0
         fi
     fi
 
+    # A plain interactive install asks for all three, with the saved values as
+    # the defaults. Explicit --tabbar-* flags skip the picker.
+    if [ -n "$SEPARATOR_CHOICE" ] || [ -n "$STYLE_CHOICE" ] || [ -n "$PLACEMENT_CHOICE" ]; then
+        explicit=1
+    fi
+    if [ "$PICK_TABBAR" -eq 1 ] || { [ "$explicit" -eq 0 ] && [ -t 0 ] && [ -t 1 ]; }; then
+        force=1
+    fi
+
     # --tabbar-pick always asks; a missing selection asks on first install.
-    if [ "$PICK_TABBAR" -eq 1 ] || [ -z "$sep" ] || [ -z "$style" ]; then
+    if [ "$force" -eq 1 ] || [ -z "$sep" ] || [ -z "$style" ] || [ -z "$place" ]; then
         if [ "$PICK_TABBAR" -eq 1 ] && { [ ! -t 0 ] || [ ! -t 1 ]; }; then
-            printf 'error: --tabbar-pick needs a terminal; use --tabbar-separator/--tabbar-style\n' >&2
+            printf 'error: --tabbar-pick needs a terminal; use --tabbar-separator/--tabbar-style/--tabbar-placement\n' >&2
             exit 2
         fi
-        if [ "$PICK_TABBAR" -eq 1 ] || { [ -t 0 ] && [ -t 1 ]; }; then
-            if ! picked=$(pick_tabbar "$sep" "$style" "$PICK_TABBAR"); then
+        if [ "$force" -eq 1 ] || { [ -t 0 ] && [ -t 1 ]; }; then
+            if ! picked=$(pick_tabbar "$sep" "$style" "$place" "$force"); then
                 printf '  tabbar  unchanged\n'
                 return 0
             fi
             sep=${picked%%$'\n'*}
-            style=${picked#*$'\n'}
+            rest=${picked#*$'\n'}
+            style=${rest%%$'\n'*}
+            place=${rest#*$'\n'}
         else
             sep=${sep:-$DEFAULT_SEPARATOR}
             style=${style:-$DEFAULT_STYLE}
+            place=${place:-$DEFAULT_PLACEMENT}
         fi
     fi
 
     mkdir -p "$CONFIG/wezterm"
-    printf 'return { separator = %s, style = %s }\n' \
-        "$(lua_quote "$sep")" "$(lua_quote "$style")" > "$TABBAR_CONFIG"
-    printf '  tabbar  %s separator, %s style\n' "$sep" "$style"
+    printf 'return { separator = %s, style = %s, placement = %s }\n' \
+        "$(lua_quote "$sep")" "$(lua_quote "$style")" "$(lua_quote "$place")" > "$TABBAR_CONFIG"
+    printf '  tabbar  %s separator, %s style, %s\n' "$sep" "$style" "$place"
 }
 
 if [ "${LIST_TABBAR:-0}" -eq 1 ]; then
@@ -550,6 +595,15 @@ mkdir -p "$CONFIG" "$FONTS"
 # Keep both variants installed so switch-theme.sh works without the repo.
 mkdir -p "$STORE/themes"
 cp -a "$ROOT/themes/." "$STORE/themes/"
+
+# font.lua and tabbar.lua are machine-local choices, not theme data; the
+# theme copy below wipes the wezterm directory, so keep them across the swap.
+wezterm_local="$(mktemp -d)"
+for f in font.lua tabbar.lua; do
+    if [ -f "$CONFIG/wezterm/$f" ]; then
+        cp -a "$CONFIG/wezterm/$f" "$wezterm_local/"
+    fi
+done
 
 for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
     rm -rf "$CONFIG/$dir"
@@ -580,6 +634,19 @@ mkdir -p "$CONFIG/wezterm" "$STORE/wezterm"
 cp "$WEZTERM_ASSETS/engine.lua" "$WEZTERM_ASSETS/tabbar_themes.lua" "$CONFIG/wezterm/"
 cp "$WEZTERM_ASSETS/engine.lua" "$WEZTERM_ASSETS/tabbar_themes.lua" "$STORE/wezterm/"
 
+# Restore the machine-local type and tab bar choices the theme copy removed.
+for f in font.lua tabbar.lua; do
+    if [ -f "$wezterm_local/$f" ]; then
+        cp -a "$wezterm_local/$f" "$CONFIG/wezterm/"
+    fi
+done
+rm -rf "$wezterm_local"
+
+# The XDG config is the only WezTerm config; drop the legacy symlink so it
+# cannot shadow the palette, and bump the mtime so a running WezTerm reloads.
+rm -f "$HOME/.wezterm.lua"
+touch "$CONFIG/wezterm/wezterm.lua"
+
 # Shell files live beside the config directories, not inside one.
 rm -f "$CONFIG/starship.toml"
 cp "$ROOT/themes/$THEME/.config/starship.toml" "$CONFIG/starship.toml"
@@ -609,7 +676,8 @@ cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" 
    "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" "$ROOT/scripts/connect-dialog.sh" \
    "$ROOT/scripts/connect_dialog.py" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
    "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/rofi-x11.sh" \
-   "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" "$STORE/scripts/"
+   "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" \
+   "$ROOT/scripts/wallpaper.sh" "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
@@ -617,6 +685,7 @@ cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.s
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/windows.sh" "$CONFIG/rofi/scripts/"
+cp "$ROOT/scripts/wallpaper.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
 rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh"
@@ -626,6 +695,7 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/keys.sh" \
          "$CONFIG/rofi/scripts/windows.sh" \
+         "$CONFIG/rofi/scripts/wallpaper.sh" \
          "$CONFIG/rofi/scripts/rofi-x11.sh" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
@@ -638,6 +708,7 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
     "$STORE/scripts/calendar.py" \
     "$STORE/scripts/load-plugins.sh" \
     "$STORE/scripts/windows.sh" \
+    "$STORE/scripts/wallpaper.sh" \
     "$STORE/scripts/rofi-x11.sh" \
     "$STORE/scripts/lock-frames.sh" \
     "$STORE/scripts/recover-lock.sh" \
@@ -724,5 +795,6 @@ Regenerate the realistic theme from generated/ with:
 
 Config lives in ~/.config/hypr/hyprland.lua (Hyprland >= 0.57 Lua API).
 GTK/Qt apps that are already running may need a restart after a theme switch;
-the greeter/display manager is outside the session and is not themed.
+WezTerm reloads when the palette changes, but restart it if it lags.
+The greeter/display manager is outside the session and is not themed.
 EOF

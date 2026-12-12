@@ -321,6 +321,7 @@ return function(wezterm, spec)
 	end
 
 	local separator, style = choice(spec.tabbar_default)
+	local placement
 	for _, path in ipairs({
 		wezterm.config_dir .. "/tabbar.lua",
 		wezterm.home_dir .. "/.config/wezterm/tabbar.lua",
@@ -330,9 +331,18 @@ return function(wezterm, spec)
 			local sep, sty = choice(value)
 			if sep and sty then
 				separator, style = sep, sty
+			end
+			if type(value) == "table" and (value.placement == "top" or value.placement == "bottom") then
+				placement = value.placement
+			end
+			if separator and style then
 				break
 			end
 		end
+	end
+	-- WezTerm's tab bar has only two edges; placement picks which one.
+	if placement then
+		config.tab_bar_at_bottom = placement == "bottom"
 	end
 	-- The old default (contrast) when neither the theme nor a file chose.
 	separator = separator or { glyph = "\u{e0b0}" }
