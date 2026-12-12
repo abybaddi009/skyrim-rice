@@ -73,6 +73,7 @@ done
 cp "$STORE/scripts/hold.py" "$STORE/scripts/skyrim-date.py" "$STORE/scripts/media.sh" \
     "$CONFIG/waybar/scripts/"
 chmod +x "$CONFIG/rofi/scripts/keys.sh" "$CONFIG/rofi/scripts/shouts.sh" \
+         "$CONFIG/rofi/scripts/windows.sh" \
          "$CONFIG/waybar/scripts/hold.py" "$CONFIG/waybar/scripts/skyrim-date.py" \
          "$CONFIG/waybar/scripts/media.sh" 2>/dev/null || true
 
@@ -88,9 +89,7 @@ cp "$STORE/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
 cp "$STORE/holds.json" "$CONFIG/hypr/holds.json"
 mkdir -p "$CONFIG/hypr/assets"
 cp "$STORE/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
-if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
-  ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
-fi
+
 printf '%s\n' "$THEME" > "$STORE/theme"
 client_cursor="skyrim-$THEME"
 

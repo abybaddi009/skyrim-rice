@@ -597,9 +597,6 @@ rm -f "$CONFIG/hypr/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"*.svg
 cp "$ROOT/themes/$THEME/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
 rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
 cp "$ROOT/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
-if [ -f "$CONFIG/hypr/lock-tundra.png" ]; then
-  ln -sf lock-tundra.png "$CONFIG/hypr/lock.png"
-fi
 cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
 cp "$ROOT/assets/holds.json" "$STORE/holds.json"
 mkdir -p "$CONFIG/hypr/assets"
@@ -607,18 +604,19 @@ cp "$ROOT/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/gran
 
 say "Installing shared helpers and the theme switcher"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
-cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" \
+cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" \
    "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" \
    "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" "$ROOT/scripts/connect-dialog.sh" \
    "$ROOT/scripts/connect_dialog.py" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
    "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/rofi-x11.sh" \
-   "$STORE/scripts/"
+   "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$CONFIG/waybar/scripts/"
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
+cp "$ROOT/scripts/windows.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
 rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh"
@@ -627,6 +625,7 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$CONFIG/waybar/scripts/media.sh" \
          "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/keys.sh" \
+         "$CONFIG/rofi/scripts/windows.sh" \
          "$CONFIG/rofi/scripts/rofi-x11.sh" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
@@ -638,12 +637,24 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
     "$STORE/scripts/control-center.sh" \
     "$STORE/scripts/calendar.py" \
     "$STORE/scripts/load-plugins.sh" \
+    "$STORE/scripts/windows.sh" \
     "$STORE/scripts/rofi-x11.sh" \
+    "$STORE/scripts/lock-frames.sh" \
+    "$STORE/scripts/recover-lock.sh" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/skyrim-date.py" \
          "$STORE/scripts/media.sh" \
          "$STORE/switch-theme.sh"
 printf '%s\n' "$THEME" > "$STORE/theme"
+
+say "Generating the lock frames"
+if [ -f "$ROOT/assets/Skyrim Final Hd Live Wallpaper_1080p.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
+    "$ROOT/scripts/make_lock_frames.sh" \
+        "$ROOT/assets/Skyrim Final Hd Live Wallpaper_1080p.mp4" \
+        "$STORE/lockframes" || say "Lock frames failed; the lock falls back to its color"
+else
+    say "Skipping lock frames (video or ffmpeg missing); the lock falls back to its color"
+fi
 
 say "Installing fonts (Silkscreen, Cinzel, Oswald, JetBrains Mono)"
 if compgen -G "$ROOT/assets/fonts/*.ttf" >/dev/null; then
@@ -657,7 +668,7 @@ install_tabbar
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm dolphin nm-applet blueman-applet pavucontrol cliphist swaync iw jq; do
+for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -665,7 +676,7 @@ if [ ${#missing[@]} -gt 0 ]; then
     cat <<'EOF'
   install with:
     sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-      wezterm dolphin grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
+      wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
       playerctl network-manager-applet blueman pavucontrol iw \
   python python-gobject gtk4 jq papirus-icon-theme
 EOF
@@ -684,7 +695,7 @@ fi
 cat <<EOF
 
 Done: $THEME. Required packages (Arch):
-  hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm dolphin
+  hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm dolphin ffmpeg
   grim slurp
   wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
   network-manager-applet blueman pavucontrol

@@ -3,7 +3,7 @@
 Two Skyrim-flavoured Hyprland rices from one repo:
 
 - **realistic** - charcoal, cold steel, parchment and ember; Cinzel/Oswald
-  display type, generated hold landscapes, a per-hold word-wall lock.
+  display type, generated hold landscapes, a live video-frame lock.
 - **pixel** - a 320x200 16-colour RPG at 8x; Silkscreen type, pixel holds,
   a compass bar, and a framed tray with pixel icons.
 
@@ -56,7 +56,7 @@ Packages (Arch):
 
 ```sh
 sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-  wezterm dolphin grim slurp wl-clipboard cliphist swaync libnotify jq iw \
+  wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist swaync libnotify jq iw \
   playerctl wireplumber pipewire brightnessctl \
   network-manager-applet blueman pavucontrol \
   qt5ct qt6ct papirus-icon-theme noto-fonts \
@@ -136,9 +136,13 @@ fallback.
 
 Workspaces 1-8 map to Whiterun/tundra, Morthal/marsh, Falkreath/pine,
 Solitude/coast, Windhelm/volcanic, Riften/autumn, Markarth/stone, and
-Winterhold/glacier. `hold.py` swaps the wallpaper and the lock scene. The
-realistic lock is a pre-baked composite of the current hold; the pixel lock
-is a transparent word wall over the live desktop.
+Winterhold/glacier. `hold.py` swaps the wallpaper. The realistic lock cycles
+1 fps frames from `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4` (hyprlock
+`reload_cmd`, cross-faded); the pixel lock is a transparent word wall over
+the live desktop. If the lock screen stalls (for example after a VT switch),
+`SUPER` + `Shift` + `L` restarts it with a clean input state. Hyprland's
+`misc:allow_session_lock_restore` is enabled so a killed locker cannot leave
+the session permanently locked.
 
 ## Controls
 
@@ -153,6 +157,7 @@ is a transparent word wall over the live desktop.
 | `SUPER` + `Shift` + `T` | switch realistic <-> pixel |
 | `SUPER` + `Shift` + `V` | clipboard history in rofi |
 | `SUPER` + `L` | lock screen |
+| `SUPER` + `Shift` + `L` | restart the lock screen (recovery while locked) |
 | `SUPER` + `Q` / `M` | close window / exit Hyprland |
 | `SUPER` + `F` | fullscreen |
 | `SUPER` + `V` | toggle float |
@@ -193,9 +198,10 @@ The nested bindings use `ALT` in that example: `ALT+Return`, `ALT+R`,
 
 ## Art
 
-- Realistic wallpapers and lock scenes are imported by
-  `python3 scripts/import_generated.py`; procedural generators remain
-  reproducible fallbacks.
+- Realistic wallpapers (and the retained per-hold lock composites) are
+  imported by `python3 scripts/import_generated.py`; the realistic lock
+  frames are extracted from the bundled live wallpaper. Procedural
+  generators remain reproducible fallbacks.
 - Pixel art: `python3 scripts/make_pixel_art.py --all` (320x200 at 8x,
   16 colours, no game assets). Tray icons:
   `python3 scripts/make_pixel_icons.py`.
@@ -206,8 +212,10 @@ The nested bindings use `ALT` in that example: `ALT+Return`, `ALT+R`,
   `manifest.json`; `--family`, `--only`, `--verify`, model sources cached in
   `generated/ui/`). The connection panes and calendar read the installed
   copies from `themes/<theme>/assets/ui/`.
-- Lock scenes: `python3 scripts/make_lock_art.py` bakes the wallpaper under
-  the word wall and etches the hold sigil, constellation and corner tracery.
+- Lock frames: `scripts/make_lock_frames.sh` extracts the 1 fps frames from
+  `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4` for the realistic lock.
+  The per-hold lock composites from `python3 scripts/make_lock_art.py`
+  remain in the repo but the realistic lock no longer links them.
 - Launcher plates and external generation prompts: [PROMPTS.md](PROMPTS.md).
 - Do not run a procedural generator over imported generated art unless you
   intend to replace it.

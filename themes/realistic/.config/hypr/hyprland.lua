@@ -11,7 +11,7 @@ local helpers    = configHome .. "/skyrim-rice/scripts"
 local terminal   = helpers .. "/terminal.sh"
 local rofi       = helpers .. "/rofi-x11.sh"
 local menu       = rofi .. " -show drun"
-local windowMenu = rofi .. " -show window"
+local windowMenu = rofi .. " -show windows"
 local shouts     = rofi .. " -show shouts"
 local keys       = rofi .. " -show keys"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
@@ -167,6 +167,9 @@ hl.config({
         disable_hyprland_logo    = true,
         disable_splash_rendering = true,
         focus_on_activate        = true,
+        -- A killed locker leaves the session lock held; allow a fresh
+        -- hyprlock to take over the stale lock (SUPER+SHIFT+L restarts it).
+        allow_session_lock_restore = true,
     },
 })
 
@@ -218,6 +221,7 @@ hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS 
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(themeSwitch .. " next"), { description = "NEXT THEME" })
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(helpers .. "/clipboard.sh show"), { description = "CLIPBOARD HISTORY" })
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(helpers .. "/recover-lock.sh"), { locked = true, description = "RESTART LOCK SCREEN" })
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
 hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo(), { description = "TOGGLE PSEUDO" })

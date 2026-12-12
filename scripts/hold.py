@@ -2,8 +2,7 @@
 """Keep the current hold and its wallpaper in sync.
 
 Called by Hyprland on workspace changes, by the bar for its label, and by
-hyprlock for the hold name. It also points lock.png at the matching
-precomposited realistic lock scene. The scene map is assets/holds.json;
+hyprlock for the hold name. The scene map is assets/holds.json;
 install.sh puts it at ~/.config/hypr/holds.json.
 
 Usage:
@@ -66,26 +65,6 @@ def write_state(hold: dict) -> None:
         pass
 
 
-def sync_lock(scene: str) -> None:
-    """Point lock.png at the matching precomposited hold so hyprlock follows."""
-    root = CONFIG_HOME / "hypr"
-    source = root / f"lock-{scene}.png"
-    target = root / "lock.png"
-    if not source.is_file():
-        return
-    tmp = root / f".lock.{os.getpid()}"
-    try:
-        if tmp.is_symlink() or tmp.exists():
-            tmp.unlink()
-        tmp.symlink_to(source.name)
-        os.replace(tmp, target)
-    except OSError:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
-
-
 def apply(workspace: int | None, retry: bool = False) -> int:
     holds = load_map()
     if workspace is None:
@@ -95,7 +74,6 @@ def apply(workspace: int | None, retry: bool = False) -> int:
         return 1
 
     write_state(item)
-    sync_lock(item["scene"])
     wallpaper = CONFIG_HOME / "hypr" / "wallpapers" / f"{item['scene']}.png"
     attempts = 20 if retry else 1
     for _ in range(attempts):
