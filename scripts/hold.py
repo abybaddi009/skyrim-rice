@@ -3,7 +3,9 @@
 
 Called by Hyprland on workspace changes, by the bar for its label, and by
 hyprlock for the hold name. The scene map is assets/holds.json;
-install.sh puts it at ~/.config/hypr/holds.json.
+install.sh puts it at ~/.config/hypr/holds.json. A per-workspace custom
+wallpaper in ~/.config/skyrim-rice/wallpaper-overrides.json takes precedence
+over the hold's generated scene.
 
 Usage:
     hold.py [workspace-id]
@@ -28,6 +30,8 @@ MAP_CANDIDATES = (
     CONFIG_HOME / "hypr" / "holds.json",
     Path(__file__).resolve().parent.parent / "assets" / "holds.json",
 )
+STORE = CONFIG_HOME / "skyrim-rice"
+OVERRIDES = STORE / "wallpaper-overrides.json"
 
 
 def load_map() -> dict[int, dict]:
@@ -36,6 +40,27 @@ def load_map() -> dict[int, dict]:
             data = json.loads(path.read_text())
             return {int(item["id"]): item for item in data}
     return {}
+
+
+def load_overrides() -> dict[int, Path]:
+    try:
+        data = json.loads(OVERRIDES.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    overrides: dict[int, Path] = {}
+    for key, value in data.items():
+        if not isinstance(value, str):
+            continue
+        try:
+            workspace = int(key)
+        except (TypeError, ValueError):
+            continue
+        path = Path(value).expanduser()
+        if path.is_file():
+            overrides[workspace] = path
+    return overrides
 
 
 def active_workspace() -> int | None:
@@ -74,7 +99,9 @@ def apply(workspace: int | None, retry: bool = False) -> int:
         return 1
 
     write_state(item)
-    wallpaper = CONFIG_HOME / "hypr" / "wallpapers" / f"{item['scene']}.png"
+    wallpaper = load_overrides().get(workspace)
+    if wallpaper is None:
+        wallpaper = CONFIG_HOME / "hypr" / "wallpapers" / f"{item['scene']}.png"
     attempts = 20 if retry else 1
     for _ in range(attempts):
         result = subprocess.run(

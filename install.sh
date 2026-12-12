@@ -677,7 +677,7 @@ cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" 
    "$ROOT/scripts/connect_dialog.py" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
    "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/rofi-x11.sh" \
    "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" \
-   "$ROOT/scripts/wallpaper.sh" "$STORE/scripts/"
+   "$ROOT/scripts/wallpicker.py" "$ROOT/scripts/wallpicker.sh" "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
@@ -685,17 +685,16 @@ cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.s
 cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/windows.sh" "$CONFIG/rofi/scripts/"
-cp "$ROOT/scripts/wallpaper.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
-rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh"
+rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh" \
+      "$STORE/scripts/wallpaper.sh" "$CONFIG/rofi/scripts/wallpaper.sh"
 chmod +x "$CONFIG/waybar/scripts/hold.py" \
          "$CONFIG/waybar/scripts/skyrim-date.py" \
          "$CONFIG/waybar/scripts/media.sh" \
          "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/keys.sh" \
          "$CONFIG/rofi/scripts/windows.sh" \
-         "$CONFIG/rofi/scripts/wallpaper.sh" \
          "$CONFIG/rofi/scripts/rofi-x11.sh" \
          "$STORE/scripts/osd.sh" \
          "$STORE/scripts/clipboard.sh" \
@@ -708,7 +707,8 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
     "$STORE/scripts/calendar.py" \
     "$STORE/scripts/load-plugins.sh" \
     "$STORE/scripts/windows.sh" \
-    "$STORE/scripts/wallpaper.sh" \
+    "$STORE/scripts/wallpicker.py" \
+    "$STORE/scripts/wallpicker.sh" \
     "$STORE/scripts/rofi-x11.sh" \
     "$STORE/scripts/lock-frames.sh" \
     "$STORE/scripts/recover-lock.sh" \
@@ -739,9 +739,11 @@ install_tabbar
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq; do
+for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq python3; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
+python3 -c 'import gi; gi.require_version("Gtk", "4.0")' >/dev/null 2>&1 ||
+    missing+=("python-gobject/gtk4")
 if [ ${#missing[@]} -gt 0 ]; then
     printf '  missing: %s\n' "${missing[*]}"
     cat <<'EOF'
@@ -770,7 +772,7 @@ Done: $THEME. Required packages (Arch):
   grim slurp
   wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
   network-manager-applet blueman pavucontrol
-  qt5ct qt6ct papirus-icon-theme noto-fonts python
+  qt5ct qt6ct papirus-icon-theme noto-fonts python python-gobject gtk4
   starship fastfetch
   Window-frame plugin: hyprpm update; hyprpm add https://codeberg.org/zacoons/imgborders; hyprpm enable imgborders
   Optional terminal fallback: foot (the launcher tries it after WezTerm)

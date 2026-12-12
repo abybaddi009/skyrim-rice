@@ -78,9 +78,10 @@ cp "$STORE/scripts/hold.py" "$STORE/scripts/skyrim-date.py" "$STORE/scripts/medi
     "$CONFIG/waybar/scripts/"
 chmod +x "$CONFIG/rofi/scripts/keys.sh" "$CONFIG/rofi/scripts/shouts.sh" \
          "$CONFIG/rofi/scripts/windows.sh" \
-         "$CONFIG/rofi/scripts/wallpaper.sh" \
          "$CONFIG/waybar/scripts/hold.py" "$CONFIG/waybar/scripts/skyrim-date.py" \
-         "$CONFIG/waybar/scripts/media.sh" 2>/dev/null || true
+         "$CONFIG/waybar/scripts/media.sh" \
+         "$STORE/scripts/wallpicker.py" "$STORE/scripts/wallpicker.sh" 2>/dev/null || true
+rm -f "$CONFIG/rofi/scripts/wallpaper.sh"
 
 # Waybar does not shell-expand tray icon paths.
 sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"

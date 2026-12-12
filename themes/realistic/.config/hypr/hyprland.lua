@@ -12,7 +12,7 @@ local terminal   = helpers .. "/terminal.sh"
 local rofi       = helpers .. "/rofi-x11.sh"
 local menu       = rofi .. " -show drun"
 local windowMenu = rofi .. " -show windows"
-local wallpaperMenu = rofi .. " -show wallpaper -show-icons -theme-str 'window { width: 1080px; height: 900px; } listview { columns: 4; lines: 2; } element { orientation: vertical; padding: 6px; } element-icon { size: 200px; }'"
+local wallpaperMenu = helpers .. "/wallpicker.sh"
 local shouts     = rofi .. " -show shouts"
 local keys       = rofi .. " -show keys"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
@@ -217,7 +217,7 @@ hl.bind(mainMod .. " + M",      hl.dsp.exit(), { description = "EXIT HYPRLAND" }
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileMgr), { description = "OPEN FILE MANAGER" })
 hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(menu), { description = "OPEN LAUNCHER" })
 hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WINDOW SWITCHER" })
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperMenu), { description = "WALLPAPER" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperMenu), { description = "WALLPAPER ATLAS" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(themeSwitch .. " next"), { description = "NEXT THEME" })
@@ -324,6 +324,16 @@ hl.window_rule({
     match = { class = "^(org.skyrim.Calendar)$" },
     float = true,
     move  = "monitor_w-446 40",
+})
+
+
+hl.window_rule({
+    name = "float-workspace-atlas",
+    match = { class = "^(org.skyrim.rice.Atlas)$" },
+    float = true,
+    center = true,
+    size = "1600 900",
+    dim_around = true,
 })
 
 hl.window_rule({

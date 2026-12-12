@@ -137,7 +137,7 @@ anti-aliasing in pixel art.
 | Launcher | Journal | rofi-wayland | implemented |
 | Notifications | Courier | swaync | implemented |
 | Idle | Choreography | hypridle | implemented |
-| Wallpaper | Holds | generated art; hyprpaper IPC; rofi picker | implemented, one scene per hold |
+| Wallpaper | Holds | generated art; hyprpaper IPC; Atlas of Holds picker | implemented, one scene per hold |
 
 ### 4.1 Bar — compass
 
@@ -272,10 +272,28 @@ Intent: workspaces are regions, and the desktop remembers where you are.
 - Swap on workspace change through `hyprctl hyprpaper wallpaper`, with a
   bounded retry for daemon startup. Scenes: tundra (1), marsh (2), pine (3),
   coast (4), volcanic (5), autumn (6), stone (7), glacier (8).
-- A rofi picker (`SUPER+Shift+W`) shows a grid of wallpaper previews, asks
-  for a fill mode (cover/contain/tile/fill), and sets a one-off scene; it
-  does not touch the hold map, so the next workspace change re-applies the
-  hold's wallpaper.
+- `SUPER+Shift+W` opens The Atlas of Holds, a floating GTK4 picker window
+  decorated by imgborders with the same grand frame as every other window;
+  the app reserves the frame's inner edge and never paints its own border.
+  A `float-workspace-atlas` rule floats, centres and sizes it 1600x900.
+  Inside: a left rail of scene thumbnails, a cover-cropped hero and compass,
+  and a footer that cycles cover/contain/tile/fill and applies. It sets
+  `hyprctl hyprpaper wallpaper` for the current monitor, then writes the
+  chosen hold (name, scene, compass, motto) into the active workspace's
+  entry in both the live and bundled `holds.json`, plus the runtime hold
+  state. The next workspace change re-applies the chosen scene; theme
+  switches keep the assignment. `B` (BROWSE) opens a GTK file chooser for
+  PNG/JPEG/WebP images; the chosen file is copied to
+  `~/.config/skyrim-rice/wallpapers/custom/` and recorded under the active
+  workspace in `~/.config/skyrim-rice/wallpaper-overrides.json`. `hold.py`
+  gives the override precedence over the hold's generated scene on workspace
+  changes, resume and theme switch; the rail still contains only the eight
+  holds, and assigning a hold removes the override. `Esc` closes without
+  writing.
+  Previews are generated with ffmpeg into
+  `~/.cache/skyrim-rice/wallpicker/<theme>/` (JPEG for realistic, PNG with
+  nearest-neighbour scaling for pixel); the first open builds them, later
+  opens are immediate.
 - Acceptance: swap completes under 300ms with no fallback-colour flash;
   resume picks the wallpaper for the active workspace, not workspace one.
 

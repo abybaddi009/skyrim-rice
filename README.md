@@ -3,7 +3,8 @@
 Two Skyrim-flavoured Hyprland rices from one repo:
 
 - **realistic** - charcoal, cold steel, parchment and ember; Cinzel/Oswald
-  display type, generated hold landscapes, a live video-frame lock.
+  display type, generated hold landscapes, a carved-stone wallpaper atlas,
+a live video-frame lock.
 - **pixel** - a 320x200 16-colour RPG at 8x; Silkscreen type, pixel holds,
   a compass bar, and a framed tray with pixel icons.
 
@@ -22,11 +23,13 @@ Live 1920x1080 captures.
 ![realistic launcher](out/realistic-launcher.png)
 ![realistic control center](out/realistic-control-center.png)
 ![realistic calendar](out/realistic-calendar.png)
+![realistic wallpaper atlas](out/atlas-realistic.png)
 
 **pixel**
 
 ![pixel desktop](out/pixel-desktop.png)
 ![pixel launcher](out/pixel-launcher.png)
+![pixel wallpaper atlas](out/atlas-pixel.png)
 
 ## Install
 
@@ -136,9 +139,20 @@ fallback.
 
 Workspaces 1-8 map to Whiterun/tundra, Morthal/marsh, Falkreath/pine,
 Solitude/coast, Windhelm/volcanic, Riften/autumn, Markarth/stone, and
-Winterhold/glacier. `hold.py` swaps the wallpaper. `SUPER+Shift+W` opens a
-rofi picker for a one-off wallpaper; the next workspace change restores the
-hold's scene. The realistic lock cycles
+Winterhold/glacier. `hold.py` swaps the wallpaper. `SUPER+Shift+W` opens
+**The Atlas of Holds**: a floating carved-stone picker window with the
+compositor's existing grand border; inside, a rail of the
+eight scenes, a live hero preview, a compass, and a fit cycle. Choose with the
+arrows or `1`-`8`, press `Enter` (or the gold plate) to assign that hold to
+the current workspace. The atlas writes the hold map and runtime hold state,
+so switching away and back re-applies the chosen scene; the bar, compass and
+lock follow. `B` or the `BROWSE` plate opens a file chooser for your own PNG,
+JPEG or WebP; the image is copied under
+`~/.config/skyrim-rice/wallpapers/custom/` and recorded per workspace in
+`~/.config/skyrim-rice/wallpaper-overrides.json`. `hold.py` applies that
+override on workspace changes and theme switches, so it persists like a hold;
+selecting any of the eight holds clears it. The rail stays the eight holds.
+Press `Esc` to close without assigning. The realistic lock cycles
 1 fps frames from `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4` (hyprlock
 `reload_cmd`, cross-faded); the pixel lock is a transparent word wall over
 the live desktop. If the lock screen stalls (for example after a VT switch),
@@ -154,7 +168,7 @@ the session permanently locked.
 | `SUPER` + `E` | file manager (Dolphin) |
 | `SUPER` + `R` | rofi applications |
 | `SUPER` + `Tab` | rofi window switcher |
-| `SUPER` + `Shift` + `W` | wallpaper picker (grid preview, fill, one-off) |
+| `SUPER` + `Shift` + `W` | wallpaper atlas (hold rail, preview, fit, assign, own image) |
 | `SUPER` + `Shift` + `R` | rofi shouts (lock, suspend, logout, reboot) |
 | `SUPER` + `Shift` + `K` | keybindings page (also the bar's `?`) |
 | `SUPER` + `Shift` + `T` | switch realistic <-> pixel |
@@ -180,7 +194,7 @@ the session permanently locked.
 | `themes/pixel/` | Silkscreen/16-colour theme for the same surfaces |
 | `themes/*/.config/gtk-*`, `qt*ct` | GTK 3/4 and Qt 5/6 chrome |
 | `themes/*/assets/` | wallpapers, lock art, transparent UI art, icons, cursors, stone frames |
-| `scripts/` | control center, calendar, OSD, Wi-Fi/Bluetooth, clipboard, theme helpers, art generators |
+| `scripts/` | the Atlas of Holds wallpaper picker, control center, calendar, OSD, Wi-Fi/Bluetooth, clipboard, theme helpers, art generators |
 | `assets/` | fonts, cursor art, holds map |
 | `install.sh`, `switch-theme.sh` | deployment and live theme switch |
 | `test/run-container.sh` | nested Hyprland smoke test |
