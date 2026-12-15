@@ -33,7 +33,7 @@ end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd(helpers .. "/load-plugins.sh")
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("quickshell")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("command -v swaync >/dev/null 2>&1 && swaync")

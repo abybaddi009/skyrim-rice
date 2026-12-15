@@ -590,7 +590,7 @@ for f in font.lua tabbar.lua; do
     fi
 done
 
-for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
+for dir in hypr rofi waybar swaync quickshell wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
     rm -rf "$CONFIG/$dir"
     cp -a "$ROOT/themes/realistic/.config/$dir" "$CONFIG/$dir"
 done
@@ -733,7 +733,7 @@ install_tabbar
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq python3; do
+for bin in hyprland hyprpm quickshell waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq python3; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
 python3 -c 'import gi; gi.require_version("Gtk", "4.0")' >/dev/null 2>&1 ||
@@ -742,7 +742,7 @@ if [ ${#missing[@]} -gt 0 ]; then
     printf '  missing: %s\n' "${missing[*]}"
     cat <<'EOF'
   install with:
-    sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
+    sudo pacman -S --needed hyprland hyprpm quickshell waybar hyprpaper hyprlock hypridle rofi \
       wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
       playerctl network-manager-applet blueman pavucontrol iw \
   python python-gobject gtk4 jq papirus-icon-theme
@@ -762,7 +762,7 @@ fi
 cat <<EOF
 
 Done. Required packages (Arch):
-  hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm dolphin ffmpeg
+  hyprland hyprpm quickshell waybar hyprpaper hyprlock hypridle rofi wezterm dolphin ffmpeg
   grim slurp
   wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
   network-manager-applet blueman pavucontrol

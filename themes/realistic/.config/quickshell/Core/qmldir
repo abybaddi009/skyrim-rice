@@ -1,0 +1,4 @@
+singleton Theme 1.0 Theme.qml
+singleton Paths 1.0 Paths.qml
+singleton Holds 1.0 Holds.qml
+singleton ShellState 1.0 ShellState.qml
