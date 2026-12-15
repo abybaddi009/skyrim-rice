@@ -1,0 +1,114 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "../Core"
+
+PanelWindow {
+    id: overlay
+
+    readonly property bool isCalendar: ShellState.activePanel === "calendar"
+    readonly property bool isControl: ShellState.activePanel === "control-center"
+    readonly property bool active: isCalendar || isControl
+
+    anchors {
+        top: true
+        left: true
+        right: true
+        bottom: true
+    }
+    color: "transparent"
+    exclusiveZone: -1
+    visible: active
+    focusable: active
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "skyrim-panels"
+    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    function shiftCalendar(delta) {
+        if (isCalendar) {
+            calendarPanel.shiftMonth(delta)
+        }
+    }
+
+    Connections {
+        target: ShellState
+        function onActivePanelChanged() {
+            if (overlay.active) {
+                focusTimer.restart()
+            }
+        }
+    }
+
+    Timer {
+        id: focusTimer
+        interval: 30
+        repeat: false
+        onTriggered: focusSink.forceActiveFocus()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: overlay.active
+        onActivated: ShellState.closePanel()
+    }
+
+    Item {
+        id: focusSink
+        anchors.fill: parent
+        focus: true
+
+        Keys.onEscapePressed: function(event) {
+            ShellState.closePanel()
+            event.accepted = true
+        }
+
+        // Click outside the panel closes it.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: false
+            onClicked: ShellState.closePanel()
+        }
+
+        Item {
+            id: panelHost
+            anchors.top: parent.top
+            anchors.topMargin: Theme.barHeight + 8
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            width: overlay.isCalendar ? calendarPanel.width : controlPanel.width
+            height: overlay.isCalendar ? calendarPanel.height : controlPanel.desiredHeight
+            opacity: overlay.active ? 1.0 : 0.0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Theme.motionEase
+                }
+            }
+
+            transform: Translate {
+                y: overlay.active ? 0 : -6
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Theme.motionDuration
+                        easing.type: Theme.motionEase
+                    }
+                }
+            }
+
+            CalendarPanel {
+                id: calendarPanel
+                anchors.fill: parent
+                visible: overlay.isCalendar
+            }
+
+            ControlCenterPanel {
+                id: controlPanel
+                anchors.fill: parent
+                visible: overlay.isControl
+            }
+        }
+    }
+}

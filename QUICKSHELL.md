@@ -32,6 +32,11 @@ one QML process:
   `swaync/stone-edge.png`, and `waybar/icons/*` until cleanup.
 - Never invent a second visual language. Panels read as stone/ink/parchment
   surfaces from the same world.
+- Framed surfaces must stay transparent outside the carved stone silhouette:
+  set the layer-window color transparent, draw the dark interior only inside
+  `StoneFrame`'s inner edge (31px inset), and never paint an opaque rectangle
+  across the full layer surface. Applies to Calendar, Control Center, Atlas,
+  and Journal.
 
 ## 2. Replacement matrix
 
@@ -198,7 +203,7 @@ Screenshots: `out/qs-phase2-notifications.png`, `out/qs-phase2-osd.png`.
 
 Result (2026-12-15): Implemented `Overlays/Osd.qml` (lower-third square stone/ink panel with 1px stone art rule, icon, Oswald label/value, 24-segment bar, muted ember states, 1.4s auto-hide and coalesced updates) and `Overlays/Notifications.qml` (`NotificationServer` with tracked notifications, top-right 348px stack below the bar capped at 4 visible, stone-edge/low/critical borders, app icon/name, summary/body, close button, inline actions plus default click action, low 5s / normal 6s / critical sticky timeouts, replacement/expiry/close cleanup). Added `showOsd(kind, value)` to the `skyrim` IPC target while keeping the Phase 1 functions, rewired `scripts/osd.sh` to keep `wpctl`/`brightnessctl` actions and send Quickshell IPC without failing when the shell is absent, and removed swaync from the Hyprland autostart. Verified repo launch with swaync/waybar stopped (Quickshell owned `org.freedesktop.Notifications`), notify-send low/normal/critical and action notifications plus replacement/expiry/close, all OSD kinds and auto-hide, and `osd.sh` actions with volume/mic/brightness restored; only the expected Qt 6.12.0/6.12.1 package warning appears in the log.
 
-### Phase 3 - Calendar and control center [ ]
+### Phase 3 - Calendar and control center [x]
 
 Deliver:
 
@@ -222,17 +227,37 @@ Deliver:
 Screenshots: `out/qs-phase3-calendar.png`,
 `out/qs-phase3-control-center.png`, and one subview screenshot if available.
 
+Result (2026-12-15): Implemented the transparent overlay host
+(`Panels/PanelOverlay.qml`), carved-stone 430x398 calendar (Gregorian grid,
+gold today highlight, month/year navigation, Tamrielic date `14th of Evening
+Star, 4E 201`, `FIRST QUARTER` moon icon) and control center (home 430x478,
+Wi-Fi/Bluetooth subviews 430x522; live volume/mic/brightness sliders and mute toggles, battery state, Wi-Fi and
+Bluetooth rows, Wi-Fi scan/list/inline PSK/connect/error handling, Bluetooth
+power/scan/device list/pair/connect/disconnect). Added `setControlView(view)`
+and `calendarShift(delta)` to the `skyrim` IPC target. Fixed `StoneFrame.qml`
+to use a valid 9-slice `Image.sourceClipRect` implementation with transparent
+outer margin and inset panel fill (31px). Verified repo launch, IPC switching
+and close, live values against `wpctl`/`brightnessctl`/`nmcli`/`bluetoothctl`,
+and restored volume 0.76, source 1.00, brightness 100%; only the known Qt
+6.12.0/6.12.1 package-build warning appears in the log. Screenshots:
+`out/qs-phase3-calendar.png`, `out/qs-phase3-control-center.png`,
+`out/qs-phase3-control-center-wifi.png`,
+`out/qs-phase3-control-center-bluetooth.png`.
+
 ### Phase 4 - Atlas of Holds [ ]
 
 Deliver:
 
-- `Panels/AtlasPanel.qml`: full-screen layer overlay with dimmed/blurred
-  current scene, left rail of eight holds with sigil/roman/name, animated hero
-  preview crossfade, hold motto, fit mode (`cover`/`contain`/`tile` as
+- `Panels/AtlasPanel.qml`: large centered framed layer surface (transparent
+  outside the carved stone frame; the dimmed/blurred current scene lives only
+  inside the frame), left rail of eight holds with sigil/roman/name, animated
+  hero preview crossfade, hold motto, fit mode (`cover`/`contain`/`tile` as
   supported by hyprpaper), live fit/crop preview, preview cache generated via
   existing ffmpeg approach if needed, and custom image browse via `zenity`
   (`FileDialog` or zenity is available) copied into
-  `~/.config/skyrim-rice/wallpapers/custom/`.
+  `~/.config/skyrim-rice/wallpapers/custom/`. A full-screen transparent input
+  surface may sit behind the frame for click-outside/keyboard capture, but it
+  must not paint outside the frame.
 - Assignment writes runtime hold map/overrides the same way `hold.py` /
   `wallpicker.py` do, applies the wallpaper through hyprpaper IPC, and keeps
   the eight-hold rail. Keyboard: arrows/1-8 select, `F` fit, `B` browse,

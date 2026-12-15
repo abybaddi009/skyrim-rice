@@ -1,0 +1,1119 @@
+import QtQuick
+import "../Core"
+import "../Components"
+
+Item {
+    id: root
+
+    width: 430
+
+    readonly property int desiredHeight: ShellState.controlView === "home" ? 478 : 522
+    height: desiredHeight
+
+    readonly property bool panelVisible: ShellState.activePanel === "control-center"
+
+    // Live home state.
+    property int volume: 0
+    property bool volumeMuted: false
+    property bool volumeAvailable: false
+    property int micLevel: 0
+    property bool micMuted: false
+    property bool micAvailable: false
+    property int brightness: 0
+    property bool brightnessAvailable: false
+    property int batteryPercent: 0
+    property string batteryStatus: ""
+    property bool batteryAvailable: false
+    property bool wifiOn: false
+    property bool wifiHasDevice: false
+    property bool wifiConnected: false
+    property string wifiSsid: ""
+    property int wifiSignal: -1
+    // "none", "off", "on"
+    property string btState: "none"
+    property bool btPowered: false
+    property int btConnections: 0
+
+    property bool volumeBusy: false
+    property bool micBusy: false
+    property bool brightnessBusy: false
+    property bool wifiBusy: false
+    property bool btBusy: false
+
+    readonly property string volumeText: !volumeAvailable
+        ? "Unavailable"
+        : (volume + "%" + (volumeMuted ? " · muted" : ""))
+    readonly property string micText: !micAvailable
+        ? "Unavailable"
+        : (micLevel + "%" + (micMuted ? " · muted" : ""))
+    readonly property string brightnessText: brightnessAvailable
+        ? (brightness + "%")
+        : "Unavailable"
+    readonly property string batteryText: !batteryAvailable
+        ? "No battery"
+        : (batteryPercent + "%" + (batteryStatus !== "" ? " · " + batteryStatus : ""))
+    readonly property string wifiText: {
+        if (!wifiOn) {
+            return "Off"
+        }
+        if (!wifiHasDevice) {
+            return "No Wi-Fi"
+        }
+        if (!wifiConnected) {
+            return "Disconnected"
+        }
+        var base = wifiSsid !== "" ? wifiSsid : "Connected"
+        return base + (wifiSignal >= 0 ? " · " + wifiSignal + "%" : "")
+    }
+    readonly property string bluetoothText: {
+        if (btState === "none") {
+            return "No controller"
+        }
+        if (!btPowered) {
+            return "Off"
+        }
+        if (btConnections > 0) {
+            return "On · " + btConnections + " connected"
+        }
+        return "On"
+    }
+
+    readonly property string probeScript: `
+echo "==VOLUME=="
+timeout 2 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true
+echo "==MIC=="
+timeout 2 wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || true
+echo "==BRIGHTNESS=="
+timeout 2 brightnessctl -m 2>/dev/null || true
+echo "==BATTERY=="
+for d in /sys/class/power_supply/BAT*; do
+  if [ -r "$d/capacity" ]; then
+    cat "$d/capacity"
+    cat "$d/status" 2>/dev/null
+    break
+  fi
+done
+echo "==WIFI=="
+radio=$(timeout 2 nmcli -t -f WIFI radio 2>/dev/null || true)
+dline=$(timeout 2 nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | awk -F: '$2=="wifi" && $1 !~ /^p2p-/ {print $1":"$3; exit}')
+dev=$(printf '%s' "$dline" | cut -d: -f1)
+state=$(printf '%s' "$dline" | cut -d: -f2)
+ssid=""
+sig=""
+if [ "$state" = "connected" ] && [ -n "$dev" ]; then
+  iwout=$(timeout 1 iw dev "$dev" link 2>/dev/null || true)
+  ssid=$(printf '%s\n' "$iwout" | sed -n 's/^[[:space:]]*SSID:[[:space:]]*//p' | head -n 1)
+  dbm=$(printf '%s\n' "$iwout" | awk '/signal:/ {print $2; exit}')
+  if [ -n "$dbm" ]; then
+    sig=$(( 2 * (dbm + 100) ))
+    if [ "$sig" -lt 0 ]; then sig=0; fi
+    if [ "$sig" -gt 100 ]; then sig=100; fi
+  fi
+fi
+printf 'radio:%s\n' "$radio"
+printf 'dev:%s\n' "$dev"
+printf 'state:%s\n' "$state"
+printf 'ssid:%s\n' "$ssid"
+printf 'signal:%s\n' "$sig"
+echo "==BLUETOOTH=="
+show=$(timeout 3 bluetoothctl show 2>/dev/null || true)
+if printf '%s' "$show" | grep -q 'Powered:'; then
+  if printf '%s' "$show" | grep -q 'Powered: no'; then btp=off; else btp=on; fi
+  if [ "$btp" = "on" ]; then
+    btc=$(timeout 3 bluetoothctl devices Connected 2>/dev/null | grep -c '^Device ' || true)
+  else
+    btc=0
+  fi
+else
+  btp=none
+  btc=0
+fi
+printf 'powered:%s\n' "$btp"
+printf 'connected:%s\n' "$btc"
+`
+
+    readonly property string btPowerScript: `
+if [ "$1" = "on" ]; then
+  rfkill unblock bluetooth >/dev/null 2>&1 || true
+  timeout 5 bluetoothctl power on >/dev/null 2>&1
+else
+  timeout 5 bluetoothctl power off >/dev/null 2>&1
+fi
+`
+
+    function parseSections(out) {
+        var sections = {}
+        var current = ""
+        var lines = String(out || "").split("\n")
+        for (var i = 0; i < lines.length; ++i) {
+            var line = lines[i]
+            if (line.length >= 4 && line.slice(0, 2) === "==" && line.slice(-2) === "==") {
+                current = line.slice(2, -2)
+                sections[current] = []
+            } else if (current !== "") {
+                sections[current].push(line)
+            }
+        }
+        return sections
+    }
+
+    function parseKeyValues(lines) {
+        var values = {}
+        for (var i = 0; i < lines.length; ++i) {
+            var line = lines[i]
+            var idx = line.indexOf(":")
+            if (idx > 0) {
+                values[line.slice(0, idx)] = line.slice(idx + 1)
+            }
+        }
+        return values
+    }
+
+    function applyState(out) {
+        var sections = parseSections(out)
+
+        var volumeTextRaw = (sections.VOLUME || []).join("\n")
+        var volumeMatch = volumeTextRaw.match(/Volume:\s*([0-9.]+)/)
+        if (volumeMatch) {
+            if (!root.volumeBusy) {
+                root.volumeAvailable = true
+                root.volume = Math.round(parseFloat(volumeMatch[1]) * 100)
+                root.volumeMuted = volumeTextRaw.indexOf("[MUTED]") >= 0
+            }
+        } else if (!root.volumeBusy) {
+            root.volumeAvailable = false
+        }
+
+        var micTextRaw = (sections.MIC || []).join("\n")
+        var micMatch = micTextRaw.match(/Volume:\s*([0-9.]+)/)
+        if (micMatch) {
+            if (!root.micBusy) {
+                root.micAvailable = true
+                root.micLevel = Math.round(parseFloat(micMatch[1]) * 100)
+                root.micMuted = micTextRaw.indexOf("[MUTED]") >= 0
+            }
+        } else if (!root.micBusy) {
+            root.micAvailable = false
+        }
+
+        var brightnessRaw = (sections.BRIGHTNESS || []).join("\n").trim()
+        if (brightnessRaw !== "") {
+            var fields = brightnessRaw.split("\n")[0].split(",")
+            var last = fields.length > 0 ? fields[fields.length - 1].trim() : ""
+            var parsedBrightness = parseInt(last, 10)
+            if (!isNaN(parsedBrightness)) {
+                if (!root.brightnessBusy) {
+                    root.brightnessAvailable = true
+                    root.brightness = parsedBrightness
+                }
+            } else if (!root.brightnessBusy) {
+                root.brightnessAvailable = false
+            }
+        } else if (!root.brightnessBusy) {
+            root.brightnessAvailable = false
+        }
+
+        var batteryLines = []
+        var batteryRaw = sections.BATTERY || []
+        for (var b = 0; b < batteryRaw.length; ++b) {
+            if (batteryRaw[b].trim() !== "") {
+                batteryLines.push(batteryRaw[b].trim())
+            }
+        }
+        if (batteryLines.length > 0) {
+            var cap = parseInt(batteryLines[0], 10)
+            if (!isNaN(cap)) {
+                root.batteryAvailable = true
+                root.batteryPercent = Math.max(0, Math.min(100, cap))
+                root.batteryStatus = batteryLines.length > 1 ? batteryLines[1] : ""
+            } else {
+                root.batteryAvailable = false
+                root.batteryPercent = 0
+                root.batteryStatus = ""
+            }
+        } else {
+            root.batteryAvailable = false
+            root.batteryPercent = 0
+            root.batteryStatus = ""
+        }
+
+        if (!root.wifiBusy) {
+            var wifiMap = parseKeyValues(sections.WIFI || [])
+            root.wifiOn = wifiMap.radio === "enabled"
+            root.wifiHasDevice = (wifiMap.dev || "") !== ""
+            root.wifiConnected = wifiMap.state === "connected"
+            root.wifiSsid = wifiMap.ssid || ""
+            var sig = parseInt(wifiMap.signal, 10)
+            root.wifiSignal = isNaN(sig) ? -1 : sig
+        }
+
+        if (!root.btBusy) {
+            var btMap = parseKeyValues(sections.BLUETOOTH || [])
+            var powered = btMap.powered || "none"
+            root.btState = (powered === "on" || powered === "off") ? powered : "none"
+            root.btPowered = root.btState === "on"
+            var count = parseInt(btMap.connected, 10)
+            root.btConnections = isNaN(count) ? 0 : count
+        }
+    }
+
+    function probe() {
+        if (homeProbe.running) {
+            return
+        }
+        homeProbe.runScript(probeScript, [], function(code, out, err) {
+            root.applyState(out)
+        }, 10)
+    }
+
+    function handleView() {
+        if (ShellState.activePanel !== "control-center") {
+            return
+        }
+        if (ShellState.controlView === "wifi") {
+            wifiView.activate()
+        } else if (ShellState.controlView === "bluetooth") {
+            btView.activate()
+        } else {
+            probe()
+        }
+    }
+
+    function scheduleVolume() {
+        root.volumeBusy = true
+        volumeTimer.restart()
+    }
+
+    function onVolumeMoved(value) {
+        root.volume = Math.round(value)
+        scheduleVolume()
+    }
+
+    function commitVolume() {
+        if (volumeCmd.running) {
+            volumeTimer.restart()
+            return
+        }
+        root.volumeBusy = true
+        var fraction = (root.volume / 100).toFixed(2)
+        volumeCmd.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", fraction], function(code, out, err) {
+            root.volumeBusy = false
+            root.probe()
+        })
+    }
+
+    function onMicMoved(value) {
+        root.micLevel = Math.round(value)
+        root.micBusy = true
+        micTimer.restart()
+    }
+
+    function commitMic() {
+        if (micCmd.running) {
+            micTimer.restart()
+            return
+        }
+        root.micBusy = true
+        var fraction = (root.micLevel / 100).toFixed(2)
+        micCmd.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", fraction], function(code, out, err) {
+            root.micBusy = false
+            root.probe()
+        })
+    }
+
+    function onBrightnessMoved(value) {
+        root.brightness = Math.round(value)
+        root.brightnessBusy = true
+        brightnessTimer.restart()
+    }
+
+    function commitBrightness() {
+        if (brightnessCmd.running) {
+            brightnessTimer.restart()
+            return
+        }
+        root.brightnessBusy = true
+        brightnessCmd.run(["brightnessctl", "set", root.brightness + "%"], function(code, out, err) {
+            root.brightnessBusy = false
+            root.probe()
+        })
+    }
+
+    function toggleVolumeMute() {
+        if (!root.volumeAvailable || root.volumeBusy || volumeMuteCmd.running) {
+            return
+        }
+        root.volumeBusy = true
+        root.volumeMuted = !root.volumeMuted
+        volumeMuteCmd.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"], function(code, out, err) {
+            root.volumeBusy = false
+            root.probe()
+        })
+    }
+
+    function toggleMicMute() {
+        if (!root.micAvailable || root.micBusy || micMuteCmd.running) {
+            return
+        }
+        root.micBusy = true
+        root.micMuted = !root.micMuted
+        micMuteCmd.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"], function(code, out, err) {
+            root.micBusy = false
+            root.probe()
+        })
+    }
+
+    function setWifiRadio(on) {
+        if (root.wifiBusy || wifiRadioCmd.running) {
+            return
+        }
+        root.wifiBusy = true
+        root.wifiOn = on
+        root.wifiConnected = false
+        wifiRadioCmd.run(["nmcli", "radio", "wifi", on ? "on" : "off"], function(code, out, err) {
+            root.wifiBusy = false
+            root.probe()
+        })
+    }
+
+    function setBluetoothPower(on) {
+        if (root.btBusy || btPowerCmd.running) {
+            return
+        }
+        root.btBusy = true
+        root.btState = on ? "on" : "off"
+        root.btPowered = on
+        root.btConnections = 0
+        btPowerCmd.runScript(btPowerScript, [on ? "on" : "off"], function(code, out, err) {
+            root.btBusy = false
+            root.probe()
+        }, 12)
+    }
+
+    Connections {
+        target: ShellState
+        function onActivePanelChanged() {
+            root.handleView()
+        }
+        function onControlViewChanged() {
+            root.handleView()
+        }
+    }
+
+    Command {
+        id: homeProbe
+    }
+    Command {
+        id: volumeCmd
+    }
+    Command {
+        id: micCmd
+    }
+    Command {
+        id: brightnessCmd
+    }
+    Command {
+        id: volumeMuteCmd
+    }
+    Command {
+        id: micMuteCmd
+    }
+    Command {
+        id: wifiRadioCmd
+    }
+    Command {
+        id: btPowerCmd
+    }
+
+    Timer {
+        id: homePollTimer
+        interval: 2000
+        repeat: true
+        running: root.panelVisible && ShellState.controlView === "home"
+        onTriggered: root.probe()
+    }
+
+    Timer {
+        id: volumeTimer
+        interval: 110
+        repeat: false
+        onTriggered: root.commitVolume()
+    }
+    Timer {
+        id: micTimer
+        interval: 110
+        repeat: false
+        onTriggered: root.commitMic()
+    }
+    Timer {
+        id: brightnessTimer
+        interval: 110
+        repeat: false
+        onTriggered: root.commitBrightness()
+    }
+
+    // Keep the layer surface transparent outside the carved stone silhouette;
+    // only fill the interior inside StoneFrame's inner edge.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 31
+        color: Theme.night
+    }
+
+    // Swallow clicks on blank panel space so they do not reach the outside
+    // click-to-close overlay behind it.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onClicked: {}
+    }
+
+    StoneFrame {
+        anchors.fill: parent
+    }
+
+    Item {
+        id: content
+        anchors.fill: parent
+        anchors.leftMargin: 36
+        anchors.rightMargin: 36
+        anchors.topMargin: 34
+        anchors.bottomMargin: 34
+
+        Item {
+            id: homeView
+            anchors.fill: parent
+            visible: ShellState.controlView === "home"
+
+            Text {
+                id: homeTitle
+                anchors.left: parent.left
+                anchors.top: parent.top
+                text: "CONTROL CENTER"
+                color: Theme.gold
+                font.family: Theme.fontDisplay
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+                font.letterSpacing: 3
+            }
+
+            Item {
+                id: rows
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: homeTitle.bottom
+                anchors.topMargin: 10
+
+                // Volume
+                Rectangle {
+                    id: volumeRow
+                    width: parent.width
+                    height: 66
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: volumeHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 11
+                        height: 22
+
+                        Image {
+                            id: volumeIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 16
+                            height: 16
+                            source: Paths.fileUrl(Paths.waybarIcon("volume.png"))
+                            sourceSize.width: 16
+                            sourceSize.height: 16
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            opacity: root.volumeMuted ? 0.65 : 1.0
+                        }
+
+                        Text {
+                            id: volumeLabel
+                            anchors.left: volumeIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "VOLUME"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        StoneButton {
+                            id: volumeMute
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 56
+                            height: 18
+                            label: root.volumeMuted ? "UNMUTE" : "MUTE"
+                            fontSize: 8
+                            letterSpacing: 1.2
+                            highlighted: root.volumeMuted
+                            enabled: root.volumeAvailable && !root.volumeBusy
+                            onTriggered: root.toggleVolumeMute()
+                        }
+
+                        Text {
+                            anchors.left: volumeLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: volumeMute.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.volumeText
+                            color: root.volumeMuted ? Theme.ember : Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 13
+                        }
+                    }
+
+                    StoneSlider {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: volumeHead.bottom
+                        anchors.topMargin: 6
+                        value: root.volume
+                        enabled: root.volumeAvailable
+                        onMoved: function(value) {
+                            root.onVolumeMoved(value)
+                        }
+                    }
+                }
+
+                // Battery
+                Rectangle {
+                    id: batteryRow
+                    anchors.top: volumeRow.bottom
+                    width: parent.width
+                    height: 60
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: batteryHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 11
+                        height: 22
+
+                        Item {
+                            id: batteryIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 12
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 15
+                                height: 10
+                                color: "transparent"
+                                border.width: 1
+                                border.color: Theme.gold
+
+                                Rectangle {
+                                    x: 2
+                                    y: 2
+                                    height: 4
+                                    width: Math.max(0, (root.batteryPercent / 100) * 9)
+                                    color: Theme.gold
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 5
+                                color: Theme.gold
+                            }
+                        }
+
+                        Text {
+                            id: batteryLabel
+                            anchors.left: batteryIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "BATTERY"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        Text {
+                            anchors.left: batteryLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.batteryText
+                            color: Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 13
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: batteryHead.bottom
+                        anchors.topMargin: 9
+                        height: 6
+                        color: Theme.night
+                        border.width: 1
+                        border.color: Theme.steelShadow
+
+                        Rectangle {
+                            x: 1
+                            y: 1
+                            height: parent.height - 2
+                            width: root.batteryAvailable
+                                ? Math.max(0, (root.batteryPercent / 100) * (parent.width - 2))
+                                : 0
+                            color: Theme.gold
+                        }
+                    }
+                }
+
+                // Wi-Fi
+                Rectangle {
+                    id: wifiRow
+                    anchors.top: batteryRow.bottom
+                    width: parent.width
+                    height: 46
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: wifiHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 10
+                        height: 24
+
+                        Image {
+                            id: wifiIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            source: Paths.fileUrl(Paths.asset(root.wifiOn ? "ui/wifi-24.png" : "ui/wifi-off-24.png"))
+                            sourceSize.width: 18
+                            sourceSize.height: 18
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        Text {
+                            id: wifiLabel
+                            anchors.left: wifiIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "WI-FI"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        Item {
+                            id: wifiChevron
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 22
+                            height: 22
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: wifiChevronMouse.containsMouse
+                                    ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14)
+                                    : "transparent"
+                                border.width: 1
+                                border.color: wifiChevronMouse.containsMouse ? Theme.gold : "transparent"
+                            }
+
+                            Image {
+                                anchors.centerIn: parent
+                                width: 14
+                                height: 14
+                                source: Paths.fileUrl(Paths.asset("ui/chevron-24.png"))
+                                sourceSize.width: 14
+                                sourceSize.height: 14
+                                fillMode: Image.PreserveAspectFit
+                                rotation: -90
+                                smooth: true
+                            }
+
+                            MouseArea {
+                                id: wifiChevronMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton
+                                onClicked: ShellState.controlView = "wifi"
+                            }
+                        }
+
+                        StoneSwitch {
+                            id: wifiSwitch
+                            anchors.right: wifiChevron.left
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: root.wifiOn
+                            enabled: root.wifiHasDevice && !root.wifiBusy
+                            onToggled: function(value) {
+                                root.setWifiRadio(value)
+                            }
+                        }
+
+                        Text {
+                            anchors.left: wifiLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: wifiSwitch.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.wifiText
+                            color: Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+
+                // Bluetooth
+                Rectangle {
+                    id: bluetoothRow
+                    anchors.top: wifiRow.bottom
+                    width: parent.width
+                    height: 46
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: bluetoothHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 10
+                        height: 24
+
+                        Image {
+                            id: bluetoothIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            source: Paths.fileUrl(Paths.asset(root.btPowered ? "ui/bluetooth-24.png" : "ui/bluetooth-off-24.png"))
+                            sourceSize.width: 18
+                            sourceSize.height: 18
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        Text {
+                            id: bluetoothLabel
+                            anchors.left: bluetoothIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "BLUETOOTH"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        Item {
+                            id: bluetoothChevron
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 22
+                            height: 22
+
+                            Rectangle {
+                                anchors.fill: parent
+                                color: bluetoothChevronMouse.containsMouse
+                                    ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14)
+                                    : "transparent"
+                                border.width: 1
+                                border.color: bluetoothChevronMouse.containsMouse ? Theme.gold : "transparent"
+                            }
+
+                            Image {
+                                anchors.centerIn: parent
+                                width: 14
+                                height: 14
+                                source: Paths.fileUrl(Paths.asset("ui/chevron-24.png"))
+                                sourceSize.width: 14
+                                sourceSize.height: 14
+                                fillMode: Image.PreserveAspectFit
+                                rotation: -90
+                                smooth: true
+                            }
+
+                            MouseArea {
+                                id: bluetoothChevronMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton
+                                onClicked: ShellState.controlView = "bluetooth"
+                            }
+                        }
+
+                        StoneSwitch {
+                            id: bluetoothSwitch
+                            anchors.right: bluetoothChevron.left
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: root.btPowered
+                            enabled: root.btState !== "none" && !root.btBusy
+                            onToggled: function(value) {
+                                root.setBluetoothPower(value)
+                            }
+                        }
+
+                        Text {
+                            anchors.left: bluetoothLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: bluetoothSwitch.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.bluetoothText
+                            color: Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+
+                // Brightness
+                Rectangle {
+                    id: brightnessRow
+                    anchors.top: bluetoothRow.bottom
+                    width: parent.width
+                    height: 66
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: brightnessHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 11
+                        height: 22
+
+                        Image {
+                            id: brightnessIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 16
+                            height: 16
+                            source: Paths.fileUrl(Paths.asset("ui/brightness-24.png"))
+                            sourceSize.width: 16
+                            sourceSize.height: 16
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        Text {
+                            id: brightnessLabel
+                            anchors.left: brightnessIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "BRIGHTNESS"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        Text {
+                            anchors.left: brightnessLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.brightnessText
+                            color: Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 13
+                        }
+                    }
+
+                    StoneSlider {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: brightnessHead.bottom
+                        anchors.topMargin: 6
+                        value: root.brightness
+                        enabled: root.brightnessAvailable
+                        onMoved: function(value) {
+                            root.onBrightnessMoved(value)
+                        }
+                    }
+                }
+
+                // Microphone
+                Rectangle {
+                    id: microphoneRow
+                    anchors.top: brightnessRow.bottom
+                    width: parent.width
+                    height: 66
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: micHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 11
+                        height: 22
+
+                        Image {
+                            id: micIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 16
+                            height: 16
+                            source: Paths.fileUrl(Paths.asset(root.micMuted ? "ui/mic-muted-24.png" : "ui/mic-24.png"))
+                            sourceSize.width: 16
+                            sourceSize.height: 16
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        Text {
+                            id: micLabel
+                            anchors.left: micIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "MICROPHONE"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        StoneButton {
+                            id: micMute
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 56
+                            height: 18
+                            label: root.micMuted ? "UNMUTE" : "MUTE"
+                            fontSize: 8
+                            letterSpacing: 1.2
+                            highlighted: root.micMuted
+                            enabled: root.micAvailable && !root.micBusy
+                            onTriggered: root.toggleMicMute()
+                        }
+
+                        Text {
+                            anchors.left: micLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: micMute.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: root.micText
+                            color: root.micMuted ? Theme.ember : Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 13
+                        }
+                    }
+
+                    StoneSlider {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: micHead.bottom
+                        anchors.topMargin: 6
+                        value: root.micLevel
+                        enabled: root.micAvailable
+                        onMoved: function(value) {
+                            root.onMicMoved(value)
+                        }
+                    }
+                }
+            }
+        }
+
+        WifiView {
+            id: wifiView
+            anchors.fill: parent
+            visible: ShellState.controlView === "wifi"
+        }
+
+        BluetoothView {
+            id: btView
+            anchors.fill: parent
+            visible: ShellState.controlView === "bluetooth"
+        }
+    }
+}

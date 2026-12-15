@@ -4,6 +4,7 @@ import Quickshell.Io
 import "Core"
 import "Bar"
 import "Overlays"
+import "Panels"
 
 ShellRoot {
     IpcHandler {
@@ -25,6 +26,14 @@ ShellRoot {
             ShellState.openJournal(mode)
         }
 
+        function setControlView(view: string): void {
+            ShellState.setControlView(view)
+        }
+
+        function calendarShift(delta: int): void {
+            panels.shiftCalendar(delta)
+        }
+
         function getState(): string {
             return JSON.stringify({
                 panel: ShellState.activePanel,
@@ -43,4 +52,7 @@ ShellRoot {
         id: osd
     }
     Notifications {}
+    PanelOverlay {
+        id: panels
+    }
 }

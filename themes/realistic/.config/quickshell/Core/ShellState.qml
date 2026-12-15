@@ -12,11 +12,24 @@ QtObject {
 
     function togglePanel(name) {
         var panel = (name === undefined || name === null) ? "" : String(name)
-        activePanel = (panel !== "" && activePanel === panel) ? "" : panel
+        if (panel !== "" && activePanel === panel) {
+            activePanel = ""
+            controlView = "home"
+        } else {
+            activePanel = panel
+        }
     }
 
     function closePanel() {
         activePanel = ""
+        controlView = "home"
+    }
+
+    function setControlView(view) {
+        var next = (view === undefined || view === null) ? "" : String(view)
+        if (next === "home" || next === "wifi" || next === "bluetooth") {
+            controlView = next
+        }
     }
 
     function openJournal(mode) {
