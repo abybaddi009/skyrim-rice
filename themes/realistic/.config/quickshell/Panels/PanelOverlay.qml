@@ -9,7 +9,8 @@ PanelWindow {
     readonly property bool isCalendar: ShellState.activePanel === "calendar"
     readonly property bool isControl: ShellState.activePanel === "control-center"
     readonly property bool isAtlas: ShellState.activePanel === "atlas"
-    readonly property bool active: isCalendar || isControl || isAtlas
+    readonly property bool isJournal: ShellState.activePanel === "journal"
+    readonly property bool active: isCalendar || isControl || isAtlas || isJournal
 
     anchors {
         top: true
@@ -32,6 +33,10 @@ PanelWindow {
         }
     }
 
+    function journalState() {
+        return journalPanel.stateJson()
+    }
+
     Connections {
         target: ShellState
         function onActivePanelChanged() {
@@ -45,7 +50,13 @@ PanelWindow {
         id: focusTimer
         interval: 30
         repeat: false
-        onTriggered: focusSink.forceActiveFocus()
+        onTriggered: {
+            if (overlay.isJournal) {
+                journalPanel.focusInput()
+            } else {
+                focusSink.forceActiveFocus()
+            }
+        }
     }
 
     Shortcut {
@@ -124,6 +135,12 @@ PanelWindow {
             id: atlasPanel
             anchors.fill: parent
             visible: overlay.isAtlas
+        }
+
+        JournalPanel {
+            id: journalPanel
+            anchors.fill: parent
+            visible: overlay.isJournal
         }
     }
 }

@@ -9,11 +9,6 @@ local configHome = os.getenv("XDG_CONFIG_HOME")
     or ((os.getenv("HOME") or "") .. "/.config")
 local helpers    = configHome .. "/skyrim-rice/scripts"
 local terminal   = helpers .. "/terminal.sh"
-local rofi       = helpers .. "/rofi-x11.sh"
-local menu       = rofi .. " -show drun"
-local windowMenu = rofi .. " -show windows"
-local shouts     = rofi .. " -show shouts"
-local keys       = rofi .. " -show keys"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
 local hold       = configHome .. "/waybar/scripts/hold.py"
 
@@ -212,12 +207,12 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "OPEN
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close(), { description = "CLOSE WINDOW" })
 hl.bind(mainMod .. " + M",      hl.dsp.exit(), { description = "EXIT HYPRLAND" })
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileMgr), { description = "OPEN FILE MANAGER" })
-hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(menu), { description = "OPEN LAUNCHER" })
-hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WINDOW SWITCHER" })
+hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd("qs ipc call skyrim openJournal drun"), { description = "OPEN LAUNCHER" })
+hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd("qs ipc call skyrim openJournal windows"), { description = "WINDOW SWITCHER" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call skyrim openPanel atlas"), { description = "WALLPAPER ATLAS" })
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
-hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(helpers .. "/clipboard.sh show"), { description = "CLIPBOARD HISTORY" })
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs ipc call skyrim openJournal shouts"), { description = "SHOUTS" })
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call skyrim openJournal keys"), { description = "KEYS OF FATE" })
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs ipc call skyrim openJournal clipboard"), { description = "CLIPBOARD HISTORY" })
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(helpers .. "/recover-lock.sh"), { locked = true, description = "RESTART LOCK SCREEN" })
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })

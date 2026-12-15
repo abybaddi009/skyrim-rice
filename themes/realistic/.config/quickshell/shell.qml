@@ -26,6 +26,22 @@ ShellRoot {
             ShellState.openJournal(mode)
         }
 
+        function journalQuery(text: string): void {
+            ShellState.journalQuery(text)
+        }
+
+        function journalMove(delta: int): void {
+            ShellState.journalMove(delta)
+        }
+
+        function journalActivate(): void {
+            ShellState.journalActivate()
+        }
+
+        function journalState(): string {
+            return panels.journalState()
+        }
+
         function setControlView(view: string): void {
             ShellState.setControlView(view)
         }
@@ -55,10 +71,19 @@ ShellRoot {
         }
 
         function getState(): string {
+            var journal = {}
+            try {
+                journal = JSON.parse(panels.journalState())
+            } catch (e) {
+                journal = { open: false, query: "", results: 0, selected: -1 }
+            }
             return JSON.stringify({
                 panel: ShellState.activePanel,
                 journalMode: ShellState.journalMode,
-                controlView: ShellState.controlView
+                controlView: ShellState.controlView,
+                journalQuery: journal.query || "",
+                journalResults: journal.results || 0,
+                journalSelected: journal.selected === undefined ? -1 : journal.selected
             })
         }
 

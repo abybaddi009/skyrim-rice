@@ -10,6 +10,9 @@ QtObject {
     signal atlasCycleFitRequested()
     signal atlasApplyRequested()
     signal atlasBrowseRequested()
+    signal journalQueryRequested(string text)
+    signal journalMoveRequested(int delta)
+    signal journalActivateRequested()
 
     function openPanel(name) {
         activePanel = (name === undefined || name === null) ? "" : String(name)
@@ -42,6 +45,21 @@ QtObject {
             journalMode = String(mode)
         }
         activePanel = "journal"
+    }
+
+    function journalQuery(text) {
+        journalQueryRequested((text === undefined || text === null) ? "" : String(text))
+    }
+
+    function journalMove(delta) {
+        var value = Number(delta)
+        if (isFinite(value)) {
+            journalMoveRequested(Math.round(value))
+        }
+    }
+
+    function journalActivate() {
+        journalActivateRequested()
     }
 
     function atlasSelect(index) {
