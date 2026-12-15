@@ -298,7 +298,7 @@ Screenshots: `out/qs-phase5-launcher.png`, `out/qs-phase5-keys.png`.
 
 Result (2026-12-15): Implemented `Panels/JournalPanel.qml` as a centered 842x652 carved-stone surface (31px `StoneFrame` around the opaque 780x590 `rofi/journal.png` plate; desktop remains visible outside the frame) inside the shared transparent `PanelOverlay` with exclusive keyboard focus, Esc/outside-click close, Tab/Shift+Tab mode cycling, clickable tabs/rows, wheel navigation and all five modes: filtered `DesktopEntries` drun (terminal apps via `terminal.sh`), `hyprctl -j clients` focus via `hl.dsp.focus({ window = "address:…" })`, shouts (`hyprlock`/suspend/exit/reboot, not activated in tests), live `keys.sh` two-column cheatsheet, and `cliphist list`/numeric-ID `cliphist decode | wl-copy` clipboard history. Added `journalQuery`/`journalMove`/`journalActivate`/`journalState` IPC plus journal fields in `getState`, wired through `ShellState`; updated the five Hyprland journal bindings to Quickshell IPC. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN), 93 drun apps / Dolphin filter, 60 key rows / wallpaper filter, real window focus switch to a temporary zenity window (then closed and original focus restored), terminal launch (htop opened and closed), clipboard 750 entries and empty-filter state without overwriting clipboard, and shouts without activation; wtype/ydotool/xdotool are not installed, so keyboard/mouse handlers were verified structurally plus IPC state transitions. Screenshots: `out/qs-phase5-launcher.png`, `out/qs-phase5-launcher-filtered.png`, `out/qs-phase5-keys.png`, `out/qs-phase5-windows.png`, `out/qs-phase5-clipboard.png`, `out/qs-phase5-clipboard-empty.png`, `out/qs-phase5-clipboard-scrolled.png`, `out/qs-phase5-shouts.png`.
 
-### Phase 6 - Lock screen [ ]
+### Phase 6 - Lock screen [x]
 
 Deliver:
 
@@ -319,6 +319,18 @@ Deliver:
   fallback only if live lock recovery cannot be verified.
 
 Screenshot: `out/qs-phase6-lock.png`.
+
+Result (2026-12-15): Implemented shared `Lock/LockController.qml` and
+`Lock/LockView.qml` (1 fps/0.5 s frame crossfade, active hold composite →
+wordwall → night fallback, Cinzel clock, hold label, Tamrielic date, stone
+channel, inline PAM/caps states, PAM `hyprlock`, PAM-only unlock, no unlock
+IPC), safe `SKYRIM_LOCK_PREVIEW=1` overlay (`Lock/LockPreview.qml`),
+`WlSessionLock` in `shell.qml`, IPC `lock()`/`getState.locked`, and trigger
+migration in `hyprland.lua`, `hypridle.conf`, `JournalPanel.qml`, and
+`scripts/recover-lock.sh`. Verified normal launch, preview and no-frames
+fallback screenshots, PAM failure path (completed Error; no QML errors), and
+a real nested Hyprland `WlSessionLock` unlock-free test; successful PAM
+authentication requires the user password.
 
 ### Phase 7 - Cutover, cleanup, documentation [ ]
 

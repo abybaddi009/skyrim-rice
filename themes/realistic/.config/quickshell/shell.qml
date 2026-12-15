@@ -1,10 +1,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import "Core"
 import "Bar"
 import "Overlays"
 import "Panels"
+import "Lock"
 
 ShellRoot {
     IpcHandler {
@@ -70,6 +72,10 @@ ShellRoot {
             ShellState.atlasClose()
         }
 
+        function lock(): void {
+            ShellState.lock()
+        }
+
         function getState(): string {
             var journal = {}
             try {
@@ -81,6 +87,7 @@ ShellRoot {
                 panel: ShellState.activePanel,
                 journalMode: ShellState.journalMode,
                 controlView: ShellState.controlView,
+                locked: ShellState.locked,
                 journalQuery: journal.query || "",
                 journalResults: journal.results || 0,
                 journalSelected: journal.selected === undefined ? -1 : journal.selected
@@ -99,5 +106,31 @@ ShellRoot {
     Notifications {}
     PanelOverlay {
         id: panels
+    }
+
+    Loader {
+        id: sessionLockLoader
+        active: !LockController.previewMode
+        sourceComponent: Component {
+            WlSessionLock {
+                locked: ShellState.locked
+                surface: Component {
+                    WlSessionLockSurface {
+                        color: Theme.night
+                        LockView {
+                            anchors.fill: parent
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: previewLoader
+        active: LockController.previewMode
+        sourceComponent: Component {
+            LockPreview {}
+        }
     }
 }

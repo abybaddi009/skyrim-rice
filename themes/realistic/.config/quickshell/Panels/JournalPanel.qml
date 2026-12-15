@@ -463,8 +463,8 @@ Item {
             {
                 action: "LOCK",
                 title: "LOCK",
-                meta: "SEAL THE JOURNAL · HYPRLOCK",
-                search: "lock seal journal hyprlock",
+                meta: "SEAL THE JOURNAL · QUICKSHELL",
+                search: "lock seal journal quickshell",
                 icon: iconFor("system-lock-screen", "") || Paths.fileUrl(fallbackIcon),
                 fallback: "◆"
             },
@@ -675,7 +675,7 @@ Item {
         var action = String(item ? item.action || "" : "")
         ShellState.closePanel()
         if (action === "LOCK") {
-            Quickshell.execDetached(["hyprlock"])
+            ShellState.lock()
         } else if (action === "SUSPEND") {
             Quickshell.execDetached(["systemctl", "suspend"])
         } else if (action === "LOGOUT") {

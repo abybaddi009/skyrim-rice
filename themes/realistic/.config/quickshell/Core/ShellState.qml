@@ -5,6 +5,7 @@ QtObject {
     property string activePanel: ""
     property string journalMode: "drun"
     property string controlView: "home"
+    property bool locked: false
 
     signal atlasSelectRequested(int index)
     signal atlasCycleFitRequested()
@@ -31,6 +32,10 @@ QtObject {
     function closePanel() {
         activePanel = ""
         controlView = "home"
+    }
+
+    function lock() {
+        locked = true
     }
 
     function setControlView(view) {

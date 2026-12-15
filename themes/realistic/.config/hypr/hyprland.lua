@@ -161,7 +161,8 @@ hl.config({
         disable_splash_rendering = true,
         focus_on_activate        = true,
         -- A killed locker leaves the session lock held; allow a fresh
-        -- hyprlock to take over the stale lock (SUPER+SHIFT+L restarts it).
+        -- Quickshell session lock to take over the stale lock
+        -- (SUPER+SHIFT+L restarts the Quickshell lock screen).
         allow_session_lock_restore = true,
     },
 })
@@ -213,7 +214,7 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call skyrim openPanel
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs ipc call skyrim openJournal shouts"), { description = "SHOUTS" })
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call skyrim openJournal keys"), { description = "KEYS OF FATE" })
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs ipc call skyrim openJournal clipboard"), { description = "CLIPBOARD HISTORY" })
-hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
+hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("qs ipc call skyrim lock"), { description = "LOCK SCREEN" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(helpers .. "/recover-lock.sh"), { locked = true, description = "RESTART LOCK SCREEN" })
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
