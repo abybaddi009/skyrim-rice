@@ -175,7 +175,7 @@ a missing-assets launch without crashing; the only log warning is the expected
 Qt 6.12.0/6.12.1 package-build notice. Hyprland autostart now starts
 `quickshell`; `install.sh` copies `quickshell` and lists the package hint.
 
-### Phase 2 - OSD and notifications [ ]
+### Phase 2 - OSD and notifications [x]
 
 Deliver:
 
@@ -195,6 +195,8 @@ Deliver:
   no second notification daemon conflict.
 
 Screenshots: `out/qs-phase2-notifications.png`, `out/qs-phase2-osd.png`.
+
+Result (2026-12-15): Implemented `Overlays/Osd.qml` (lower-third square stone/ink panel with 1px stone art rule, icon, Oswald label/value, 24-segment bar, muted ember states, 1.4s auto-hide and coalesced updates) and `Overlays/Notifications.qml` (`NotificationServer` with tracked notifications, top-right 348px stack below the bar capped at 4 visible, stone-edge/low/critical borders, app icon/name, summary/body, close button, inline actions plus default click action, low 5s / normal 6s / critical sticky timeouts, replacement/expiry/close cleanup). Added `showOsd(kind, value)` to the `skyrim` IPC target while keeping the Phase 1 functions, rewired `scripts/osd.sh` to keep `wpctl`/`brightnessctl` actions and send Quickshell IPC without failing when the shell is absent, and removed swaync from the Hyprland autostart. Verified repo launch with swaync/waybar stopped (Quickshell owned `org.freedesktop.Notifications`), notify-send low/normal/critical and action notifications plus replacement/expiry/close, all OSD kinds and auto-hide, and `osd.sh` actions with volume/mic/brightness restored; only the expected Qt 6.12.0/6.12.1 package warning appears in the log.
 
 ### Phase 3 - Calendar and control center [ ]
 

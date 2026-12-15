@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "Core"
 import "Bar"
+import "Overlays"
 
 ShellRoot {
     IpcHandler {
@@ -31,7 +32,15 @@ ShellRoot {
                 controlView: ShellState.controlView
             })
         }
+
+        function showOsd(kind: string, value: string): void {
+            osd.showOsd(kind, value)
+        }
     }
 
     Bar {}
+    Osd {
+        id: osd
+    }
+    Notifications {}
 }
