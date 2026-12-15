@@ -2,7 +2,7 @@
 """Generate the realistic theme's 16x16 tray icon overrides.
 
 Bronze line art on a transparent ground, drawn at 6x and downsampled so
-the 14px tray icons stay legible without looking like the pixel pass.
+the 14px tray icons stay legible.
 """
 from pathlib import Path
 

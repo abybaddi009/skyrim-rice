@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import random
 import shutil
 import subprocess
 import sys
@@ -53,7 +52,6 @@ FG = "#e6dccb"
 MUTED = "#8b99a5"
 ACCENT = "#c9a86a"
 EMBER = "#d98e5c"
-TEAL = "#6fd0b8"
 
 FIT_MODES = ("cover", "contain", "tile", "fill")
 COMPASS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
@@ -74,14 +72,6 @@ CONTENT_SIDE = 44
 def rgb(hex_color: str) -> tuple[float, float, float]:
     value = hex_color.lstrip("#")
     return tuple(int(value[i:i + 2], 16) / 255 for i in (0, 2, 4))
-
-
-def installed_theme() -> str:
-    try:
-        name = (STORE / "theme").read_text().strip()
-    except OSError:
-        return "realistic"
-    return name if name in ("realistic", "pixel") else "realistic"
 
 
 def read_holds() -> list[dict]:
@@ -119,21 +109,18 @@ class Scene:
         return ROMAN[self.workspace] if 0 < self.workspace < len(ROMAN) else str(self.workspace)
 
 
-def wallpaper_dirs(theme: str) -> list[Path]:
-    current = installed_theme()
-    store_walls = STORE / "themes" / theme / "assets" / "wallpapers"
-    dirs: list[Path] = []
-    if theme == current:
-        dirs.append(CONFIG_HOME / "hypr" / "wallpapers")
-    dirs.append(store_walls)
-    if theme == current:
-        dirs.append(ROOT / "themes" / theme / "assets" / "wallpapers")
+def wallpaper_dirs() -> list[Path]:
+    dirs = (
+        CONFIG_HOME / "hypr" / "wallpapers",
+        STORE / "themes" / "realistic" / "assets" / "wallpapers",
+        ROOT / "themes" / "realistic" / "assets" / "wallpapers",
+    )
     return [path for path in dirs if path.is_dir()]
 
 
-def load_scenes(theme: str) -> tuple[list[Scene], Path | None]:
+def load_scenes() -> tuple[list[Scene], Path | None]:
     holds = read_holds()
-    wall_dir = next(iter(wallpaper_dirs(theme)), None)
+    wall_dir = next(iter(wallpaper_dirs()), None)
     if wall_dir is None:
         return [], None
     scenes: list[Scene] = []
@@ -270,13 +257,12 @@ def up_to_date(source: Path, cache: Path) -> bool:
 
 
 def ffmpeg_scale(source: Path, target: Path, width: int, height: int,
-                 blur: bool = False, nearest: bool = False) -> bool:
+                 blur: bool = False) -> bool:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         return False
-    flags = ":flags=neighbor" if nearest else ""
     filters = (f"scale={width}:{height}:force_original_aspect_ratio=increase"
-               f"{flags},crop={width}:{height}")
+               f",crop={width}:{height}")
     if blur:
         filters += ",gblur=sigma=22"
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
@@ -304,10 +290,9 @@ def pixbuf_scale(source: Path, target: Path, width: int) -> bool:
 class ArtCache:
     """Background generator for the hero, backdrop and row thumbnails."""
 
-    def __init__(self, scenes: list[Scene], theme: str, on_ready) -> None:
+    def __init__(self, scenes: list[Scene], on_ready) -> None:
         self.scenes = scenes
-        self.theme = theme
-        self.dir = CACHE_HOME / "skyrim-rice" / "wallpicker" / theme
+        self.dir = CACHE_HOME / "skyrim-rice" / "wallpicker"
         self.on_ready = on_ready
         self.lock = threading.Lock()
         self.cv = threading.Condition(self.lock)
@@ -322,9 +307,8 @@ class ArtCache:
         threading.Thread(target=self._worker, name="atlas-art", daemon=True).start()
 
     def paths(self, scene: str) -> tuple[Path, Path, Path]:
-        ext = "png" if self.theme == "pixel" else "jpg"
-        return (self.dir / f"{scene}.hero.{ext}", self.dir / f"{scene}.bg.jpg",
-                self.dir / f"{scene}.thumb.{ext}")
+        return (self.dir / f"{scene}.hero.jpg", self.dir / f"{scene}.bg.jpg",
+                self.dir / f"{scene}.thumb.jpg")
 
     def is_ready(self, scene: str) -> bool:
         with self.lock:
@@ -372,22 +356,16 @@ class ArtCache:
 
     def _make(self, scene: Scene) -> None:
         hero, bg, thumb = self.paths(scene.scene)
-        if self.theme == "pixel":
-            hero_size = (1280, 720)
-            thumb_size = (320, 180)
-            nearest = True
-        else:
-            hero_size = (1600, 900)
-            thumb_size = (320, 180)
-            nearest = False
+        hero_size = (1600, 900)
+        thumb_size = (320, 180)
         if not up_to_date(scene.path, hero):
-            if not ffmpeg_scale(scene.path, hero, *hero_size, nearest=nearest):
+            if not ffmpeg_scale(scene.path, hero, *hero_size):
                 pixbuf_scale(scene.path, hero, hero_size[0])
-        if self.theme == "realistic" and not up_to_date(scene.path, bg):
+        if not up_to_date(scene.path, bg):
             if not ffmpeg_scale(scene.path, bg, 960, 540, blur=True):
                 shutil.copyfile(hero, bg) if hero.is_file() else None
         if not up_to_date(scene.path, thumb):
-            if not ffmpeg_scale(scene.path, thumb, *thumb_size, nearest=nearest):
+            if not ffmpeg_scale(scene.path, thumb, *thumb_size):
                 pixbuf_scale(scene.path, thumb, thumb_size[0])
 
 
@@ -412,14 +390,14 @@ def draw_pixbuf(cr, pix: GdkPixbuf.Pixbuf, x: float, y: float, width: float,
     cr.restore()
 
 
-def load_css(theme: str) -> None:
+def load_css() -> None:
     """Load the atlas CSS above the user's GTK theme.
 
     The rice's gtk-4.0/gtk.css is a USER-provider stylesheet, so the app needs
     a slightly higher priority to make its own widgets (especially the gold
     action and the silent rail buttons) win over the theme's button rules.
     """
-    css = BASE_CSS + (PIXEL_CSS if theme == "pixel" else REALISTIC_CSS)
+    css = BASE_CSS + REALISTIC_CSS
     provider = Gtk.CssProvider()
     try:
         provider.load_from_data(css.encode("utf-8"))
@@ -433,26 +411,14 @@ def load_css(theme: str) -> None:
 
 
 class Backdrop(Gtk.DrawingArea):
-    def __init__(self, theme: str) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.theme = theme
         self.pixbuf: GdkPixbuf.Pixbuf | None = None
         self.panel: Gtk.Widget | None = None
-        self.stars = self._starfield()
         self.set_draw_func(self._draw)
         self.set_can_target(False)
         self.set_hexpand(True)
         self.set_vexpand(True)
-
-    @staticmethod
-    def _starfield() -> list[tuple[float, float, int, tuple[float, float, float]]]:
-        rng = random.Random(2011)
-        palette = [rgb(MUTED), rgb(BORDER_DIM), rgb(ACCENT), rgb(TEAL)]
-        stars = []
-        for _ in range(260):
-            color = rng.choices(palette, weights=(5, 6, 1, 1))[0]
-            stars.append((rng.random(), rng.random(), rng.choice((1, 1, 2)), color))
-        return stars
 
     def set_scene(self, pix: GdkPixbuf.Pixbuf | None) -> None:
         self.pixbuf = pix
@@ -462,7 +428,7 @@ class Backdrop(Gtk.DrawingArea):
         cr.set_source_rgb(*rgb(BG))
         cr.rectangle(0, 0, width, height)
         cr.fill()
-        if self.theme == "realistic" and self.pixbuf is not None:
+        if self.pixbuf is not None:
             draw_pixbuf(cr, self.pixbuf, 0, 0, width, height, "cover",
                         GdkPixbuf.InterpType.BILINEAR)
             cr.set_source_rgba(0.027, 0.043, 0.059, 0.62)
@@ -475,12 +441,6 @@ class Backdrop(Gtk.DrawingArea):
             cr.set_source(glow)
             cr.rectangle(0, 0, width, height)
             cr.fill()
-        elif self.theme == "pixel":
-            cr.set_antialias(cairo.ANTIALIAS_NONE)
-            for x, y, size, color in self.stars:
-                cr.set_source_rgb(*color)
-                cr.rectangle(int(x * width), int(y * height), size, size)
-                cr.fill()
 
         self._draw_panel(cr, width, height)
 
@@ -498,27 +458,16 @@ class Backdrop(Gtk.DrawingArea):
             return
         x, y, w, h = rect
         cr.set_antialias(cairo.ANTIALIAS_DEFAULT)
-        if self.theme == "pixel":
-            cr.set_source_rgba(0.027, 0.043, 0.059, 0.94)
-        else:
-            grad = cairo.LinearGradient(0, y, 0, y + h)
-            grad.add_color_stop_rgba(0.0, 0.063, 0.110, 0.137, 0.86)
-            grad.add_color_stop_rgba(1.0, 0.027, 0.043, 0.059, 0.92)
-            cr.set_source(grad)
+        grad = cairo.LinearGradient(0, y, 0, y + h)
+        grad.add_color_stop_rgba(0.0, 0.063, 0.110, 0.137, 0.86)
+        grad.add_color_stop_rgba(1.0, 0.027, 0.043, 0.059, 0.92)
+        cr.set_source(grad)
         cr.rectangle(x, y, w, h)
         cr.fill()
-        if self.theme == "pixel":
-            cr.set_antialias(cairo.ANTIALIAS_NONE)
-            for sx, sy, size, color in self.stars[40:110]:
-                cr.set_source_rgba(*color, 0.18)
-                cr.rectangle(int(x + sx * w), int(y + sy * h), size, size)
-                cr.fill()
-            cr.set_antialias(cairo.ANTIALIAS_DEFAULT)
 
 class Thumb(Gtk.DrawingArea):
-    def __init__(self, theme: str) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.theme = theme
         self.pixbuf: GdkPixbuf.Pixbuf | None = None
         self.set_size_request(88, 46)
         self.set_draw_func(self._draw)
@@ -532,9 +481,8 @@ class Thumb(Gtk.DrawingArea):
         cr.rectangle(0, 0, width, height)
         cr.fill()
         if self.pixbuf is not None:
-            filt = (GdkPixbuf.InterpType.NEAREST if self.theme == "pixel"
-                    else GdkPixbuf.InterpType.BILINEAR)
-            draw_pixbuf(cr, self.pixbuf, 1, 1, width - 2, height - 2, "cover", filt)
+            draw_pixbuf(cr, self.pixbuf, 1, 1, width - 2, height - 2, "cover",
+                        GdkPixbuf.InterpType.BILINEAR)
         cr.set_source_rgb(*rgb(BORDER_DIM))
         cr.set_line_width(1)
         cr.rectangle(0.5, 0.5, width - 1, height - 1)
@@ -542,9 +490,8 @@ class Thumb(Gtk.DrawingArea):
 
 
 class SceneView(Gtk.DrawingArea):
-    def __init__(self, theme: str) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.theme = theme
         self.pixbuf: GdkPixbuf.Pixbuf | None = None
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -555,14 +502,13 @@ class SceneView(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, _area, cr, width: int, height: int) -> None:
-        pixel = self.theme == "pixel"
         cr.set_source_rgb(*rgb(BG))
         cr.rectangle(0, 0, width, height)
         cr.fill()
         if self.pixbuf is not None:
             cr.save()
             draw_pixbuf(cr, self.pixbuf, 0, 0, width, height, "cover",
-                        GdkPixbuf.InterpType.NEAREST if pixel else GdkPixbuf.InterpType.BILINEAR)
+                        GdkPixbuf.InterpType.BILINEAR)
             shade = cairo.LinearGradient(0, height - 90, 0, height)
             shade.add_color_stop_rgba(0, 0, 0, 0, 0)
             shade.add_color_stop_rgba(1, 0.027, 0.043, 0.059, 0.72)
@@ -570,26 +516,15 @@ class SceneView(Gtk.DrawingArea):
             cr.rectangle(0, 0, width, height)
             cr.fill()
             cr.restore()
-        cr.set_source_rgb(*rgb(BORDER if pixel else BORDER_DIM))
-        cr.set_line_width(2 if pixel else 1)
+        cr.set_source_rgb(*rgb(BORDER_DIM))
+        cr.set_line_width(1)
         cr.rectangle(1, 1, width - 2, height - 2)
         cr.stroke()
-        if pixel:
-            cr.set_source_rgb(*rgb(ACCENT))
-            cr.set_line_width(2)
-            for cx, cy, sx, sy in ((2, 2, 1, 1), (width - 2, 2, -1, 1),
-                                   (2, height - 2, 1, -1),
-                                   (width - 2, height - 2, -1, -1)):
-                cr.move_to(cx, cy + sy * 12)
-                cr.line_to(cx, cy)
-                cr.line_to(cx + sx * 12, cy)
-                cr.stroke()
 
 
 class Compass(Gtk.DrawingArea):
-    def __init__(self, theme: str) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.theme = theme
         self.direction = 0
         self.set_size_request(84, 84)
         self.set_draw_func(self._draw)
@@ -599,11 +534,10 @@ class Compass(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, _area, cr, width: int, height: int) -> None:
-        pixel = self.theme == "pixel"
-        cr.set_antialias(cairo.ANTIALIAS_NONE if pixel else cairo.ANTIALIAS_DEFAULT)
+        cr.set_antialias(cairo.ANTIALIAS_DEFAULT)
         cx, cy = width / 2, height / 2
         radius = min(width, height) / 2 - 8
-        line = 2 if pixel else 1
+        line = 1
         cr.set_source_rgb(*rgb(BORDER_DIM))
         cr.set_line_width(line)
         cr.arc(cx, cy, radius, 0, math.tau)
@@ -615,13 +549,13 @@ class Compass(Gtk.DrawingArea):
             active = i == self.direction
             inner = radius * (0.72 if active else 0.82)
             cr.set_source_rgb(*rgb(ACCENT if active else MUTED))
-            cr.set_line_width(3 if pixel else (2 if active else 1))
+            cr.set_line_width(2 if active else 1)
             cr.move_to(cx + math.cos(angle) * inner, cy + math.sin(angle) * inner)
             cr.line_to(cx + math.cos(angle) * radius, cy + math.sin(angle) * radius)
             cr.stroke()
-        cr.select_font_face("Silkscreen" if pixel else "Cinzel",
-                            cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(9 if pixel else 10)
+        cr.select_font_face("Cinzel", cairo.FONT_SLANT_NORMAL,
+                            cairo.FONT_WEIGHT_NORMAL)
+        cr.set_font_size(10)
         cr.set_source_rgb(*rgb(MUTED))
         for i, letter in ((0, "N"), (2, "E"), (4, "S"), (6, "W")):
             angle = -math.pi / 2 + i * math.pi / 4
@@ -633,13 +567,13 @@ class Compass(Gtk.DrawingArea):
             cr.show_text(letter)
         angle = -math.pi / 2 + self.direction * math.pi / 4
         cr.set_source_rgb(*rgb(ACCENT))
-        cr.set_line_width(3 if pixel else 2)
+        cr.set_line_width(2)
         cr.move_to(cx - math.cos(angle) * 9, cy - math.sin(angle) * 9)
         cr.line_to(cx + math.cos(angle) * (radius * 0.55),
                    cy + math.sin(angle) * (radius * 0.55))
         cr.stroke()
         cr.set_source_rgb(*rgb(ACCENT))
-        cr.arc(cx, cy, 3.5 if pixel else 2.5, 0, math.tau)
+        cr.arc(cx, cy, 2.5, 0, math.tau)
         cr.fill()
 
 
@@ -746,38 +680,10 @@ REALISTIC_CSS = f"""
 }}
 """
 
-PIXEL_CSS = f"""
-.atlas-pixel .atlas-title {{ font-family: "Silkscreen"; font-size: 18px; letter-spacing: 2px; }}
-.atlas-pixel .atlas-subtitle {{ font-family: "Silkscreen"; font-size: 9px; letter-spacing: 0; }}
-.atlas-pixel .atlas-rail-head {{ font-family: "Silkscreen"; font-size: 9px; letter-spacing: 1px; }}
-.atlas-pixel .atlas-hold {{ font-family: "Silkscreen"; font-size: 10px; letter-spacing: 0; }}
-.atlas-pixel .atlas-scene {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-numeral {{ font-family: "Silkscreen"; font-size: 10px; }}
-.atlas-pixel .atlas-name {{ font-family: "Silkscreen"; font-size: 17px; letter-spacing: 1px; }}
-.atlas-pixel .atlas-motto {{ font-family: "Silkscreen"; font-size: 9px; letter-spacing: 0; }}
-.atlas-pixel .atlas-meta {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-assign {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-custom {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-hint {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-status {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 0; }}
-.atlas-pixel .atlas-loading {{ font-family: "Silkscreen"; font-size: 9px; letter-spacing: 1px; }}
-.atlas-pixel .atlas-direction {{ font-family: "Silkscreen"; font-size: 8px; letter-spacing: 1px; }}
-.atlas-pixel .atlas-rule {{ min-height: 2px; background-color: {BORDER}; }}
-.atlas-pixel .atlas-row {{ border-left-width: 2px; }}
-.atlas-pixel button.atlas-fit {{ border-width: 2px; padding: 3px 8px; }}
-.atlas-pixel button.atlas-apply {{ border-width: 2px; padding: 5px 12px; }}
-.atlas-pixel .atlas-fit, .atlas-pixel button.atlas-apply {{
-    font-family: "Silkscreen"; font-size: 9px; letter-spacing: 0;
-}}
-.atlas-pixel .atlas-thumb-frame {{ border: 2px solid {BORDER_DIM}; }}
-"""
-
-
 class PickerUI:
-    def __init__(self, app: Gtk.Application, theme: str, scenes: list[Scene],
+    def __init__(self, app: Gtk.Application, scenes: list[Scene],
                  initial: int) -> None:
         self.app = app
-        self.theme = theme
         self.scenes = scenes
         self.initial = initial
         self.selected = initial
@@ -789,8 +695,8 @@ class PickerUI:
         self.pixbufs: dict[str, tuple[GdkPixbuf.Pixbuf | None,
                                       GdkPixbuf.Pixbuf | None]] = {}
         self.rows: list[tuple[Gtk.Button, Thumb]] = []
-        load_css(theme)
-        self.art = ArtCache(scenes, theme, self._art_ready)
+        load_css()
+        self.art = ArtCache(scenes, self._art_ready)
         self.window = self._build()
         self.art.request(self.scenes[self.selected].scene, front=True)
         for scene in self.scenes:
@@ -821,10 +727,10 @@ class PickerUI:
         window.set_decorated(False)
         window.set_default_size(1600, 900)
         window.add_css_class("atlas-root")
-        window.add_css_class("atlas-pixel" if self.theme == "pixel" else "atlas-realistic")
+        window.add_css_class("atlas-realistic")
         window.connect("close-request", self._on_close)
 
-        self.backdrop = Backdrop(self.theme)
+        self.backdrop = Backdrop()
         self.panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.panel.add_css_class("atlas-panel")
         self.panel.set_margin_top(PANEL_MY)
@@ -849,7 +755,7 @@ class PickerUI:
         content.append(self._build_header())
         rule = Gtk.Box()
         rule.add_css_class("atlas-rule")
-        rule.set_size_request(-1, 2 if self.theme == "pixel" else 1)
+        rule.set_size_request(-1, 1)
         content.append(rule)
         body_widget = self._build_body()
         content.append(body_widget)
@@ -883,9 +789,7 @@ class PickerUI:
         title.add_css_class("atlas-title")
         title.set_xalign(0.0)
         titles.append(title)
-        subtitle = Gtk.Label(
-            label="EIGHT HOLDINGS · SET THE HOLD" if self.theme == "realistic"
-            else "EIGHT HOLDINGS - SET THE HOLD")
+        subtitle = Gtk.Label(label="EIGHT HOLDINGS · SET THE HOLD")
         subtitle.add_css_class("atlas-subtitle")
         subtitle.set_xalign(0.0)
         titles.append(subtitle)
@@ -893,7 +797,7 @@ class PickerUI:
 
         compass_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
         compass_box.set_valign(Gtk.Align.CENTER)
-        self.compass = Compass(self.theme)
+        self.compass = Compass()
         compass_box.append(self.compass)
         self.direction = Gtk.Label(label="")
         self.direction.add_css_class("atlas-direction")
@@ -909,14 +813,13 @@ class PickerUI:
 
         rail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         rail.set_size_request(390, -1)
-        rail_head = Gtk.Label(label="THE EIGHT HOLDS" if self.theme == "realistic"
-                              else "EIGHT HOLDS")
+        rail_head = Gtk.Label(label="THE EIGHT HOLDS")
         rail_head.add_css_class("atlas-rail-head")
         rail_head.set_xalign(0.0)
         rail.append(rail_head)
         rail_rule = Gtk.Box()
         rail_rule.add_css_class("atlas-rule")
-        rail_rule.set_size_request(-1, 2 if self.theme == "pixel" else 1)
+        rail_rule.set_size_request(-1, 1)
         rail.append(rail_rule)
 
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
@@ -936,7 +839,7 @@ class PickerUI:
             numeral.set_xalign(1.0)
             row.append(numeral)
 
-            thumb = Thumb(self.theme)
+            thumb = Thumb()
             row.append(thumb)
 
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -972,10 +875,9 @@ class PickerUI:
         hero_overlay = Gtk.Overlay()
         hero_overlay.set_hexpand(True)
         hero_overlay.set_vexpand(True)
-        self.hero = SceneView(self.theme)
+        self.hero = SceneView()
         hero_overlay.set_child(self.hero)
-        self.loading = Gtk.Label(label="CONSULTING THE SCROLLS" if self.theme == "realistic"
-                                 else "LOADING HOLD")
+        self.loading = Gtk.Label(label="CONSULTING THE SCROLLS")
         self.loading.add_css_class("atlas-loading")
         self.loading.set_halign(Gtk.Align.CENTER)
         self.loading.set_valign(Gtk.Align.CENTER)
@@ -984,7 +886,7 @@ class PickerUI:
 
         meta_rule = Gtk.Box()
         meta_rule.add_css_class("atlas-rule")
-        meta_rule.set_size_request(-1, 2 if self.theme == "pixel" else 1)
+        meta_rule.set_size_request(-1, 1)
         hero_box.append(meta_rule)
 
         self.name_label = Gtk.Label(label="")
@@ -1032,20 +934,16 @@ class PickerUI:
         self.status.set_visible(False)
         footer.append(self.status)
 
-        self.browse_button = Gtk.Button(label="BROWSE · YOUR OWN"
-                                        if self.theme == "realistic" else "BROWSE")
+        self.browse_button = Gtk.Button(label="BROWSE · YOUR OWN")
         self.browse_button.add_css_class("atlas-fit")
         self.browse_button.connect("clicked", lambda _b: self.browse())
         footer.append(self.browse_button)
 
-        hint = Gtk.Label(label="UP/DOWN CHOOSE · ENTER SET · F FIT · B BROWSE · ESC CLOSE"
-                         if self.theme == "realistic"
-                         else "UP/DOWN - ENTER - F - B - ESC")
+        hint = Gtk.Label(label="UP/DOWN CHOOSE · ENTER SET · F FIT · B BROWSE · ESC CLOSE")
         hint.add_css_class("atlas-hint")
         footer.append(hint)
 
-        self.apply_button = Gtk.Button(label="SET THE SCENE" if self.theme == "realistic"
-                                       else "SET SCENE")
+        self.apply_button = Gtk.Button(label="SET THE SCENE")
         self.apply_button.add_css_class("atlas-apply")
         self.apply_button.connect("clicked", lambda _b: self.apply())
         footer.append(self.apply_button)
@@ -1085,13 +983,11 @@ class PickerUI:
                     str(hero_path if hero_path.is_file() else source))
             except Exception:
                 hero = None
-            bg = None
-            if self.theme == "realistic":
-                try:
-                    bg = GdkPixbuf.Pixbuf.new_from_file(
-                        str(bg_path if bg_path.is_file() else hero_path))
-                except Exception:
-                    bg = hero
+            try:
+                bg = GdkPixbuf.Pixbuf.new_from_file(
+                    str(bg_path if bg_path.is_file() else hero_path))
+            except Exception:
+                bg = hero
             self.pixbufs[scene] = (hero, bg)
         hero, bg = self.pixbufs[scene]
         self.hero.set_pixbuf(hero)
@@ -1132,8 +1028,7 @@ class PickerUI:
 
     def _update_fit_label(self) -> None:
         label = FIT_MODES[self.fit].upper()
-        self.fit_button.set_label(f"FIT · {label}" if self.theme == "realistic"
-                                  else f"FIT: {label}")
+        self.fit_button.set_label(f"FIT · {label}")
 
     def cycle_fit(self) -> None:
         self.fit = (self.fit + 1) % len(FIT_MODES)
@@ -1214,10 +1109,8 @@ class PickerUI:
     def _persist_choice(self, scene: Scene, workspace: int | None) -> None:
         """Make the chosen hold the hold for the active workspace.
 
-        Writes both the live map and the bundled map so a theme switch keeps
-        the assignment; the runtime hold state updates the bar and lock at
-        once. Previewing with --theme still records the hold's name, which is
-        theme-independent.
+        Writes both the live map and the bundled map; the runtime hold state
+        updates the bar and lock at once.
         """
         if workspace is None:
             return
@@ -1299,7 +1192,7 @@ class PickerUI:
     def browse(self) -> None:
         dialog = Gtk.FileChooserNative.new(
             "Choose a wallpaper", self.window, Gtk.FileChooserAction.OPEN,
-            "USE THIS" if self.theme == "realistic" else "USE", "CANCEL")
+            "USE THIS", "CANCEL")
         image_filter = Gtk.FileFilter()
         image_filter.set_name("Wallpaper images")
         for mime in ("image/png", "image/jpeg", "image/webp"):
@@ -1360,29 +1253,22 @@ class PickerUI:
 
 
 def main() -> int:
-    theme = installed_theme()
     wanted: str | None = None
     args = list(sys.argv[1:])
     while args:
         arg = args.pop(0)
-        if arg == "--theme" and args:
-            theme = args.pop(0)
-        elif arg.startswith("--theme="):
-            theme = arg.split("=", 1)[1]
-        elif arg == "--scene" and args:
+        if arg == "--scene" and args:
             wanted = args.pop(0).lower()
         elif arg.startswith("--scene="):
             wanted = arg.split("=", 1)[1].lower()
         elif arg in ("-h", "--help"):
-            print("usage: wallpicker.py [--theme realistic|pixel] [--scene NAME]")
+            print("usage: wallpicker.py [--scene NAME]")
             return 0
         else:
             print(f"wallpicker: unknown argument {arg}", file=sys.stderr)
             return 2
-    if theme not in ("realistic", "pixel"):
-        theme = "realistic"
 
-    scenes, _wall_dir = load_scenes(theme)
+    scenes, _wall_dir = load_scenes()
     app = Gtk.Application(application_id="org.skyrim.rice.Atlas")
     app._ui = None  # type: ignore[attr-defined]
 
@@ -1410,7 +1296,7 @@ def main() -> int:
                 if wanted in (scene.scene.lower(), scene.hold.lower()):
                     initial = index
                     break
-        application._ui = PickerUI(application, theme, scenes, initial)
+        application._ui = PickerUI(application, scenes, initial)
 
     app.connect("activate", activate)
     try:

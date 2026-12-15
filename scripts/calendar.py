@@ -41,23 +41,15 @@ def tamrielic_date(today: datetime.date) -> str:
     return f"{ordinal(day)} of {MONTHS[month]}, 4E 201"
 
 
-def theme_name() -> str:
-    try:
-        theme = (SKYRIM / "theme").read_text().strip()
-    except OSError:
-        theme = ""
-    return theme if theme in ("realistic", "pixel") else "realistic"
-
-
 def ui_asset(name: str) -> Path:
-    return SKYRIM / "themes" / theme_name() / "assets" / "ui" / name
+    return SKYRIM / "themes" / "realistic" / "assets" / "ui" / name
 
 
 def css_path() -> Path:
     live = CONFIG_HOME / "control-center" / "style.css"
     if live.exists():
         return live
-    return SKYRIM / "themes" / theme_name() / ".config" / "control-center" / "style.css"
+    return SKYRIM / "themes" / "realistic" / ".config" / "control-center" / "style.css"
 
 
 PHASES = (

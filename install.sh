@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SKYRIM RICE installer - copies one of the two dotfile themes into $HOME.
+# SKYRIM RICE installer - copies the realistic dotfile theme into $HOME.
 # Nothing is installed system-wide.
 set -euo pipefail
 
@@ -15,7 +15,6 @@ DEFAULT_SEPARATOR="rule"
 DEFAULT_STYLE="flat"
 DEFAULT_PLACEMENT="top"
 
-THEME="realistic"
 FONT_CHOICE=""
 PICK_FONT=0
 SEPARATOR_CHOICE=""
@@ -25,12 +24,10 @@ PICK_TABBAR=0
 
 usage() {
     cat <<'EOF'
-usage: ./install.sh [THEME] [OPTIONS]
+usage: ./install.sh [OPTIONS]
 
-  THEME            realistic (default) or pixel
-
-WezTerm is installed with the rice palette; its type and tab bar are chosen
-per machine and saved in $XDG_CONFIG_HOME/wezterm.
+A plain interactive install asks for the terminal font and tab bar; saved
+values are the defaults. Without a terminal it keeps the saved choices.
 
   --font FAMILY           Use FAMILY for the terminal and save it
   --font-pick             Choose the font interactively
@@ -40,17 +37,12 @@ per machine and saved in $XDG_CONFIG_HOME/wezterm.
   --tabbar-pick           Choose the separator, style and placement interactively
   --tabbar-list           Print the separators, styles and placements with previews
 
-A plain interactive install asks for the font and the tab bar choices; saved values are the defaults.
+Saved font and tab bar values are the defaults; explicit flags skip their picker.
 EOF
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --theme)
-            [ $# -ge 2 ] || { usage >&2; exit 2; }
-            THEME="$2"; shift 2 ;;
-        realistic | pixel)
-            THEME="$1"; shift ;;
         --font)
             [ $# -ge 2 ] || { usage >&2; exit 2; }
             FONT_CHOICE="$2"; shift 2 ;;
@@ -74,11 +66,6 @@ while [ $# -gt 0 ]; do
         *) printf 'Unknown option: %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
     esac
 done
-if [[ "$THEME" != "realistic" && "$THEME" != "pixel" ]]; then
-    usage >&2
-    exit 2
-fi
-
 say() { printf '\033[1;38;5;179m==>\033[0m %s\n' "$*"; }
 
 # ---------------------------------------------------------------------------
@@ -281,12 +268,7 @@ tabbar_preview() {
     separator_known "$sep" || return 1
     style_known "$style" || return 1
 
-    local bar fg accent active_fg
-    if [ "$THEME" = "pixel" ]; then
-        bar='7;11;15' fg='192;199;200'
-    else
-        bar='10;18;24' fg='230;220;203'
-    fi
+    local bar='10;18;24' fg='230;220;203' accent active_fg
     accent='201;168;106' active_fg='10;18;24'
     local muted rule alt permille glyph line active
     local t1_bg t2_bg t3_bg t3_fg t3_attr
@@ -589,15 +571,18 @@ if [ -n "$STYLE_CHOICE" ] && ! style_known "$STYLE_CHOICE"; then
     exit 2
 fi
 
-say "Installing the $THEME theme into $CONFIG"
+say "Installing the Skyrim rice theme into $CONFIG"
 mkdir -p "$CONFIG" "$FONTS"
 
-# Keep both variants installed so switch-theme.sh works without the repo.
+# Keep an installed copy so helper assets work without the repo.
 mkdir -p "$STORE/themes"
-cp -a "$ROOT/themes/." "$STORE/themes/"
+rm -rf "$STORE/themes/realistic" "$STORE/themes/pixel"
+cp -a "$ROOT/themes/realistic" "$STORE/themes/"
+rm -f "$STORE/switch-theme.sh" "$STORE/theme"
+rm -rf "$ICONS/skyrim-pixel"
 
 # font.lua and tabbar.lua are machine-local choices, not theme data; the
-# theme copy below wipes the wezterm directory, so keep them across the swap.
+# config copy below wipes the wezterm directory, so keep them across the swap.
 wezterm_local="$(mktemp -d)"
 for f in font.lua tabbar.lua; do
     if [ -f "$CONFIG/wezterm/$f" ]; then
@@ -607,7 +592,7 @@ done
 
 for dir in hypr rofi waybar swaync wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
     rm -rf "$CONFIG/$dir"
-    cp -a "$ROOT/themes/$THEME/.config/$dir" "$CONFIG/$dir"
+    cp -a "$ROOT/themes/realistic/.config/$dir" "$CONFIG/$dir"
 done
 
 # GTK prefers GSettings over settings.ini when the schema is present; write
@@ -618,7 +603,7 @@ fi
 
 # KDE apps (Dolphin) read kdeglobals; the Qt palette alone leaves their item
 # views on the light Breeze colors.
-cp "$ROOT/themes/$THEME/.config/kdeglobals" "$CONFIG/kdeglobals"
+cp "$ROOT/themes/realistic/.config/kdeglobals" "$CONFIG/kdeglobals"
 
 # mako was replaced by swaync; drop its obsolete config.
 rm -rf "$CONFIG/mako"
@@ -627,12 +612,9 @@ rm -rf "$CONFIG/mako"
 sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"
 sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/qt5ct/qt5ct.conf" "$CONFIG/qt6ct/qt6ct.conf"
 
-# Both palettes share one engine; the theme dir above supplied the palette
-# file. Keep a store copy so theme switching never needs the repo.
 say "Installing the WezTerm engine"
-mkdir -p "$CONFIG/wezterm" "$STORE/wezterm"
+mkdir -p "$CONFIG/wezterm"
 cp "$WEZTERM_ASSETS/engine.lua" "$WEZTERM_ASSETS/tabbar_themes.lua" "$CONFIG/wezterm/"
-cp "$WEZTERM_ASSETS/engine.lua" "$WEZTERM_ASSETS/tabbar_themes.lua" "$STORE/wezterm/"
 
 # Restore the machine-local type and tab bar choices the theme copy removed.
 for f in font.lua tabbar.lua; do
@@ -649,27 +631,27 @@ touch "$CONFIG/wezterm/wezterm.lua"
 
 # Shell files live beside the config directories, not inside one.
 rm -f "$CONFIG/starship.toml"
-cp "$ROOT/themes/$THEME/.config/starship.toml" "$CONFIG/starship.toml"
+cp "$ROOT/themes/realistic/.config/starship.toml" "$CONFIG/starship.toml"
 rm -rf "$CONFIG/fastfetch"
-cp -a "$ROOT/themes/$THEME/.config/fastfetch" "$CONFIG/fastfetch"
+cp -a "$ROOT/themes/realistic/.config/fastfetch" "$CONFIG/fastfetch"
 
-say "Installing both cursor themes"
+say "Installing the cursor theme"
 mkdir -p "$ICONS"
-cp -a "$ROOT/themes/"*/assets/cursors/. "$ICONS/"
+cp -a "$ROOT/themes/realistic/assets/cursors/." "$ICONS/"
 cp "$ROOT/assets/cursors/LICENSE" "$STORE/LICENSE-cursors"
 
 say "Installing generated art and the hold map"
 mkdir -p "$CONFIG/hypr/wallpapers"
 rm -f "$CONFIG/hypr/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"*.svg
-cp "$ROOT/themes/$THEME/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
+cp "$ROOT/themes/realistic/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
 rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
-cp "$ROOT/themes/$THEME/assets/lock/"*.png "$CONFIG/hypr/"
+cp "$ROOT/themes/realistic/assets/lock/"*.png "$CONFIG/hypr/"
 cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
 cp "$ROOT/assets/holds.json" "$STORE/holds.json"
 mkdir -p "$CONFIG/hypr/assets"
-cp "$ROOT/themes/$THEME/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
+cp "$ROOT/themes/realistic/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
 
-say "Installing shared helpers and the theme switcher"
+say "Installing shared helpers"
 mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
 cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" \
    "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" \
@@ -677,6 +659,7 @@ cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" 
    "$ROOT/scripts/connect_dialog.py" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
    "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/rofi-x11.sh" \
    "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" \
+   "$ROOT/scripts/caps-lock.sh" "$ROOT/scripts/sddm-theme.sh" \
    "$ROOT/scripts/wallpicker.py" "$ROOT/scripts/wallpicker.sh" "$STORE/scripts/"
 cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
     "$STORE/scripts/"
@@ -686,7 +669,6 @@ cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/windows.sh" "$CONFIG/rofi/scripts/"
 cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
-cp "$ROOT/switch-theme.sh" "$STORE/switch-theme.sh"
 rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh" \
       "$STORE/scripts/wallpaper.sh" "$CONFIG/rofi/scripts/wallpaper.sh"
 chmod +x "$CONFIG/waybar/scripts/hold.py" \
@@ -712,11 +694,11 @@ chmod +x "$CONFIG/waybar/scripts/hold.py" \
     "$STORE/scripts/rofi-x11.sh" \
     "$STORE/scripts/lock-frames.sh" \
     "$STORE/scripts/recover-lock.sh" \
+    "$STORE/scripts/caps-lock.sh" \
+    "$STORE/scripts/sddm-theme.sh" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/skyrim-date.py" \
-         "$STORE/scripts/media.sh" \
-         "$STORE/switch-theme.sh"
-printf '%s\n' "$THEME" > "$STORE/theme"
+         "$STORE/scripts/media.sh"
 
 say "Generating the lock frames"
 if [ -f "$ROOT/assets/Skyrim Final Hd Live Wallpaper_1080p.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
@@ -727,10 +709,22 @@ else
     say "Skipping lock frames (video or ffmpeg missing); the lock falls back to its color"
 fi
 
-say "Installing fonts (Silkscreen, Cinzel, Oswald, JetBrains Mono)"
+say "Installing fonts (Cinzel, EB Garamond, Oswald, JetBrains Mono)"
 if compgen -G "$ROOT/assets/fonts/*.ttf" >/dev/null; then
     cp "$ROOT/assets/fonts/"*.ttf "$FONTS/"
     command -v fc-cache >/dev/null && fc-cache -f "$FONTS" >/dev/null
+fi
+
+say "Installing the SDDM login theme"
+if command -v sddm >/dev/null 2>&1 && [ -d /usr/share/sddm/themes ]; then
+    if "$STORE/scripts/sddm-theme.sh" install &&
+       "$STORE/scripts/sddm-theme.sh" select realistic; then
+        :
+    else
+        say "SDDM theme was not installed; run scripts/sddm-theme.sh with sudo later"
+    fi
+else
+    say "SDDM not found; skipping the login theme"
 fi
 
 say "Choosing the terminal type and tab bar"
@@ -767,7 +761,7 @@ fi
 
 cat <<EOF
 
-Done: $THEME. Required packages (Arch):
+Done. Required packages (Arch):
   hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi wezterm dolphin ffmpeg
   grim slurp
   wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
@@ -777,26 +771,23 @@ Done: $THEME. Required packages (Arch):
   Window-frame plugin: hyprpm update; hyprpm add https://codeberg.org/zacoons/imgborders; hyprpm enable imgborders
   Optional terminal fallback: foot (the launcher tries it after WezTerm)
 
-Switch live between the installed themes with:
-  ~/.config/skyrim-rice/switch-theme.sh next
-  ~/.config/skyrim-rice/switch-theme.sh realistic
-  ~/.config/skyrim-rice/switch-theme.sh pixel
-
 Controls: SUPER+Return terminal · SUPER+R applications ·
 SUPER+Tab window switcher · SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
-SUPER+Shift+T toggle theme · SUPER+Shift+V clipboard history ·
+SUPER+Shift+V clipboard history ·
 SUPER+L lock · SUPER+Q close · SUPER+F fullscreen · SUPER+V float ·
 SUPER+1..8 holds · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
 PRINT region screenshot · Shift+Print full screenshot ·
 SUPER+Print save screenshot.
 
-The eight holds own workspaces 1..8 and their scenes. Regenerate the pixel
-theme with: python3 scripts/make_pixel_art.py --all
+The eight holds own workspaces 1..8 and their scenes.
 Regenerate the realistic theme from generated/ with:
   python3 scripts/import_generated.py
 
 Config lives in ~/.config/hypr/hyprland.lua (Hyprland >= 0.57 Lua API).
-GTK/Qt apps that are already running may need a restart after a theme switch;
+GTK/Qt apps that are already running may need a restart after reinstalling;
 WezTerm reloads when the palette changes, but restart it if it lags.
-The greeter/display manager is outside the session and is not themed.
+The SDDM login screen uses the realistic gate; log out once after installing
+to see it. If the login theme was skipped, run:
+  ~/.config/skyrim-rice/scripts/sddm-theme.sh install
+  ~/.config/skyrim-rice/scripts/sddm-theme.sh select realistic
 EOF

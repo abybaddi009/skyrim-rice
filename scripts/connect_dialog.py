@@ -43,23 +43,15 @@ def run(args: list[str], timeout: float = 4.0) -> subprocess.CompletedProcess | 
         return None
 
 
-def current_theme() -> str:
-    try:
-        theme = (SKYRIM / "theme").read_text().strip()
-    except OSError:
-        theme = ""
-    return theme if theme in ("realistic", "pixel") else "realistic"
-
-
 def ui_asset(name: str) -> Path:
-    return SKYRIM / "themes" / current_theme() / "assets" / "ui" / name
+    return SKYRIM / "themes" / "realistic" / "assets" / "ui" / name
 
 
 def css_path() -> Path:
     live = CONFIG_HOME / "connect-dialog" / "style.css"
     if live.exists():
         return live
-    return SKYRIM / "themes" / current_theme() / ".config" / "connect-dialog" / "style.css"
+    return SKYRIM / "themes" / "realistic" / ".config" / "connect-dialog" / "style.css"
 
 
 @dataclass(frozen=True)

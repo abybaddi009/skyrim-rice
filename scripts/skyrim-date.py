@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Waybar/lock clock: maps today's real date onto the Tamrielic calendar.
-
-Default output is the realistic long form; ``--short`` is the pixel-bar
-form.  Both themes share this one script.
-"""
+"""Waybar/lock clock: maps today's real date onto the Tamrielic calendar."""
 import datetime
-import sys
 
 MONTHS = [
     "Morning Star", "Sun's Dawn", "First Seed", "Rain's Hand",
@@ -28,10 +23,7 @@ def main() -> None:
     month = (day_of_year * 12 // 366) % 12
     year = 201  # 4E 201 — the year the dragon returns
 
-    if "--short" in sys.argv[1:]:
-        print(f"{day:02d} {MONTHS[month].upper()} · 4E {year}")
-    else:
-        print(f"{ordinal(day)} of {MONTHS[month]}, 4E {year}")
+    print(f"{ordinal(day)} of {MONTHS[month]}, 4E {year}")
 
 
 if __name__ == "__main__":

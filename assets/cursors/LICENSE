@@ -17,5 +17,4 @@ The cursor set is fan artwork published by its author under CC BY; if you
 redistribute the generated themes, keep this attribution.
 
 Modifications: converted from Windows .cur/.ani to Xcursor at 24/32/48 px;
-animated frames retained; the pixel theme quantises frames to the rice's
-16-colour palette and thresholds alpha.
+animated frames retained.

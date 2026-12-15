@@ -146,13 +146,7 @@ def css_path() -> Path:
     live = CONFIG_HOME / "control-center" / "style.css"
     if live.exists():
         return live
-    theme = "realistic"
-    theme_file = SKYRIM / "theme"
-    try:
-        theme = (theme_file.read_text().strip() or theme)
-    except OSError:
-        pass
-    return SKYRIM / "themes" / theme / ".config" / "control-center" / "style.css"
+    return SKYRIM / "themes" / "realistic" / ".config" / "control-center" / "style.css"
 
 
 class ControlCenterWindow(Gtk.ApplicationWindow):

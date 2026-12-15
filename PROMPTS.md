@@ -10,8 +10,7 @@ installer already expect the filenames below.
 |---|---|---|---|
 | Desktop, one per hold | 2560x1440 (16:9) | PNG, sRGB | Opaque. `cover`-cropped by hyprpaper. |
 | Lock overlay | 2560x1440 (16:9) | PNG with alpha (RGBA) | Centre must be transparent; baked into every hold lock composite. |
-| Launcher frame (realistic) | 860x650 (4:3-ish) | PNG, sRGB | Opaque journal plate. Masthead and footer composited locally. |
-| Launcher frame (pixel) | 760x560 (4:3-ish) | PNG, 16 colours | Opaque pixel plate. Masthead composited locally; no smooth shading. |
+| Launcher frame | 860x650 (4:3-ish) | PNG, sRGB | Opaque journal plate. Masthead and footer composited locally. |
 
 Desktop paths:
 
@@ -181,26 +180,6 @@ letters or runes that read as words.
 > logo, watermark, signature, characters, creatures, dragons, weapons,
 > game screenshot, bright colors, neon, gloss, rounded corners, heavy bloom,
 > busy centre, low resolution, JPEG artifacts
-
-## Pixel launcher frame prompt
-
-Generate a pixel-art plate without text, then quantise to the theme's 16
-colours and composite the Silkscreen masthead locally.
-
-- Model: `google/gemini-nano-banana-3`, `1K`, `4:3`, one image.
-- Destination: `themes/pixel/.config/rofi/journal.png`, 760x560.
-- Post: nearest-neighbour fit, quantise to the 16-colour `PALETTE` in
-  `scripts/make_pixel_art.py`, draw `SKYRIM // JOURNAL` and
-  `THE BOOK OF FATE` in Silkscreen.
-
-> A 16-bit pixel-art dark fantasy journal panel for a desktop launcher, 4:3 landscape, symmetrical. Strict pixel art: hard square pixels, no anti-aliasing, no smooth gradients, no 3D rendering, no photorealism. Dark slate and charcoal stone plate, 2px double border in aged bronze and cold steel, chunky square corner blocks with simple angular geometric rune-like carvings. Flat dark central field, a narrow decorative band at the top and bottom, one restrained gold highlight. Limited 16-colour palette: ink #070b0f, night #0a1218, deep water #101c23, slate #1a2630, slate light #243640, steel shadow #2f3f4a, steel #4e626d, steel light #8b99a5, bone #c0c7c8, parchment #e6dccb, bronze #b8975a, gold #c9a86a, teal #6fd0b8, deep teal #3e8f8a, ember #d98e5c, rust #8a452a. Empty centre for UI text. No text, no letters, no numbers, no words, no readable runes, no UI, no buttons, no logo, no game logo, no characters, no creatures, no dragons, no weapons, no glow, no bright colours, no rounded corners, no drop shadows, no blur, no JPEG artifacts.
-
-### Negative prompt (pixel launcher)
-
-> text, letters, typography, UI, buttons, readable runes, logo, watermark,
-> signature, characters, creatures, dragons, weapons, anti-aliasing, smooth
-> gradients, 3D, photorealism, glow, bright colours, rounded corners, blur,
-> JPEG artifacts
 
 ## Placement
 

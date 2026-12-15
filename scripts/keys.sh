@@ -40,7 +40,6 @@ exec_names = (
     ("rofi-x11.sh -show window", "WINDOW SWITCHER"),
     ("rofi-x11.sh -show shouts", "SHOUTS / SESSION"),
     ("rofi-x11.sh -show keys", "KEYBIND CHEATSHEET"),
-    ("switch-theme.sh next", "SWITCH THEME"),
     ("hyprlock", "LOCK SCREEN"),
     ("grim", "REGION SCREENSHOT"),
 )

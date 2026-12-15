@@ -33,7 +33,6 @@ or interaction.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-THEME="${1:-pixel}"
 HOST_RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 HOST_DISPLAY="${WAYLAND_DISPLAY:-}"
 
@@ -62,9 +61,9 @@ export AQ_BACKEND=wayland
 # Native Wayland clients only. X11 clients would look at the host display.
 unset DISPLAY XAUTHORITY
 
-cp -a "$REPO/themes/$THEME/.config/." "$XDG_CONFIG_HOME/"
+cp -a "$REPO/themes/realistic/.config/." "$XDG_CONFIG_HOME/"
 
-# The bundled pixel fonts must be visible to fontconfig in the private HOME.
+# The bundled fonts must be visible to fontconfig in the private HOME.
 mkdir -p "$HOME/.local/share/fonts"
 cp "$REPO/assets/fonts/"*.ttf "$HOME/.local/share/fonts/"
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null
@@ -143,7 +142,7 @@ Never `pkill -f Hyprland`: that can match the host session.
 `test/run-container.sh` is the isolated alternative:
 
 ```bash
-./test/run-container.sh pixel
+./test/run-container.sh
 ```
 
 It builds an Arch image on first use, mounts the host Wayland socket at

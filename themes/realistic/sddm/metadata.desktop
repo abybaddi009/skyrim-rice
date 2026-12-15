@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Skyrim Rice - Realistic
+Description=Oswald clock, Tamrielic date, and a steel Thu'um channel over the live lock video frames.
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=skyrim-realistic
+Theme-API=2.0
+QtVersion=6

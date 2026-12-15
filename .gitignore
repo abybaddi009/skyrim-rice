@@ -5,8 +5,4 @@ out/*
 !out/realistic-launcher.png
 !out/realistic-control-center.png
 !out/realistic-calendar.png
-!out/pixel-desktop.png
-!out/pixel-launcher.png
-
 !out/atlas-realistic.png
-!out/atlas-pixel.png

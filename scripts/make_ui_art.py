@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Generate the GTK4 dialog / lock-screen art for both themes.
+"""Generate the GTK4 dialog / lock-screen art for the Skyrim rice.
 
 Everything is deterministic except the three approved model families
-(realistic hold sigils, realistic corner filigree, realistic wordmark).
-Model sources are fetched once into generated/ui/ and matted to the
-contracted sizes; procedural fallbacks take over when a source is missing
-or fails validation. The realistic wordmark is always typeset with Cinzel.
+(hold sigils, corner filigree, wordmark). Model sources are fetched once
+into generated/ui/ and matted to the contracted sizes; procedural fallbacks
+take over when a source is missing or fails validation. The wordmark is
+always typeset with Cinzel.
 
 Usage:
     python3 scripts/make_ui_art.py
-    python3 scripts/make_ui_art.py --only realistic
-    python3 scripts/make_ui_art.py --only pixel --family moon
+    python3 scripts/make_ui_art.py --family moon
     python3 scripts/make_ui_art.py --verify
 """
 from __future__ import annotations
@@ -18,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,8 +28,6 @@ FONTS = ROOT / "assets/fonts"
 CACHE = ROOT / "generated/ui"
 GENERATE = ROOT / "scripts/generate_image.sh"
 REAL_DIR = ROOT / "themes/realistic/assets/ui"
-PIXEL_DIR = ROOT / "themes/pixel/assets/ui"
-PIXEL_CONFIG = ROOT / "themes/pixel/.config"
 
 # ---------------------------------------------------------------------------
 # Palettes
@@ -51,42 +47,6 @@ GOLD = (201, 168, 106, 255)
 HILITE = (228, 205, 151, 235)
 EMBER = (217, 142, 92, 255)
 CLEAR = (0, 0, 0, 0)
-
-PIXEL_ORDER = (
-    "ink", "night", "deep_water", "slate", "slate_light", "steel_shadow",
-    "steel", "steel_light", "bone", "parchment", "bronze", "gold", "teal",
-    "teal_deep", "ember", "rust",
-)
-
-
-def _hex_rgba(value: str) -> tuple[int, int, int, int]:
-    value = value.lstrip("#")
-    return (
-        int(value[0:2], 16),
-        int(value[2:4], 16),
-        int(value[4:6], 16),
-        255,
-    )
-
-
-def load_pixel_palette() -> dict[str, tuple[int, int, int, int]]:
-    """Read the pixel theme's 16 declared colours from its own configs."""
-    lua = (PIXEL_CONFIG / "wezterm/wezterm.lua").read_text(encoding="utf-8")
-    found = dict(
-        re.findall(r'local\s+(\w+)\s*=\s*"(#[0-9a-fA-F]{6})"', lua)
-    )
-    missing = [name for name in PIXEL_ORDER if name not in found]
-    if missing:
-        raise SystemExit(f"pixel palette is missing {', '.join(missing)}")
-    return {name: _hex_rgba(found[name]) for name in PIXEL_ORDER}
-
-
-PIXEL = load_pixel_palette()
-PI, PN, PD, PS, PSL, PSH, PST, PSTL, PBONE, PPARCH, PBRONZE, PGOLD, \
-    PTEAL, PTEALD, PEMBER, PRUST = (PIXEL[name] for name in PIXEL_ORDER)
-PIXEL_RGB = [PIXEL[name][:3] for name in PIXEL_ORDER]
-PIXEL_RGBA = [PIXEL[name] for name in PIXEL_ORDER]
-
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -983,324 +943,6 @@ def matte_model(path: Path, size: int, margin: float = 0.03) -> Image.Image | No
 
 
 # ---------------------------------------------------------------------------
-# Pixel art
-
-
-def pix_canvas(w: int, h: int) -> Image.Image:
-    return Image.new("RGBA", (w, h), CLEAR)
-
-
-def pix_line(d: ImageDraw.ImageDraw, points, fill, width: int = 1) -> None:
-    d.line([(int(round(x)), int(round(y))) for x, y in points], fill=fill,
-           width=width)
-
-
-def pix_arc(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float,
-            a0: float, a1: float, fill, width: int = 1) -> None:
-    n = max(8, int(abs(a1 - a0) / 3))
-    pts = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
-            cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
-           for i in range(n + 1)]
-    for a, b in zip(pts, pts[1:]):
-        pix_line(d, [a, b], fill, width)
-
-
-def pix_disc_mask(w: int, h: int, cx: float, cy: float, r: float) -> Image.Image:
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
-    return mask
-
-
-def pix_outline_mask(mask: Image.Image, width: int = 1) -> Image.Image:
-    """Opaque pixels within `width` of the mask edge (no AA, no morphology lib)."""
-    w, h = mask.size
-    src = mask.load()
-    out = Image.new("L", (w, h), 0)
-    dst = out.load()
-    for y in range(h):
-        for x in range(w):
-            if not src[x, y]:
-                continue
-            edge = False
-            for dy in range(-width, width + 1):
-                for dx in range(-width, width + 1):
-                    nx, ny = x + dx, y + dy
-                    if nx < 0 or ny < 0 or nx >= w or ny >= h or not src[nx, ny]:
-                        edge = True
-                        break
-                if edge:
-                    break
-            if edge:
-                dst[x, y] = 255
-    return out
-
-
-def pix_cloud_mask(lift: int = 0) -> Image.Image:
-    mask = Image.new("L", (48, 48), 0)
-    d = ImageDraw.Draw(mask)
-    for cx, cy, r in ((16, 28 - lift, 7), (25, 25 - lift, 9), (34, 28 - lift, 7)):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
-    d.rectangle([16, 26 - lift, 34, 33 - lift], fill=255)
-    return mask
-
-
-def pix_weather(kind: str) -> Image.Image:
-    im = pix_canvas(48, 48)
-    d = ImageDraw.Draw(im)
-    if kind == "clear":
-        pix_arc(d, 24, 24, 8, 0, 360, PGOLD, 2)
-        for i in range(8):
-            a = math.radians(i * 45 + 22.5)
-            pix_line(d, [(24 + 12 * math.cos(a), 24 + 12 * math.sin(a)),
-                         (24 + 18 * math.cos(a), 24 + 18 * math.sin(a))],
-                     PGOLD, 2)
-    elif kind in ("cloud", "rain", "snow"):
-        lift = 5 if kind != "cloud" else 0
-        mask = pix_cloud_mask(lift)
-        outline = pix_outline_mask(mask, 1)
-        im.paste(rgba_solid((48, 48), PD), (0, 0), mask)
-        im.paste(rgba_solid((48, 48), PGOLD), (0, 0), outline)
-        if kind == "rain":
-            for x in (18, 24, 30):
-                pix_line(d, [(x + 2, 35), (x - 2, 42)], PGOLD, 2)
-        elif kind == "snow":
-            for cx, cy in ((17, 38), (24, 41), (31, 38)):
-                pix_line(d, [(cx - 3, cy), (cx + 3, cy)], PGOLD, 1)
-                pix_line(d, [(cx, cy - 3), (cx, cy + 3)], PGOLD, 1)
-                pix_line(d, [(cx - 2, cy - 2), (cx + 2, cy + 2)], PGOLD, 1)
-                pix_line(d, [(cx - 2, cy + 2), (cx + 2, cy - 2)], PGOLD, 1)
-    elif kind == "fog":
-        for y, xs in ((16, (10, 20, 30, 38)), (24, (8, 18, 28, 40)),
-                      (32, (11, 21, 31, 37)), (40, (9, 19, 29, 39))):
-            # alternating 1px dashes: a hard pixel fog bank
-            for i, x in enumerate(xs):
-                if i % 2 == 0:
-                    pix_line(d, [(x, y), (x + 6, y)], PGOLD, 2)
-                else:
-                    pix_line(d, [(x, y), (x + 5, y)], PSTL, 2)
-    else:
-        raise ValueError(kind)
-    return recenter(im)
-
-
-def pix_scan(size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    c = size / 2
-    cy = c + size * 0.10
-    pix_arc(d, c, cy, size * 0.16, 208, 332, PSTL, 1)
-    pix_arc(d, c, cy, size * 0.31, 208, 332, PGOLD, 1)
-    a = math.radians(-38)
-    pix_line(d, [(c, cy), (c + size * 0.36 * math.cos(a),
-                           cy + size * 0.36 * math.sin(a))], PGOLD, 1)
-    r = max(1, round(size * 0.045))
-    d.rectangle([round(c) - r, round(cy) - r, round(c) + r, round(cy) + r],
-                fill=PGOLD)
-    return recenter(im)
-
-
-def pix_wifi(off: bool = False, size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    sc = size / 48
-    width = max(1, round(2 * sc))
-    cx, cy = 24 * sc, 39 * sc
-    colours = (PSTL, PSTL, PSTL) if off else (PGOLD, PSTL, PGOLD)
-    for r, colour in zip((7 * sc, 13 * sc, 19 * sc), colours):
-        pix_arc(d, cx, cy, r, 212, 328, colour, width)
-    d.rectangle([round(23 * sc), round(38 * sc), round(25 * sc),
-                 round(40 * sc)], fill=PGOLD if not off else PSTL)
-    if off:
-        pix_line(d, [(13 * sc, 13 * sc), (36 * sc, 37 * sc)], PGOLD, width)
-    return recenter(im)
-
-
-def pix_bluetooth(off: bool = False, size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    sc = size / 48
-    width = max(1, round(2 * sc))
-    colour = PSTL if off else PGOLD
-    pix_line(d, [(x * sc, y * sc) for x, y in
-                 ((24, 8), (34, 17), (14, 31), (14, 17), (34, 31),
-                  (24, 40), (24, 8))], colour, width)
-    if off:
-        pix_line(d, [(13 * sc, 13 * sc), (36 * sc, 37 * sc)], PGOLD, width)
-    return recenter(im)
-
-
-def pix_power(size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    sc = size / 48
-    width = max(1, round(2 * sc))
-    pix_arc(d, 24 * sc, 26 * sc, 14 * sc, -55, 235, PGOLD, width)
-    pix_line(d, [(24 * sc, 7 * sc), (24 * sc, 24 * sc)], PGOLD, width)
-    return recenter(im)
-
-
-def pix_mic(muted: bool = False, size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    sc = size / 48
-    width = max(1, round(2 * sc))
-    main = PSTL if muted else PGOLD
-    # capsule (hard pixel outline)
-    d.rectangle([round(20 * sc), round(8 * sc), round(28 * sc),
-                 round(26 * sc)], outline=main, width=width)
-    for y in (13, 17, 21):
-        pix_line(d, [(22 * sc, y * sc), (26 * sc, y * sc)], PST, 1)
-    pix_arc(d, 24 * sc, 20 * sc, 12 * sc, 15, 165, main, width)
-    pix_line(d, [(24 * sc, 31 * sc), (24 * sc, 38 * sc)], main, width)
-    pix_line(d, [(17 * sc, 40 * sc), (31 * sc, 40 * sc)], PSTL, width)
-    if muted:
-        pix_line(d, [(14 * sc, 12 * sc), (35 * sc, 37 * sc)], PGOLD, width)
-    return recenter(im)
-
-
-def pix_brightness(size: int = 48) -> Image.Image:
-    im = pix_canvas(size, size)
-    d = ImageDraw.Draw(im)
-    sc = size / 48
-    width = max(1, round(2 * sc))
-    pix_arc(d, 24 * sc, 24 * sc, 8 * sc, 0, 360, PGOLD, width)
-    for i in range(8):
-        a = math.radians(i * 45)
-        pix_line(d, [(24 * sc + 12 * sc * math.cos(a),
-                      24 * sc + 12 * sc * math.sin(a)),
-                     (24 * sc + 18 * sc * math.cos(a),
-                      24 * sc + 18 * sc * math.sin(a))], PGOLD, width)
-    d.rectangle([round(23 * sc), round(23 * sc), round(25 * sc),
-                 round(25 * sc)], fill=PSTL)
-    return recenter(im)
-
-
-def pix_chevron() -> Image.Image:
-    im = pix_canvas(24, 24)
-    d = ImageDraw.Draw(im)
-    pix_line(d, [(7, 9), (12, 15), (17, 9)], PGOLD, 2)
-    return recenter(im)
-
-
-def pix_moon(index: int) -> Image.Image:
-    im = pix_canvas(48, 48)
-    px = im.load()
-    cx = cy = 24
-    r = 20
-    f = MOON_PHASES[index]
-    waxing = index <= 4
-    w = r * math.cos(math.pi * f) if f > 0 else r
-    for y in range(48):
-        for x in range(48):
-            dx = x + 0.5 - cx
-            dy = y + 0.5 - cy
-            dist = math.hypot(dx, dy)
-            if dist > r:
-                continue
-            if dist >= r - 1.7:
-                px[x, y] = PBRONZE
-                continue
-            lit = False
-            if f >= 1:
-                lit = True
-            elif f > 0:
-                span = math.sqrt(max(0.0, 1 - (dy / r) ** 2))
-                if waxing:
-                    lit = dx >= w * span
-                else:
-                    lit = -dx >= w * span
-            px[x, y] = PGOLD if lit else PD
-    # top-left rim light in steel
-    for t in range(190, 251, 4):
-        a = math.radians(t)
-        x = round(cx + (r - 1) * math.cos(a))
-        y = round(cy + (r - 1) * math.sin(a))
-        if 0 <= x < 48 and 0 <= y < 48:
-            px[x, y] = PSTL
-    return recenter(im)
-
-
-def pix_constellation(kind: str) -> Image.Image:
-    data = CONSTELLATIONS[kind]
-    im = pix_canvas(256, 256)
-    d = ImageDraw.Draw(im)
-    m = 26
-    span = 256 - 2 * m
-    pts = {name: (m + x * span / 100, m + y * span / 100)
-           for name, (x, y) in data["stars"].items()}
-    for a, b in data["edges"]:
-        pix_line(d, [pts[a], pts[b]], PSTL, 2)
-    for x, y in pts.values():
-        x, y = round(x), round(y)
-        pix_line(d, [(x - 4, y), (x + 4, y)], PGOLD, 1)
-        pix_line(d, [(x, y - 4), (x, y + 4)], PGOLD, 1)
-        pix_line(d, [(x - 2, y - 2), (x + 2, y + 2)], PGOLD, 1)
-        pix_line(d, [(x - 2, y + 2), (x + 2, y - 2)], PGOLD, 1)
-        d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=PPARCH)
-    return recenter(im)
-
-
-def pix_rule_ornament() -> Image.Image:
-    im = pix_canvas(1200, 32)
-    d = ImageDraw.Draw(im)
-    d.rectangle([44, 15, 80, 16], fill=PSTL)
-    d.rectangle([1120, 15, 1156, 16], fill=PSTL)
-    d.rectangle([80, 15, 1120, 17], fill=PGOLD)
-    for x, direction in ((80, 1), (1120, -1)):
-        d.rectangle([x, 9, x + 1, 22], fill=PBRONZE)
-        d.rectangle([x + direction * 8, 15, x + direction * 8 + 1, 17],
-                    fill=PGOLD)
-    diamond = [(600, 3), (618, 16), (600, 29), (582, 16)]
-    d.polygon(diamond, outline=PBRONZE)
-    d.polygon([(600, 8), (611, 16), (600, 24), (589, 16)], outline=PGOLD)
-    d.rectangle([599, 15, 601, 17], fill=PPARCH)
-    return recenter(im)
-
-
-def pix_rule_thin() -> Image.Image:
-    im = pix_canvas(1200, 8)
-    d = ImageDraw.Draw(im)
-    d.rectangle([48, 3, 1152, 4], fill=PBRONZE)
-    d.rectangle([48, 2, 580, 3], fill=PSH)
-    d.rectangle([620, 4, 1152, 5], fill=PSH)
-    d.polygon([(600, 0), (606, 3), (600, 7), (594, 3)], outline=PGOLD)
-    return recenter(im)
-
-
-def pix_filigree() -> Image.Image:
-    im = pix_canvas(96, 96)
-    d = ImageDraw.Draw(im)
-    # main L beams
-    d.rectangle([8, 8, 88, 11], fill=PGOLD)
-    d.rectangle([8, 8, 11, 88], fill=PGOLD)
-    # inner return, stepped in one pixel
-    d.rectangle([16, 16, 74, 18], fill=PBRONZE)
-    d.rectangle([16, 16, 18, 74], fill=PBRONZE)
-    d.rectangle([22, 22, 58, 24], fill=PSH)
-    d.rectangle([22, 22, 24, 58], fill=PSH)
-    # interlace waves along both arms
-    for i in range(5):
-        x = 26 + i * 10
-        pix_line(d, [(x, 26), (x + 4, 31), (x + 8, 26)], PSTL, 2)
-        y = 26 + i * 10
-        pix_line(d, [(26, y), (31, y + 4), (26, y + 8)], PSTL, 2)
-    # corner knot: stepped diamonds
-    d.polygon([(32, 18), (44, 30), (32, 42), (20, 30)], outline=PGOLD)
-    d.polygon([(32, 24), (38, 30), (32, 36), (26, 30)], outline=PBRONZE)
-    d.rectangle([31, 29, 33, 31], fill=PPARCH)
-    # spiral rosettes at the two free ends
-    for cx, cy in ((82, 22), (22, 82)):
-        pix_arc(d, cx, cy, 9, 0, 360, PGOLD, 2)
-        pix_arc(d, cx, cy, 5, 0, 360, PSTL, 2)
-        d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=PPARCH)
-    # outer corner notch and end studs
-    d.polygon([(8, 8), (16, 8), (8, 16)], fill=PBRONZE)
-    for x, y in ((56, 9), (9, 56), (78, 9), (9, 78)):
-        d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=PPARCH)
-    return recenter(im)
-
-
-# ---------------------------------------------------------------------------
 # Wordmarks
 
 
@@ -1359,81 +1001,6 @@ def real_wordmark() -> Image.Image:
         p.line([(x0, 153), (x0 + 16, 159), (x0, 165), (x0 + 16, 171)],
                GOLD, 1.2, bevel=False)
     return recenter(p.finish())
-
-
-def pixel_wordmark() -> Image.Image:
-    im = pix_canvas(600, 140)
-    font = ImageFont.truetype(str(FONTS / "Silkscreen-Regular.ttf"), 72)
-    mask = Image.new("L", (600, 140), 0)
-    md = ImageDraw.Draw(mask)
-    width = round(font.getlength(WORDMARK_TEXT))
-    bbox = font.getbbox(WORDMARK_TEXT)
-    x = (600 - width) // 2
-    y = 22 - bbox[1]
-    md.text((x, y), WORDMARK_TEXT, font=font, fill=255)
-    mask = mask.point(lambda v: 255 if v >= 128 else 0)
-    # hard 1px steel shadow
-    im.paste(rgba_solid((600, 140), PSH), (0, 0), ImageChops.offset(mask, 1, 2))
-    im.paste(rgba_solid((600, 140), PGOLD), (0, 0), mask)
-    d = ImageDraw.Draw(im)
-    d.rectangle([60, 102, 540, 103], fill=PBRONZE)
-    d.rectangle([60, 104, 540, 105], fill=PSH)
-    d.polygon([(300, 94), (312, 103), (300, 112), (288, 103)], fill=PGOLD)
-    d.rectangle([298, 101, 302, 105], fill=PPARCH)
-    for x0 in (150, 450):
-        d.line([(x0, 97), (x0 + 10, 103), (x0, 109), (x0 + 10, 115)],
-               fill=PGOLD, width=1)
-    return recenter(im)
-
-
-# ---------------------------------------------------------------------------
-# Pixel twins of the model holds
-
-
-HOLD_PIXEL_NAMES = (
-    "ink", "night", "deep_water", "slate", "slate_light", "steel_shadow",
-    "steel", "steel_light", "bone", "parchment", "bronze", "gold",
-)
-HOLD_PIXEL_RGBA = [PIXEL[name] for name in HOLD_PIXEL_NAMES]
-HOLD_PIXEL_RGB = [colour[:3] for colour in HOLD_PIXEL_RGBA]
-
-
-def nearest_palette(colour, palette_rgb) -> tuple[int, int, int, int]:
-    r, g, b = colour[:3]
-    best = palette_rgb[0]
-    bestd = 1 << 30
-    for candidate in palette_rgb:
-        d = (r - candidate[0]) ** 2 + (g - candidate[1]) ** 2 + \
-            (b - candidate[2]) ** 2
-        if d < bestd:
-            bestd = d
-            best = candidate
-    return best + (255,)
-
-
-def pixel_hold_from(image: Image.Image) -> Image.Image:
-    bbox = content_bbox(image)
-    if bbox is None:
-        raise ValueError("empty hold")
-    content = image.crop(bbox)
-    side = max(content.size)
-    square = Image.new("RGBA", (side, side), CLEAR)
-    square.alpha_composite(
-        content, ((side - content.width) // 2, (side - content.height) // 2)
-    )
-    small = square.resize((96, 96), Image.Resampling.LANCZOS)
-    small = small.filter(ImageFilter.MedianFilter(5))
-    alpha = small.getchannel("A").point(lambda v: 255 if v >= 110 else 0)
-    small.putalpha(alpha)
-    px = small.load()
-    for y in range(96):
-        for x in range(96):
-            r, g, b, a = px[x, y]
-            if a == 0:
-                px[x, y] = CLEAR
-            else:
-                px[x, y] = nearest_palette((r, g, b), HOLD_PIXEL_RGB)
-    return recenter(small)
 
 
 # ---------------------------------------------------------------------------
@@ -1548,97 +1115,6 @@ def build_realistic(want, allow_model: bool, refresh: bool) -> list[dict]:
     return entries
 
 
-def ensure_real_hold(index: int, allow_model: bool, refresh: bool) -> Image.Image:
-    existing = REAL_DIR / f"hold-{index}.png"
-    if existing.exists() and not refresh:
-        with Image.open(existing) as im:
-            return im.convert("RGBA").copy()
-    hold, motif = MODEL_HOLDS[index]
-    source = model_source(f"hold-{index}", hold_prompt(hold, motif), "1:1",
-                          refresh, allow_model)
-    image = matte_model(source, 512, margin=0.03) if source else None
-    if image is None:
-        return real_hold_fallback(index)
-    return image
-
-
-def build_pixel(want, allow_model: bool, refresh: bool) -> list[dict]:
-    entries: list[dict] = []
-    decode = {
-        "scan-48": lambda: pix_scan(48),
-        "scan-24": lambda: pix_scan(24),
-        "wifi-48": lambda: pix_wifi(False),
-        "wifi-off-48": lambda: pix_wifi(True),
-        "bluetooth-48": lambda: pix_bluetooth(False),
-        "bluetooth-off-48": lambda: pix_bluetooth(True),
-        "power-48": pix_power,
-        "mic-48": lambda: pix_mic(False),
-        "mic-muted-48": lambda: pix_mic(True),
-        "brightness-48": pix_brightness,
-        "chevron-24": pix_chevron,
-        "scan-24": lambda: pix_scan(24),
-        "wifi-24": lambda: pix_wifi(False, 24),
-        "wifi-off-24": lambda: pix_wifi(True, 24),
-        "bluetooth-24": lambda: pix_bluetooth(False, 24),
-        "bluetooth-off-24": lambda: pix_bluetooth(True, 24),
-        "power-24": lambda: pix_power(24),
-        "mic-24": lambda: pix_mic(False, 24),
-        "mic-muted-24": lambda: pix_mic(True, 24),
-        "brightness-24": lambda: pix_brightness(24),
-    }
-    if want("icon"):
-        for name in ICON_NAMES_48 + ICON_NAMES_24:
-            save_entry(PIXEL_DIR, entries, "icon", name, decode[name](),
-                       "procedural",
-                       "16-colour palette, hard 24/48px grid, no anti-aliasing")
-    if want("filigree"):
-        art = pix_filigree()
-        for name, op in (
-            ("filigree-nw.png", None),
-            ("filigree-ne.png", Image.Transpose.FLIP_LEFT_RIGHT),
-            ("filigree-sw.png", Image.Transpose.FLIP_TOP_BOTTOM),
-            ("filigree-se.png", Image.Transpose.ROTATE_180),
-        ):
-            image = art.copy() if op is None else art.transpose(op)
-            save_entry(PIXEL_DIR, entries, "filigree", name, image,
-                       "procedural",
-                       "hard-edged L knot, mirrored from one corner")
-    if want("rule"):
-        save_entry(PIXEL_DIR, entries, "rule", "rule-ornament.png",
-                   pix_rule_ornament(), "procedural",
-                   "2px bronze rule, 1px grid")
-        save_entry(PIXEL_DIR, entries, "rule", "rule-thin.png",
-                   pix_rule_thin(), "procedural",
-                   "1px hairline with central diamond")
-    if want("hold"):
-        for index in range(1, 9):
-            source = ensure_real_hold(index, allow_model, refresh)
-            image = pixel_hold_from(source)
-            save_entry(PIXEL_DIR, entries, "hold", f"hold-{index}.png", image,
-                       "procedural",
-                       f"12-colour subset of the theme palette, quantised twin of realistic hold {index}")
-    if want("wordmark"):
-        save_entry(PIXEL_DIR, entries, "wordmark", "wordmark.png",
-                   pixel_wordmark(), "procedural",
-                   "Silkscreen typeset, thresholded to hard pixels")
-    if want("constellation"):
-        for kind in ("mage", "warrior", "thief"):
-            save_entry(PIXEL_DIR, entries, "constellation",
-                       f"constellation-{kind}.png", pix_constellation(kind),
-                       "procedural", "1px steel star-lines, bronze stars")
-    if want("weather"):
-        for kind in ("clear", "cloud", "rain", "snow", "fog"):
-            save_entry(PIXEL_DIR, entries, "weather", f"weather-{kind}.png",
-                       pix_weather(kind), "procedural",
-                       "16-colour palette, 1px grid")
-    if want("moon"):
-        for index in range(8):
-            save_entry(PIXEL_DIR, entries, "moon", f"moon-{index}.png",
-                       pix_moon(index), "procedural",
-                       "16-colour steel disc, bronze rim, hard phase mask")
-    return entries
-
-
 def write_manifest(directory: Path, entries: list[dict],
                    merge: bool = False) -> None:
     directory.mkdir(parents=True, exist_ok=True)
@@ -1725,8 +1201,6 @@ def verify_theme(directory: Path, label: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=("realistic", "pixel"),
-                        help="build one theme only")
     parser.add_argument("--family", choices=FAMILIES, action="append",
                         help="build one family (repeatable)")
     parser.add_argument("--refresh-model", action="store_true",
@@ -1742,21 +1216,10 @@ def main(argv: list[str] | None = None) -> int:
     allow_model = not args.no_model
 
     if not args.verify:
-        if args.only in (None, "realistic"):
-            entries = build_realistic(want, allow_model, args.refresh_model)
-            write_manifest(REAL_DIR, entries, merge=bool(args.family))
-        if args.only in (None, "pixel"):
-            entries = build_pixel(want, allow_model, args.refresh_model)
-            write_manifest(PIXEL_DIR, entries, merge=bool(args.family))
+        entries = build_realistic(want, allow_model, args.refresh_model)
+        write_manifest(REAL_DIR, entries, merge=bool(args.family))
 
-    failures: list[str] = []
-    themes = []
-    if args.only in (None, "realistic"):
-        themes.append((REAL_DIR, "realistic"))
-    if args.only in (None, "pixel"):
-        themes.append((PIXEL_DIR, "pixel"))
-    for directory, label in themes:
-        failures.extend(verify_theme(directory, label))
+    failures: list[str] = verify_theme(REAL_DIR, "realistic")
 
     if failures:
         print("\nFAILURES")

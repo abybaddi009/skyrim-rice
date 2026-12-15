@@ -6,10 +6,9 @@ Attribution at https://www.rw-designer.com/cursor-set/skyrim. The original
 .cur/.ani files live in assets/cursors/source/ and are copied through the
 installer's attribution file.
 
-The pixel pass quantises every frame to the 16-colour rice palette, thresholds
-alpha, and uses nearest-neighbour upscaling. The realistic pass preserves the
-source antialiasing and scales smoothly. Animated source cursors keep their
-frames and timing; static source cursors stay static.
+The set preserves the source antialiasing and scales smoothly. Animated
+source cursors keep their frames and timing; static source cursors stay
+static.
 
     python3 scripts/make_cursors.py
     python3 scripts/make_cursors.py --check
@@ -30,14 +29,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets" / "cursors" / "source"
 SIZES = (24, 32, 48)
 XCURSOR_IMAGE = 0xFFFD0002
-
-# 16-colour palette, identical to scripts/make_pixel_art.py.
-PALETTE = (
-    (7, 11, 15), (10, 18, 24), (16, 28, 35), (26, 38, 48),
-    (36, 54, 64), (47, 63, 74), (78, 98, 109), (139, 153, 165),
-    (192, 199, 200), (230, 220, 203), (184, 151, 90), (201, 168, 106),
-    (111, 208, 184), (62, 143, 138), (217, 142, 92), (138, 69, 42),
-)
 
 SOURCES: dict[str, list[str]] = {
     "normal": ["left_ptr", "default", "arrow", "top_left_arrow", "context-menu"],
@@ -69,18 +60,8 @@ SOURCES: dict[str, list[str]] = {
     "link": ["alias", "link"],
 }
 
-THEMES = {
-    "pixel": {
-        "name": "skyrim-pixel",
-        "display": "Skyrim Pixel Cursors",
-        "pixel": True,
-    },
-    "realistic": {
-        "name": "skyrim-realistic",
-        "display": "Skyrim Realistic Cursors",
-        "pixel": False,
-    },
-}
+THEME_NAME = "skyrim-realistic"
+THEME_DISPLAY = "Skyrim Realistic Cursors"
 
 
 def cur_hotspot(blob: bytes) -> tuple[int, int]:
@@ -142,30 +123,10 @@ def open_cur(blob: bytes) -> Image.Image:
     return Image.open(io.BytesIO(blob)).convert("RGBA")
 
 
-def quantize(image: Image.Image) -> Image.Image:
-    source = image.convert("RGBA")
-    alpha = source.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
-    pixels = source.load()
-    out = Image.new("RGBA", source.size, (0, 0, 0, 0))
-    dst = out.load()
-    for y in range(source.height):
-        for x in range(source.width):
-            if alpha.getpixel((x, y)) == 0:
-                continue
-            r, g, b, _ = pixels[x, y]
-            best = min(PALETTE, key=lambda p: (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2)
-            dst[x, y] = (*best, 255)
-    return out
-
-
-def frame_at(image: Image.Image, size: int, pixel: bool) -> Image.Image:
+def frame_at(image: Image.Image, size: int) -> Image.Image:
     if size == image.width:
-        scaled = image.copy()
-    elif pixel and size > image.width:
-        scaled = image.resize((size, size), Image.NEAREST)
-    else:
-        scaled = image.resize((size, size), Image.LANCZOS)
-    return quantize(scaled) if pixel else scaled
+        return image.copy()
+    return image.resize((size, size), Image.LANCZOS)
 
 
 def premultiplied_argb(image: Image.Image) -> bytes:
@@ -204,9 +165,8 @@ def index_theme(display: str) -> str:
     )
 
 
-def generate(theme_name: str) -> Path:
-    theme = THEMES[theme_name]
-    root = ROOT / "themes" / theme_name / "assets" / "cursors" / theme["name"]
+def generate() -> Path:
+    root = ROOT / "themes" / "realistic" / "assets" / "cursors" / THEME_NAME
     cursors = root / "cursors"
     shutil.rmtree(cursors, ignore_errors=True)
     cursors.mkdir(parents=True, exist_ok=True)
@@ -217,7 +177,7 @@ def generate(theme_name: str) -> Path:
         for blob, delay in zip(blobs, delays):
             frame = open_cur(blob)
             for size in SIZES:
-                scaled = frame_at(frame, size, theme["pixel"])
+                scaled = frame_at(frame, size)
                 sx = round(xhot * size / frame.width)
                 sy = round(yhot * size / frame.height)
                 sx = min(max(sx, 0), size - 1)
@@ -234,8 +194,8 @@ def generate(theme_name: str) -> Path:
             except OSError:
                 target.write_bytes(first.read_bytes())
 
-    (root / "index.theme").write_text(index_theme(theme["display"]), encoding="utf-8")
-    (root / "cursor.theme").write_text(index_theme(theme["display"]), encoding="utf-8")
+    (root / "index.theme").write_text(index_theme(THEME_DISPLAY), encoding="utf-8")
+    (root / "cursor.theme").write_text(index_theme(THEME_DISPLAY), encoding="utf-8")
     license_file = ROOT / "assets" / "cursors" / "LICENSE"
     if license_file.exists():
         shutil.copy2(license_file, root / "LICENSE")
@@ -269,18 +229,15 @@ def check_xcursor(path: Path) -> tuple[int, int]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--theme", choices=sorted(THEMES), action="append")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    themes = args.theme or sorted(THEMES)
-    for name in themes:
-        root = generate(name)
-        if args.check:
-            for path in sorted((root / "cursors").iterdir()):
-                check_xcursor(path)
-        count = len(list((root / "cursors").iterdir()))
-        print(f"generated {root.relative_to(ROOT)} ({count} names)")
+    root = generate()
+    if args.check:
+        for path in sorted((root / "cursors").iterdir()):
+            check_xcursor(path)
+    count = len(list((root / "cursors").iterdir()))
+    print(f"generated {root.relative_to(ROOT)} ({count} names)")
     return 0
 
 

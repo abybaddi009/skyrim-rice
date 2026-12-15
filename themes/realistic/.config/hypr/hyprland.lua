@@ -17,7 +17,6 @@ local shouts     = rofi .. " -show shouts"
 local keys       = rofi .. " -show keys"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
 local hold       = configHome .. "/waybar/scripts/hold.py"
-local themeSwitch = configHome .. "/skyrim-rice/switch-theme.sh"
 
 local function is_plugin_loaded(name)
     for _, plugin in pairs(hl.get_loaded_plugins()) do
@@ -220,7 +219,6 @@ hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WI
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperMenu), { description = "WALLPAPER ATLAS" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(themeSwitch .. " next"), { description = "NEXT THEME" })
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(helpers .. "/clipboard.sh show"), { description = "CLIPBOARD HISTORY" })
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("hyprlock"), { description = "LOCK SCREEN" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(helpers .. "/recover-lock.sh"), { locked = true, description = "RESTART LOCK SCREEN" })
