@@ -244,7 +244,7 @@ and restored volume 0.76, source 1.00, brightness 100%; only the known Qt
 `out/qs-phase3-control-center-wifi.png`,
 `out/qs-phase3-control-center-bluetooth.png`.
 
-### Phase 4 - Atlas of Holds [ ]
+### Phase 4 - Atlas of Holds [x]
 
 Deliver:
 
@@ -269,6 +269,8 @@ Deliver:
   restore the original hold/wallpaper.
 
 Screenshot: `out/qs-phase4-atlas.png`.
+
+Result (2026-12-15): Implemented `Panels/AtlasPanel.qml` inside the shared transparent `PanelOverlay` with a centered 1640x900 carved-stone frame; the dimmed/blurred scene fills only the 31px frame interior and the desktop remains visible outside it. Added the header/compass (N/E/S/W, 8 ticks, gold direction needle), eight-hold rail with cached thumbnails, 16:9 crossfaded hero, motto/meta/custom-override line, fit cycle (`cover`/`contain`/`tile`), zenity custom browse with safe copy/override persistence, keyboard/click handling, and async ffmpeg preview generation under `Paths.cacheRoot + "/wallpicker"` with source-wallpaper fallback while pending. `Holds` now persists workspace hold choices to `$CONFIG/hypr/holds.json`, `$STORE/holds.json`, runtime `skyrim-hold`, clears overrides, updates the in-memory model for the bar, and applies via `hyprctl hyprpaper wallpaper` with hyprpaper recovery/retries; `shell.qml` adds `atlasSelect`/`atlasCycleFit`/`atlasApply`/`atlasBrowse`/`atlasClose` IPC wired through `ShellState`. `SUPER+SHIFT+W` now calls `qs ipc call skyrim openPanel atlas`. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN, no QML errors), opening via IPC, `atlasSelect 4` + `atlasCycleFit` (Windhelm, SOUTH, volcanic hero, CONTAIN), and `atlasApply` on workspace 1 (`listactive` -> `themes/realistic/assets/wallpapers/volcanic.png`, live/store hold maps and runtime state -> `1|WINDHELM|volcanic`, bar wordmark -> `◆ WINDHELM`). Restored backups and original tundra wallpaper/workspace, confirmed repo `assets/holds.json` unchanged, stopped Quickshell, and restored waybar/swaync. Screenshots: `out/qs-phase4-atlas.png`, `out/qs-phase4-atlas-selected.png`, `out/qs-phase4-atlas-applied.png`.
 
 ### Phase 5 - Journal overlay [ ]
 

@@ -8,7 +8,8 @@ PanelWindow {
 
     readonly property bool isCalendar: ShellState.activePanel === "calendar"
     readonly property bool isControl: ShellState.activePanel === "control-center"
-    readonly property bool active: isCalendar || isControl
+    readonly property bool isAtlas: ShellState.activePanel === "atlas"
+    readonly property bool active: isCalendar || isControl || isAtlas
 
     anchors {
         top: true
@@ -49,7 +50,7 @@ PanelWindow {
 
     Shortcut {
         sequence: "Escape"
-        enabled: overlay.active
+        enabled: overlay.active && !overlay.isAtlas
         onActivated: ShellState.closePanel()
     }
 
@@ -58,9 +59,16 @@ PanelWindow {
         anchors.fill: parent
         focus: true
 
-        Keys.onEscapePressed: function(event) {
-            ShellState.closePanel()
-            event.accepted = true
+        Keys.onPressed: function(event) {
+            if (overlay.isAtlas) {
+                atlasPanel.handleKey(event)
+                event.accepted = true
+                return
+            }
+            if (event.key === Qt.Key_Escape) {
+                ShellState.closePanel()
+                event.accepted = true
+            }
         }
 
         // Click outside the panel closes it.
@@ -77,6 +85,7 @@ PanelWindow {
             anchors.topMargin: Theme.barHeight + 8
             anchors.right: parent.right
             anchors.rightMargin: 10
+            visible: overlay.isCalendar || overlay.isControl
             width: overlay.isCalendar ? calendarPanel.width : controlPanel.width
             height: overlay.isCalendar ? calendarPanel.height : controlPanel.desiredHeight
             opacity: overlay.active ? 1.0 : 0.0
@@ -109,6 +118,12 @@ PanelWindow {
                 anchors.fill: parent
                 visible: overlay.isControl
             }
+        }
+
+        AtlasPanel {
+            id: atlasPanel
+            anchors.fill: parent
+            visible: overlay.isAtlas
         }
     }
 }

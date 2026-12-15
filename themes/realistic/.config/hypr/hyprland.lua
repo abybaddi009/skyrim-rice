@@ -12,7 +12,6 @@ local terminal   = helpers .. "/terminal.sh"
 local rofi       = helpers .. "/rofi-x11.sh"
 local menu       = rofi .. " -show drun"
 local windowMenu = rofi .. " -show windows"
-local wallpaperMenu = helpers .. "/wallpicker.sh"
 local shouts     = rofi .. " -show shouts"
 local keys       = rofi .. " -show keys"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
@@ -215,7 +214,7 @@ hl.bind(mainMod .. " + M",      hl.dsp.exit(), { description = "EXIT HYPRLAND" }
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileMgr), { description = "OPEN FILE MANAGER" })
 hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(menu), { description = "OPEN LAUNCHER" })
 hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(windowMenu), { description = "WINDOW SWITCHER" })
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(wallpaperMenu), { description = "WALLPAPER ATLAS" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call skyrim openPanel atlas"), { description = "WALLPAPER ATLAS" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(shouts), { description = "SHOUTS" })
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(keys), { description = "KEYS OF FATE" })
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(helpers .. "/clipboard.sh show"), { description = "CLIPBOARD HISTORY" })
