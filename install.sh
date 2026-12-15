@@ -590,7 +590,13 @@ for f in font.lua tabbar.lua; do
     fi
 done
 
-for dir in hypr rofi waybar swaync quickshell wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct control-center connect-dialog; do
+# Remove the retired shell stacks from earlier installs before copying the
+# Quickshell-era config directories.
+rm -rf "$CONFIG/rofi" "$CONFIG/waybar" "$CONFIG/swaync" \
+       "$CONFIG/control-center" "$CONFIG/connect-dialog"
+rm -f "$CONFIG/hypr/hyprlock.conf"
+
+for dir in hypr quickshell wezterm gtk-3.0 gtk-4.0 qt5ct qt6ct; do
     rm -rf "$CONFIG/$dir"
     cp -a "$ROOT/themes/realistic/.config/$dir" "$CONFIG/$dir"
 done
@@ -605,11 +611,9 @@ fi
 # views on the light Breeze colors.
 cp "$ROOT/themes/realistic/.config/kdeglobals" "$CONFIG/kdeglobals"
 
-# mako was replaced by swaync; drop its obsolete config.
+# mako is obsolete; drop its old config if present.
 rm -rf "$CONFIG/mako"
 
-# Waybar does not shell-expand tray icon paths.
-sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/waybar/config.jsonc"
 sed -i "s|\$HOME/.config|$CONFIG|g" "$CONFIG/qt5ct/qt5ct.conf" "$CONFIG/qt6ct/qt6ct.conf"
 
 say "Installing the WezTerm engine"
@@ -645,60 +649,39 @@ mkdir -p "$CONFIG/hypr/wallpapers"
 rm -f "$CONFIG/hypr/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"*.svg
 cp "$ROOT/themes/realistic/assets/wallpapers/"*.png "$CONFIG/hypr/wallpapers/"
 rm -f "$CONFIG/hypr/wordwall"*.png "$CONFIG/hypr/lock"*.png
-cp "$ROOT/themes/realistic/assets/lock/"*.png "$CONFIG/hypr/"
 cp "$ROOT/assets/holds.json" "$CONFIG/hypr/holds.json"
 cp "$ROOT/assets/holds.json" "$STORE/holds.json"
 mkdir -p "$CONFIG/hypr/assets"
 cp "$ROOT/themes/realistic/assets/chrome/grand-frame.png" "$CONFIG/hypr/assets/grand-frame.png"
 
 say "Installing shared helpers"
-mkdir -p "$CONFIG/waybar/scripts" "$CONFIG/rofi/scripts" "$STORE/scripts"
-cp "$ROOT/scripts/shouts.sh" "$ROOT/scripts/keys.sh" "$ROOT/scripts/windows.sh" \
-   "$ROOT/scripts/osd.sh" "$ROOT/scripts/clipboard.sh" \
-   "$ROOT/scripts/terminal.sh" "$ROOT/scripts/power.sh" "$ROOT/scripts/connect-dialog.sh" \
-   "$ROOT/scripts/connect_dialog.py" "$ROOT/scripts/control_center.py" "$ROOT/scripts/control-center.sh" \
-   "$ROOT/scripts/calendar.py" "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/rofi-x11.sh" \
-   "$ROOT/scripts/lock-frames.sh" "$ROOT/scripts/recover-lock.sh" \
-   "$ROOT/scripts/caps-lock.sh" "$ROOT/scripts/sddm-theme.sh" \
-   "$ROOT/scripts/wallpicker.py" "$ROOT/scripts/wallpicker.sh" "$STORE/scripts/"
-cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
-    "$STORE/scripts/"
-cp "$ROOT/scripts/hold.py" "$ROOT/scripts/skyrim-date.py" "$ROOT/scripts/media.sh" \
-    "$CONFIG/waybar/scripts/"
-cp "$ROOT/scripts/shouts.sh" "$CONFIG/rofi/scripts/"
-cp "$ROOT/scripts/keys.sh" "$CONFIG/rofi/scripts/"
-cp "$ROOT/scripts/windows.sh" "$CONFIG/rofi/scripts/"
-cp "$ROOT/scripts/rofi-x11.sh" "$CONFIG/rofi/scripts/"
-rm -f "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh" \
-      "$STORE/scripts/wallpaper.sh" "$CONFIG/rofi/scripts/wallpaper.sh"
-chmod +x "$CONFIG/waybar/scripts/hold.py" \
-         "$CONFIG/waybar/scripts/skyrim-date.py" \
-         "$CONFIG/waybar/scripts/media.sh" \
-         "$CONFIG/rofi/scripts/shouts.sh" \
-         "$CONFIG/rofi/scripts/keys.sh" \
-         "$CONFIG/rofi/scripts/windows.sh" \
-         "$CONFIG/rofi/scripts/rofi-x11.sh" \
-         "$STORE/scripts/osd.sh" \
+mkdir -p "$STORE/scripts"
+cp "$ROOT/scripts/screenshot.sh" "$ROOT/scripts/recover-lock.sh" \
+   "$ROOT/scripts/keys.sh" "$ROOT/scripts/clipboard.sh" \
+   "$ROOT/scripts/hold.py" "$ROOT/scripts/terminal.sh" \
+   "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/caps-lock.sh" \
+   "$ROOT/scripts/sddm-theme.sh" "$ROOT/scripts/skyrim-date.py" \
+   "$STORE/scripts/"
+# Clean out helpers from pre-Quickshell installs.
+rm -f "$STORE/scripts/shouts.sh" "$STORE/scripts/windows.sh" \
+      "$STORE/scripts/osd.sh" "$STORE/scripts/power.sh" \
+      "$STORE/scripts/connect-dialog.sh" "$STORE/scripts/connect_dialog.py" \
+      "$STORE/scripts/control_center.py" "$STORE/scripts/control-center.sh" \
+      "$STORE/scripts/calendar.py" "$STORE/scripts/rofi-x11.sh" \
+      "$STORE/scripts/lock-frames.sh" "$STORE/scripts/media.sh" \
+      "$STORE/scripts/wallpicker.py" "$STORE/scripts/wallpicker.sh" \
+      "$STORE/scripts/wifi.sh" "$STORE/scripts/bluetooth.sh" \
+      "$STORE/scripts/wallpaper.sh"
+chmod +x "$STORE/scripts/screenshot.sh" \
+         "$STORE/scripts/recover-lock.sh" \
+         "$STORE/scripts/keys.sh" \
          "$STORE/scripts/clipboard.sh" \
-         "$STORE/scripts/terminal.sh" \
-    "$STORE/scripts/power.sh" \
-    "$STORE/scripts/connect-dialog.sh" \
-    "$STORE/scripts/connect_dialog.py" \
-    "$STORE/scripts/control_center.py" \
-    "$STORE/scripts/control-center.sh" \
-    "$STORE/scripts/calendar.py" \
-    "$STORE/scripts/load-plugins.sh" \
-    "$STORE/scripts/windows.sh" \
-    "$STORE/scripts/wallpicker.py" \
-    "$STORE/scripts/wallpicker.sh" \
-    "$STORE/scripts/rofi-x11.sh" \
-    "$STORE/scripts/lock-frames.sh" \
-    "$STORE/scripts/recover-lock.sh" \
-    "$STORE/scripts/caps-lock.sh" \
-    "$STORE/scripts/sddm-theme.sh" \
          "$STORE/scripts/hold.py" \
-         "$STORE/scripts/skyrim-date.py" \
-         "$STORE/scripts/media.sh"
+         "$STORE/scripts/terminal.sh" \
+         "$STORE/scripts/load-plugins.sh" \
+         "$STORE/scripts/caps-lock.sh" \
+         "$STORE/scripts/sddm-theme.sh" \
+         "$STORE/scripts/skyrim-date.py"
 
 say "Generating the lock frames"
 if [ -f "$ROOT/assets/Skyrim Final Hd Live Wallpaper_1080p.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
@@ -733,19 +716,21 @@ install_tabbar
 
 say "Checking session binaries"
 missing=()
-for bin in hyprland hyprpm quickshell waybar hyprpaper hypridle rofi wezterm dolphin ffmpeg nm-applet blueman-applet pavucontrol cliphist swaync iw jq python3; do
+for bin in hyprland hyprpm hyprctl quickshell hyprpaper hypridle wezterm dolphin ffmpeg \
+           grim slurp wl-copy wl-paste cliphist brightnessctl playerctl wpctl nmcli \
+           bluetoothctl notify-send zenity jq python3 pgrep; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
-python3 -c 'import gi; gi.require_version("Gtk", "4.0")' >/dev/null 2>&1 ||
-    missing+=("python-gobject/gtk4")
 if [ ${#missing[@]} -gt 0 ]; then
     printf '  missing: %s\n' "${missing[*]}"
     cat <<'EOF'
   install with:
-    sudo pacman -S --needed hyprland hyprpm quickshell waybar hyprpaper hyprlock hypridle rofi \
-      wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist swaync libnotify brightnessctl \
-      playerctl network-manager-applet blueman pavucontrol iw \
-  python python-gobject gtk4 jq papirus-icon-theme
+    sudo pacman -S --needed hyprland hyprpm quickshell hyprpaper hypridle \
+      wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist libnotify zenity \
+      brightnessctl playerctl wireplumber pipewire \
+      networkmanager bluez-utils blueman jq python procps-ng \
+      papirus-icon-theme
+  optional emergency lock fallback: hyprlock
 EOF
 fi
 if ! [ -d /usr/share/icons/Papirus-Dark ] &&
@@ -762,24 +747,38 @@ fi
 cat <<EOF
 
 Done. Required packages (Arch):
-  hyprland hyprpm quickshell waybar hyprpaper hyprlock hypridle rofi wezterm dolphin ffmpeg
-  grim slurp
-  wl-clipboard cliphist swaync libnotify brightnessctl playerctl wireplumber pipewire
-  network-manager-applet blueman pavucontrol
-  qt5ct qt6ct papirus-icon-theme noto-fonts python python-gobject gtk4
-  starship fastfetch
+  hyprland hyprpm quickshell hyprpaper hypridle wezterm dolphin ffmpeg
+  grim slurp wl-clipboard cliphist libnotify zenity brightnessctl playerctl
+  wireplumber pipewire networkmanager bluez-utils blueman jq python procps-ng
+  qt5ct qt6ct papirus-icon-theme noto-fonts starship fastfetch
+  Optional emergency lock fallback: hyprlock (Quickshell owns the lock screen)
   Window-frame plugin: hyprpm update; hyprpm add https://codeberg.org/zacoons/imgborders; hyprpm enable imgborders
   Optional terminal fallback: foot (the launcher tries it after WezTerm)
 
+Quickshell surfaces: compass bar, OSD, notifications, Tamrielic calendar,
+control center (volume/mic/brightness, inline Wi-Fi/Bluetooth),
+Atlas of Holds, The Book of Fate journal (apps, windows, shouts, keys,
+clipboard), and the session lock. SDDM uses the realistic login gate.
+
+IPC examples (run in the session; qs ipc show lists all targets):
+  qs ipc call skyrim getState
+  qs ipc call skyrim openPanel calendar
+  qs ipc call skyrim openJournal keys
+  qs ipc call skyrim showOsd volume 50
+  qs ipc call skyrim lock
+
 Controls: SUPER+Return terminal · SUPER+R applications ·
-SUPER+Tab window switcher · SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
+SUPER+Tab window switcher · SUPER+Shift+W wallpaper atlas ·
+SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
 SUPER+Shift+V clipboard history ·
-SUPER+L lock · SUPER+Q close · SUPER+F fullscreen · SUPER+V float ·
-SUPER+1..8 holds · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
+SUPER+L lock · SUPER+Shift+L restart lock · SUPER+Q close ·
+SUPER+F fullscreen · SUPER+V float ·
+SUPER+1..8 holds I–VIII · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
 PRINT region screenshot · Shift+Print full screenshot ·
 SUPER+Print save screenshot.
+Media/brightness keys update the Quickshell OSD.
 
-The eight holds own workspaces 1..8 and their scenes.
+The eight holds own workspaces I–VIII and their scenes.
 Regenerate the realistic theme from generated/ with:
   python3 scripts/import_generated.py
 

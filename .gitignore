@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
 out/*
-!out/realistic-desktop.png
-!out/realistic-launcher.png
-!out/realistic-control-center.png
-!out/realistic-calendar.png
-!out/atlas-realistic.png
+!out/quickshell-desktop.png
+!out/quickshell-journal.png
+!out/quickshell-keys.png
+!out/quickshell-atlas.png
+!out/quickshell-control-center.png
+!out/quickshell-calendar.png
+!out/quickshell-lock.png

@@ -1,7 +1,7 @@
 // ~/.config/sddm/themes/skyrim-realistic/Main.qml - SKYRIM RICE
 //
 // Login surface for the realistic pass. It mirrors themes/realistic's
-// hyprlock: the same Oswald clock, Tamrielic date, steel password channel,
+// lock screen: the same Oswald clock, Tamrielic date, steel password channel,
 // ember caps lock cue, and the live lock video frames cross-faded at 1 fps.
 // The greeter runs as the sddm user, so it cannot run the hold/date scripts;
 // the Tamrielic date is computed here from the same 360-day rule.

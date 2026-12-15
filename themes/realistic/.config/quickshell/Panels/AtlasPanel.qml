@@ -42,7 +42,7 @@ Item {
     readonly property int panelW: 1640
     readonly property int panelH: 900
     readonly property int frameInset: 31
-    readonly property string previewDir: Paths.cacheRoot + "/wallpicker"
+    readonly property string previewDir: Paths.cacheRoot + "/atlas"
 
     readonly property var selectedHold: {
         if (catalog.length === 0) {

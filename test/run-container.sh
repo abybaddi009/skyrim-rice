@@ -40,6 +40,6 @@ exec podman run --rm -it \
             ALT|CTRL) sed -i "s/\"SUPER\"/\"$SKYRIM_MOD\"/" "$HOME/.config/hypr/hyprland.lua" ;;
             *) echo "SKYRIM_MOD must be SUPER, ALT or CTRL" >&2; exit 1 ;;
         esac
-        echo "==> nested rice: $SKYRIM_MOD+Return wezterm | $SKYRIM_MOD+R rofi | $SKYRIM_MOD+M exit"
+        echo "==> nested rice: $SKYRIM_MOD+Return wezterm | $SKYRIM_MOD+R journal | $SKYRIM_MOD+M exit"
         exec dbus-run-session -- Hyprland --i-am-really-stupid
     '

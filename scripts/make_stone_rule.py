@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Cut the bar's 1px stone rule and the SwayNC stone edges from the frame.
+"""Cut the bar's 1px stone rule and the notification/OSD stone edges from the frame.
 
 The visible inner lip of grand-frame.png sits around row 170; the middle
 x=700..1350 avoids the carved corner arcs. The 1920 px strip becomes the
-bar's bottom rule; the 64 px tile gives swaync its 1px stone border. Low and
+bar's bottom rule; the 64 px tile gives notifications and the OSD their 1px stone border. Low and
 critical urgency are colourised copies of the same lip.
 """
 from pathlib import Path
@@ -12,8 +12,8 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME = ROOT / "themes/realistic/assets/chrome/grand-frame.png"
-BAR = ROOT / "themes/realistic/.config/waybar/stone-rule.png"
-SWAYNC = ROOT / "themes/realistic/.config/swaync/stone-edge.png"
+BAR = ROOT / "themes/realistic/assets/chrome/stone-rule.png"
+SWAYNC = ROOT / "themes/realistic/assets/chrome/stone-edge.png"
 SWAYNC_LOW = SWAYNC.with_name("stone-edge-low.png")
 SWAYNC_CRITICAL = SWAYNC.with_name("stone-edge-critical.png")
 WIDTH = 1920

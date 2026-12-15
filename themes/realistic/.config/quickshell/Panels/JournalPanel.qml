@@ -19,7 +19,7 @@ Item {
     readonly property int contentW: plateW - sideMargin * 2
     readonly property int rowHeight: 33
     readonly property int visibleRows: 7
-    readonly property string platePath: Paths.themeRoot + "/.config/rofi/journal.png"
+    readonly property string platePath: Paths.asset("chrome/journal.png")
 
     readonly property var modeDefs: [
         { key: "drun", label: "RUN" },
@@ -431,7 +431,13 @@ Item {
                 }
                 var ws = ""
                 if (client.workspace) {
-                    ws = String(client.workspace.name || client.workspace.id || "")
+                    var wsName = String(client.workspace.name || client.workspace.id || "")
+                    var wsId = Number(client.workspace.id)
+                    if (/^[0-9]+$/.test(wsName) && wsId >= 1 && wsId <= 8) {
+                        ws = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"][Math.round(wsId)]
+                    } else {
+                        ws = wsName
+                    }
                 }
                 var meta = (cls !== "" ? cls : "WINDOW") + (ws !== "" ? " · WS " + ws : "")
                 list.push({

@@ -53,7 +53,7 @@ Item {
     }
 
     // Alternating frame layers, 1 fps with a 0.5 s crossfade, matching the
-    // old hyprlock live video lock.
+    // Quickshell 1 fps lock frame loop.
     Image {
         id: frameA
         anchors.fill: parent
@@ -135,7 +135,7 @@ Item {
         }
     }
 
-    // Full-surface click target and cursor hider (hyprlock hide_cursor).
+    // Full-surface click target and cursor hider.
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton

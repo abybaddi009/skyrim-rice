@@ -533,7 +533,7 @@ fi
                             anchors.verticalCenter: parent.verticalCenter
                             width: 16
                             height: 16
-                            source: Paths.fileUrl(Paths.waybarIcon("volume.png"))
+                            source: Paths.fileUrl(Paths.asset("icons/volume.png"))
                             sourceSize.width: 16
                             sourceSize.height: 16
                             fillMode: Image.PreserveAspectFit

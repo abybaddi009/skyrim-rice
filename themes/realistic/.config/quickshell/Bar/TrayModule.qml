@@ -15,40 +15,40 @@ Item {
     function mappedIcon(id) {
         var key = String(id || "")
         if (key === "udiskie" || key.indexOf("udiskie") === 0) {
-            return Paths.waybarIcon("udiskie.png")
+            return Paths.asset("icons/udiskie.png")
         }
         if (key === "steam") {
-            return Paths.waybarIcon("steam.png")
+            return Paths.asset("icons/steam.png")
         }
         if (key === "discord" || key === "discord-canary") {
-            return Paths.waybarIcon("discord.png")
+            return Paths.asset("icons/discord.png")
         }
         if (key === "TelegramDesktop" || key === "telegram") {
-            return Paths.waybarIcon("telegram.png")
+            return Paths.asset("icons/telegram.png")
         }
         if (key === "spotify") {
-            return Paths.waybarIcon("spotify.png")
+            return Paths.asset("icons/spotify.png")
         }
         if (key === "syncthing") {
-            return Paths.waybarIcon("syncthing.png")
+            return Paths.asset("icons/syncthing.png")
         }
         if (key === "dropbox" || key.indexOf("dropbox-client-") === 0) {
-            return Paths.waybarIcon("dropbox.png")
+            return Paths.asset("icons/dropbox.png")
         }
         if (key === "copyq") {
-            return Paths.waybarIcon("copyq.png")
+            return Paths.asset("icons/copyq.png")
         }
         if (key === "remmina-icon" || key === "satchel") {
-            return Paths.waybarIcon("satchel.png")
+            return Paths.asset("icons/satchel.png")
         }
         if (key === "volumeicon" || key === "pasystray") {
-            return Paths.waybarIcon("volume.png")
+            return Paths.asset("icons/volume.png")
         }
         if (key === "blueman" || key === "blueman-applet") {
-            return Paths.waybarIcon("blueman.png")
+            return Paths.asset("icons/blueman.png")
         }
         if (key === "nm-applet" || key === "network") {
-            return Paths.waybarIcon("network.png")
+            return Paths.asset("icons/network.png")
         }
         return ""
     }
@@ -71,7 +71,7 @@ Item {
                 return themed
             }
         }
-        return Paths.fileUrl(Paths.waybarIcon("satchel.png"))
+        return Paths.fileUrl(Paths.asset("icons/satchel.png"))
     }
 
     Rectangle {

@@ -1,21 +1,10 @@
 #!/usr/bin/env bash
-# Clipboard history in the themed rofi journal. Requires cliphist + wl-clipboard.
+# Clipboard history store/clear/watch for autostart and the Quickshell
+# journal (which reads `cliphist list` directly). Requires cliphist +
+# wl-clipboard.
 set -euo pipefail
 
-CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
-case "${1:-show}" in
-    show)
-        for cmd in cliphist rofi wl-copy; do
-            command -v "$cmd" >/dev/null 2>&1 || {
-                command -v notify-send >/dev/null 2>&1 &&
-                    notify-send -a "The Hold" "CLIPBOARD" "$cmd is not installed"
-                exit 1
-            }
-        done
-        chosen="$(cliphist list | "$CONFIG/skyrim-rice/scripts/rofi-x11.sh" -dmenu -i -theme "$CONFIG/rofi/config.rasi" -p "CLIPBOARD")" || exit 0
-        [ -n "$chosen" ] || exit 0
-        printf '%s' "$chosen" | cliphist decode | wl-copy
-        ;;
+case "${1:-}" in
     clear)
         command -v cliphist >/dev/null 2>&1 || exit 1
         cliphist wipe
@@ -31,7 +20,7 @@ case "${1:-show}" in
         exec wl-paste --watch cliphist store
         ;;
     *)
-        echo "usage: $0 [show|clear|store|watch]" >&2
+        echo "usage: $0 [watch|store|clear]" >&2
         exit 2
         ;;
 esac

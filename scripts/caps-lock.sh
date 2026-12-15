@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hyprlock caps lock cue: prints the marker only while Caps Lock is active.
+# Lock-screen caps lock cue: prints the marker only while Caps Lock is active.
 #
 # Hyprland drives the keyboard's caps lock LED from its XKB state, so the LED
 # stays live while the session is locked. Keyboards without an LED fall back

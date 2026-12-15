@@ -1,8 +1,7 @@
 # Quickshell rice - implementation plan
 
-Status: in progress. This document is the design contract, phase log, and
-screenshot index for replacing the non-compositor shell surfaces with
-Quickshell.
+Status: complete. Phases 1–7 are finished; this document is the design
+contract, phase log, and screenshot index for the Quickshell shell.
 
 Runtime baseline verified on 2026-12-15:
 
@@ -11,8 +10,9 @@ Runtime baseline verified on 2026-12-15:
   package was built against Qt 6.12.0 while the system has Qt 6.12.1. Tests
   must check the Quickshell log for crashes or QML errors after every launch.
 - `grim` is available for reference screenshots.
-- Current live session: `waybar`, `swaync`, `hyprpaper`. The old GTK/rofi
-  surfaces remain in `~/.config` until phase 7 cutover.
+- At conversion start the live session ran `waybar`, `swaync`, `hyprpaper`
+  and the old GTK/rofi surfaces lived in `~/.config`. Phase 7 removed those
+  legacy repository/installer surfaces; Quickshell now owns the shell.
 
 ## 1. Goal and design language
 
@@ -28,8 +28,9 @@ one QML process:
 - Motion: heavy ease-out, no bounce, short fades/slides. No continuous
   full-screen blur or video decoding unless justified.
 - Reuse existing repo art: `assets/ui/*`, `assets/chrome/grand-frame.png`,
-  `assets/wallpapers/*`, `assets/holds.json`, `rofi/journal.png`,
-  `swaync/stone-edge.png`, and `waybar/icons/*` until cleanup.
+  `assets/wallpapers/*`, `assets/holds.json`, `assets/chrome/journal.png`,
+  `assets/chrome/stone-edge*.png`, `assets/chrome/stone-rule.png`, and
+  `assets/icons/*`.
 - Never invent a second visual language. Panels read as stone/ink/parchment
   surfaces from the same world.
 - Framed surfaces must stay transparent outside the carved stone silhouette:
@@ -38,9 +39,12 @@ one QML process:
   across the full layer surface. Applies to Calendar, Control Center, Atlas,
   and Journal.
 
-## 2. Replacement matrix
+## 2. Historical replacement matrix (pre-Quickshell -> final)
 
-| Surface | Current implementation | Target |
+This table records what each surface replaced; Phase 7 deleted the legacy
+config directories, scripts, and lock config.
+
+| Surface | Historical implementation | Final |
 |---|---|---|
 | Top bar | Waybar (`themes/realistic/.config/waybar/`) | Quickshell `Bar/Bar.qml` |
 | OSD | `scripts/osd.sh` -> `swaync` | Quickshell `Overlays/Osd.qml` + IPC |
@@ -54,9 +58,9 @@ one QML process:
 | SDDM login | `themes/realistic/sddm/` QML | Keep SDDM; share visual tokens only |
 | Hyprland, hyprpaper, hypridle | compositor daemons | Keep |
 
-Old configs/scripts stay in the tree until phase 7 so earlier phases can be
-tested and reviewed without a risky simultaneous cleanup. Autostart/bindings
-switch to Quickshell as each surface is verified.
+Old configs/scripts stayed in the tree through phase 6 so earlier phases
+could be tested and reviewed without a risky simultaneous cleanup. Phase 7
+completed the cutover and removed them.
 
 ## 3. QML architecture
 
@@ -73,24 +77,31 @@ themes/realistic/.config/quickshell/
     Holds.qml               holds.json model, active workspace/hold, switching
     ShellState.qml          open panel, journal mode, panel subviews
   Components/
-    StoneFrame.qml          BorderImage/stone frame helper
-    PanelSurface.qml        shared panel chrome, anchored/fullscreen modes
+    StoneFrame.qml          9-slice Image carved-stone frame (31px inset)
   Bar/
     Bar.qml                 top PanelWindow + module layout
-    Compass.qml             eight holds, active gold marker, hover hold label
+    Compass.qml             eight workspace cells with persistent Roman numerals I-VIII, active gold marker, hover hold label
     MediaModule.qml         MPRIS/playerctl media display
     TrayModule.qml          StatusNotifier items and menu
   Overlays/
     Osd.qml                 volume/mic/brightness OSD
     Notifications.qml       popup stack + server
   Panels/
+    PanelOverlay.qml        transparent full-screen panel host
     CalendarPanel.qml       Tamrielic calendar + moon phase
-    ControlCenterPanel.qml  sliders, radios, Wi-Fi/Bluetooth views
-    AtlasPanel.qml          full-screen Atlas of Holds
+    ControlCenterPanel.qml  sliders, radios, Wi-Fi/Bluetooth rows
+    WifiView.qml            inline Wi-Fi scan/connect
+    BluetoothView.qml       inline Bluetooth scan/connect
+    AtlasPanel.qml          transparent Atlas of Holds
     JournalPanel.qml        apps / windows / shouts / keys / clipboard
+    Command.qml             async process helper
+    StoneButton.qml         square stone button
+    StoneSlider.qml         square stone slider
+    StoneSwitch.qml         square stone switch
   Lock/
     LockView.qml            shared lock rendering (preview and locked surface)
-    LockController.qml      WlSessionLock + PAM + frame loop
+    LockController.qml      PAM + frame loop + caps cue
+    LockPreview.qml         SKYRIM_LOCK_PREVIEW overlay
 ```
 
 Shared singleton contracts (names are stable across phases):
@@ -129,6 +140,11 @@ path and the installed path.
 
 ## 4. Phase plan and acceptance
 
+The deliverables and results in this section are the historical conversion
+log, kept for design history. Files or surfaces named there that were
+retired in Phase 7 are historical context only; the final runtime is the
+Phase 7 state.
+
 Screenshots are reference artifacts under ignored `out/` unless later noted.
 Every phase agent must:
 
@@ -139,7 +155,8 @@ Every phase agent must:
 3. Test interactions through Quickshell IPC (`qs ipc -p ... call skyrim ...`)
    and, where safe, Hyprland state changes.
 4. Stop its test Quickshell process and restore the original live session
-   processes (`waybar`, `swaync`) unless the phase explicitly cuts over.
+   processes during the pre-cutover phases; Phase 7 retired those legacy
+   processes and Quickshell is the live shell.
 5. Report files changed, commands run, log results, and screenshot paths.
 6. Never modify the real `~/.config` during phase testing; use repo paths and
    temporary backups for runtime state (`~/.config/hypr/holds.json`, overrides)
@@ -154,16 +171,17 @@ Deliver:
   bar pieces (`Compass`, media, tray).
 - `IpcHandler` target `skyrim` with the panel/journal functions above.
 - Bar: 32px top layer surface, full width, night background, 1px stone rule,
-  compass of eight holds with active gold marker, active hold name/wordmark
-  centered (`◆ WHITERUN` style), `?` keybind button, Tamrielic date (computed
-  locally, matching `scripts/skyrim-date.py`), clock `HH:MM`, media module
-  when a player exists, tray icons (map known app IDs to existing icons,
-  fallback to theme icon), settings cog. Hover/active states use gold/bronze;
-  no rounding. Clicking date/cog/`?` calls `ShellState` (panels arrive in
-  later phases).
-- Hyprland autostart starts Quickshell instead of Waybar; `install.sh` copies
-  the `quickshell` config directory and adds `quickshell` to package hints.
-  Keep old Waybar files until phase 7.
+  eight workspace cells showing persistent Roman numerals I-VIII based on
+  workspace/hold id with the active workspace/hold marked in gold, hover hold
+  name and click activation, active hold name/wordmark centered
+  (`◆ WHITERUN` style), `?` keybind button, Tamrielic date (computed locally,
+  matching `scripts/skyrim-date.py`), clock `HH:MM`, media module when a
+  player exists, tray icons (map known app IDs to existing icons, fallback to
+  theme icon), settings cog. Hover/active states use gold/bronze; no rounding.
+  Clicking date/cog/`?` calls `ShellState` (panels arrive in later phases).
+- Hyprland autostart starts Quickshell instead of the legacy bar; `install.sh`
+  copies the `quickshell` config directory and adds `quickshell` to package
+  hints. Keep legacy bar files until phase 7.
 - Test: bar renders at 1920x1080, no QML errors/warnings in log; switching
   workspaces updates the active hold/marker; `qs ipc ... openPanel calendar`
   changes state without errors; media/tray absence is graceful.
@@ -171,14 +189,17 @@ Deliver:
 Screenshot: `out/qs-phase1-bar.png`.
 
 Result (2026-12-15): Implemented the Quickshell foundation singletons, stone
-frame helper, IPC target `skyrim`, and 32px compass bar (eight-hold compass
-with active marker, `◆ HOLD` wordmark, `?`, Tamrielic date, clock, graceful
-media/tray modules, tray icon mapping, cog, 1px stone rule). Verified repo
-launch (`-p`) and a temporary-HOME installed-style launch, workspace 1↔5
-updates the active hold and marker, IPC panel/journal state transitions, and
-a missing-assets launch without crashing; the only log warning is the expected
-Qt 6.12.0/6.12.1 package-build notice. Hyprland autostart now starts
-`quickshell`; `install.sh` copies `quickshell` and lists the package hint.
+frame helper, IPC target `skyrim`, and 32px bar (eight workspace cells with
+persistent Roman numerals I-VIII, active gold marker and gold numeral, hover
+hold-name label, click activation, `◆ HOLD` wordmark, `?`, Tamrielic date,
+clock, graceful media/tray modules, tray icon mapping, cog, 1px stone rule;
+Phase 7 finalized the cell labels as Roman numerals I-VIII sized to fit
+without clipping). Verified repo launch (`-p`) and a temporary-HOME
+installed-style launch, hold I↔V updates the active hold and marker, IPC
+panel/journal state transitions, and a missing-assets launch without crashing;
+the only log warning is the expected Qt 6.12.0/6.12.1 package-build notice.
+Hyprland autostart now starts `quickshell`; `install.sh` copies `quickshell`
+and lists the package hint.
 
 ### Phase 2 - OSD and notifications [x]
 
@@ -186,22 +207,22 @@ Deliver:
 
 - `Overlays/Osd.qml`: layer-shell centered lower-middle OSD, square stone/ink
   panel, 1px rule; volume (with mute state), microphone mute, and brightness
-  bars; auto-hide. `IpcHandler` methods `showOsd(kind, value)` and action
-  helpers as agreed with `scripts/osd.sh`.
+  bars; auto-hide. `IpcHandler` methods `showOsd(kind, value)` plus direct
+  media/brightness action IPC used by Hyprland bindings.
 - `Overlays/Notifications.qml`: `NotificationServer`, top-right popup stack
   below the bar, max visible stack, close button, urgency styles (low
   steel-blue, normal stone, critical ember), inline actions, timeout handling.
-- `scripts/osd.sh` still performs `wpctl`/`brightnessctl` changes and sends
-  Quickshell IPC so media/brightness keys keep working if the shell restarts.
-  Update bindings only if needed; keep media key behavior intact.
-- Hyprland autostart stops starting swaync; Quickshell owns notifications.
+- Media/brightness keys perform `wpctl`/`brightnessctl` changes and send
+  Quickshell IPC directly, so they keep working if the shell restarts.
+- Hyprland autostart stops any legacy notification daemon; Quickshell owns
+  notifications.
 - Test with `notify-send` normal/critical/low and `qs ipc ... showOsd ...`
   (also test actual volume/brightness keys if safe, restoring values). Verify
   no second notification daemon conflict.
 
 Screenshots: `out/qs-phase2-notifications.png`, `out/qs-phase2-osd.png`.
 
-Result (2026-12-15): Implemented `Overlays/Osd.qml` (lower-third square stone/ink panel with 1px stone art rule, icon, Oswald label/value, 24-segment bar, muted ember states, 1.4s auto-hide and coalesced updates) and `Overlays/Notifications.qml` (`NotificationServer` with tracked notifications, top-right 348px stack below the bar capped at 4 visible, stone-edge/low/critical borders, app icon/name, summary/body, close button, inline actions plus default click action, low 5s / normal 6s / critical sticky timeouts, replacement/expiry/close cleanup). Added `showOsd(kind, value)` to the `skyrim` IPC target while keeping the Phase 1 functions, rewired `scripts/osd.sh` to keep `wpctl`/`brightnessctl` actions and send Quickshell IPC without failing when the shell is absent, and removed swaync from the Hyprland autostart. Verified repo launch with swaync/waybar stopped (Quickshell owned `org.freedesktop.Notifications`), notify-send low/normal/critical and action notifications plus replacement/expiry/close, all OSD kinds and auto-hide, and `osd.sh` actions with volume/mic/brightness restored; only the expected Qt 6.12.0/6.12.1 package warning appears in the log.
+Result (2026-12-15): Implemented `Overlays/Osd.qml` (lower-third square stone/ink panel with 1px stone art rule, icon, Oswald label/value, 24-segment bar, muted ember states, 1.4s auto-hide and coalesced updates) and `Overlays/Notifications.qml` (`NotificationServer` with tracked notifications, top-right 348px stack below the bar capped at 4 visible, stone-edge/low/critical borders, app icon/name, summary/body, close button, inline actions plus default click action, low 5s / normal 6s / critical sticky timeouts, replacement/expiry/close cleanup). Added `showOsd(kind, value)` to the `skyrim` IPC target while keeping the Phase 1 functions, wired the media/brightness key bindings to apply `wpctl`/`brightnessctl` directly and send Quickshell IPC (the temporary shell helper was removed in Phase 7), and removed legacy notification/bar daemons from the Hyprland autostart. Verified repo launch with the legacy daemons stopped (Quickshell owned `org.freedesktop.Notifications`), notify-send low/normal/critical and action notifications plus replacement/expiry/close, all OSD kinds and auto-hide, and media/brightness actions with volume/mic/brightness restored; only the expected Qt 6.12.0/6.12.1 package warning appears in the log.
 
 ### Phase 3 - Calendar and control center [x]
 
@@ -209,7 +230,8 @@ Deliver:
 
 - `Panels/CalendarPanel.qml`: anchored below the bar, stone/journal surface;
   Tamrielic month/year, weekday grid, today highlighted gold, moon phase icon
-  and name matching `scripts/calendar.py`; previous/next month navigation;
+  and name matching the Tamrielic calendar rules (bar/skyrim-date.py);
+  previous/next month navigation;
   Esc and click-outside close.
 - `Panels/ControlCenterPanel.qml`: anchored panel with live volume slider and
   mute, brightness slider, battery/state, mic mute, Wi-Fi row (status, radio
@@ -258,9 +280,9 @@ Deliver:
   `~/.config/skyrim-rice/wallpapers/custom/`. A full-screen transparent input
   surface may sit behind the frame for click-outside/keyboard capture, but it
   must not paint outside the frame.
-- Assignment writes runtime hold map/overrides the same way `hold.py` /
-  `wallpicker.py` do, applies the wallpaper through hyprpaper IPC, and keeps
-  the eight-hold rail. Keyboard: arrows/1-8 select, `F` fit, `B` browse,
+- Assignment writes runtime hold map/overrides the same way `hold.py` does,
+  applies the wallpaper through hyprpaper IPC, and keeps the eight-hold rail.
+  Keyboard: arrows/1-8 select, `F` fit, `B` browse,
   `Enter` assign, `Esc` close; mouse click works.
 - Bind `SUPER+Shift+W` to Quickshell Atlas (via IPC or a wrapper) and keep
   the live session's current hold state restored after testing.
@@ -270,7 +292,7 @@ Deliver:
 
 Screenshot: `out/qs-phase4-atlas.png`.
 
-Result (2026-12-15): Implemented `Panels/AtlasPanel.qml` inside the shared transparent `PanelOverlay` with a centered 1640x900 carved-stone frame; the dimmed/blurred scene fills only the 31px frame interior and the desktop remains visible outside it. Added the header/compass (N/E/S/W, 8 ticks, gold direction needle), eight-hold rail with cached thumbnails, 16:9 crossfaded hero, motto/meta/custom-override line, fit cycle (`cover`/`contain`/`tile`), zenity custom browse with safe copy/override persistence, keyboard/click handling, and async ffmpeg preview generation under `Paths.cacheRoot + "/wallpicker"` with source-wallpaper fallback while pending. `Holds` now persists workspace hold choices to `$CONFIG/hypr/holds.json`, `$STORE/holds.json`, runtime `skyrim-hold`, clears overrides, updates the in-memory model for the bar, and applies via `hyprctl hyprpaper wallpaper` with hyprpaper recovery/retries; `shell.qml` adds `atlasSelect`/`atlasCycleFit`/`atlasApply`/`atlasBrowse`/`atlasClose` IPC wired through `ShellState`. `SUPER+SHIFT+W` now calls `qs ipc call skyrim openPanel atlas`. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN, no QML errors), opening via IPC, `atlasSelect 4` + `atlasCycleFit` (Windhelm, SOUTH, volcanic hero, CONTAIN), and `atlasApply` on workspace 1 (`listactive` -> `themes/realistic/assets/wallpapers/volcanic.png`, live/store hold maps and runtime state -> `1|WINDHELM|volcanic`, bar wordmark -> `◆ WINDHELM`). Restored backups and original tundra wallpaper/workspace, confirmed repo `assets/holds.json` unchanged, stopped Quickshell, and restored waybar/swaync. Screenshots: `out/qs-phase4-atlas.png`, `out/qs-phase4-atlas-selected.png`, `out/qs-phase4-atlas-applied.png`.
+Result (2026-12-15): Implemented `Panels/AtlasPanel.qml` inside the shared transparent `PanelOverlay` with a centered 1640x900 carved-stone frame; the dimmed/blurred scene fills only the 31px frame interior and the desktop remains visible outside it. Added the header/compass (N/E/S/W, 8 ticks, gold direction needle), eight-hold rail with cached thumbnails, 16:9 crossfaded hero, motto/meta/custom-override line, fit cycle (`cover`/`contain`/`tile`), zenity custom browse with safe copy/override persistence, keyboard/click handling, and async ffmpeg preview generation under `Paths.cacheRoot + "/atlas"` with source-wallpaper fallback while pending. `Holds` now persists workspace hold choices to `$CONFIG/hypr/holds.json`, `$STORE/holds.json`, runtime `skyrim-hold`, clears overrides, updates the in-memory model for the bar, and applies via `hyprctl hyprpaper wallpaper` with hyprpaper recovery/retries; `shell.qml` adds `atlasSelect`/`atlasCycleFit`/`atlasApply`/`atlasBrowse`/`atlasClose` IPC wired through `ShellState`. `SUPER+SHIFT+W` now calls `qs ipc call skyrim openPanel atlas`. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN, no QML errors), opening via IPC, `atlasSelect 4` + `atlasCycleFit` (Windhelm, SOUTH, volcanic hero, CONTAIN), and `atlasApply` on workspace 1 (`listactive` -> `themes/realistic/assets/wallpapers/volcanic.png`, live/store hold maps and runtime state -> `1|WINDHELM|volcanic`, bar wordmark -> `◆ WINDHELM`). Restored backups and original tundra wallpaper/workspace, confirmed repo `assets/holds.json` unchanged, stopped Quickshell, and restored waybar/swaync. Screenshots: `out/qs-phase4-atlas.png`, `out/qs-phase4-atlas-selected.png`, `out/qs-phase4-atlas-applied.png`.
 
 ### Phase 5 - Journal overlay [x]
 
@@ -281,7 +303,7 @@ Deliver:
   - `drun`: applications from `DesktopEntries` or `.desktop` parsing; search
     and launch.
   - `windows`: Hyprland clients/toplevels; filter and focus.
-  - `shouts`: actions matching `scripts/shouts.sh`; do not trigger
+  - `shouts`: lock via Quickshell IPC, suspend, logout, reboot; do not trigger
     destructive test actions.
   - `keys`: live `hyprctl binds -j` cheatsheet matching `scripts/keys.sh`;
     read-only; Enter/Esc closes.
@@ -289,14 +311,14 @@ Deliver:
 - `ShellState.openJournal(mode)` and `?` bar button open the right mode; Esc
   closes; outside click closes. Update `SUPER+R`, `SUPER+Tab`,
   `SUPER+Shift+R`, `SUPER+Shift+K`, `SUPER+Shift+V` bindings to Quickshell
-  IPC. Keep old rofi scripts/configs until phase 7.
+  IPC. Keep temporary legacy configs until phase 7.
 - Test: open each mode via IPC and screenshot at least launcher and keys;
   filter list, move selection, close without errors. Do not execute logout,
   reboot, or suspend actions; do not clobber the user's clipboard history.
 
 Screenshots: `out/qs-phase5-launcher.png`, `out/qs-phase5-keys.png`.
 
-Result (2026-12-15): Implemented `Panels/JournalPanel.qml` as a centered 842x652 carved-stone surface (31px `StoneFrame` around the opaque 780x590 `rofi/journal.png` plate; desktop remains visible outside the frame) inside the shared transparent `PanelOverlay` with exclusive keyboard focus, Esc/outside-click close, Tab/Shift+Tab mode cycling, clickable tabs/rows, wheel navigation and all five modes: filtered `DesktopEntries` drun (terminal apps via `terminal.sh`), `hyprctl -j clients` focus via `hl.dsp.focus({ window = "address:…" })`, shouts (`hyprlock`/suspend/exit/reboot, not activated in tests), live `keys.sh` two-column cheatsheet, and `cliphist list`/numeric-ID `cliphist decode | wl-copy` clipboard history. Added `journalQuery`/`journalMove`/`journalActivate`/`journalState` IPC plus journal fields in `getState`, wired through `ShellState`; updated the five Hyprland journal bindings to Quickshell IPC. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN), 93 drun apps / Dolphin filter, 60 key rows / wallpaper filter, real window focus switch to a temporary zenity window (then closed and original focus restored), terminal launch (htop opened and closed), clipboard 750 entries and empty-filter state without overwriting clipboard, and shouts without activation; wtype/ydotool/xdotool are not installed, so keyboard/mouse handlers were verified structurally plus IPC state transitions. Screenshots: `out/qs-phase5-launcher.png`, `out/qs-phase5-launcher-filtered.png`, `out/qs-phase5-keys.png`, `out/qs-phase5-windows.png`, `out/qs-phase5-clipboard.png`, `out/qs-phase5-clipboard-empty.png`, `out/qs-phase5-clipboard-scrolled.png`, `out/qs-phase5-shouts.png`.
+Result (2026-12-15): Implemented `Panels/JournalPanel.qml` as a centered 842x652 carved-stone surface (31px `StoneFrame` around the opaque 780x590 `assets/chrome/journal.png` plate; desktop remains visible outside the frame) inside the shared transparent `PanelOverlay` with exclusive keyboard focus, Esc/outside-click close, Tab/Shift+Tab mode cycling, clickable tabs/rows, wheel navigation and all five modes: filtered `DesktopEntries` drun (terminal apps via `terminal.sh`), `hyprctl -j clients` focus via `hl.dsp.focus({ window = "address:…" })`, shouts (Quickshell lock IPC/suspend/exit/reboot, not activated in tests), live `keys.sh` two-column cheatsheet, and `cliphist list`/numeric-ID `cliphist decode | wl-copy` clipboard history. Added `journalQuery`/`journalMove`/`journalActivate`/`journalState` IPC plus journal fields in `getState`, wired through `ShellState`; updated the five Hyprland journal bindings to Quickshell IPC. Verified repo launch (only the known Qt 6.12.0/6.12.1 WARN), 93 drun apps / Dolphin filter, 60 key rows / wallpaper filter, real window focus switch to a temporary zenity window (then closed and original focus restored), terminal launch (htop opened and closed), clipboard 750 entries and empty-filter state without overwriting clipboard, and shouts without activation; wtype/ydotool/xdotool are not installed, so keyboard/mouse handlers were verified structurally plus IPC state transitions. Screenshots: `out/qs-phase5-launcher.png`, `out/qs-phase5-launcher-filtered.png`, `out/qs-phase5-keys.png`, `out/qs-phase5-windows.png`, `out/qs-phase5-clipboard.png`, `out/qs-phase5-clipboard-empty.png`, `out/qs-phase5-clipboard-scrolled.png`, `out/qs-phase5-shouts.png`.
 
 ### Phase 6 - Lock screen [x]
 
@@ -307,8 +329,9 @@ Deliver:
   with 0.5s crossfade (fallback to the theme color/background if frames are
   missing), Cinzel clock, Tamrielic date, active hold label, stone password
   channel, inline auth states, caps-lock cue, no unlock IPC.
-- PAM authentication matching the existing hyprlock service; verify the
-  service name and `PamContext` API from local qmltypes before coding.
+- PAM authentication matching the existing system PAM service (the service
+  name is `hyprlock`); verify the service name and `PamContext` API from local
+  qmltypes before coding.
 - Preview mode (environment variable or explicit preview component) that
   renders the exact LockView in a full-screen overlay for safe screenshot
   without locking the live session. If feasible, test the actual
@@ -323,8 +346,8 @@ Screenshot: `out/qs-phase6-lock.png`.
 Result (2026-12-15): Implemented shared `Lock/LockController.qml` and
 `Lock/LockView.qml` (1 fps/0.5 s frame crossfade, active hold composite →
 wordwall → night fallback, Cinzel clock, hold label, Tamrielic date, stone
-channel, inline PAM/caps states, PAM `hyprlock`, PAM-only unlock, no unlock
-IPC), safe `SKYRIM_LOCK_PREVIEW=1` overlay (`Lock/LockPreview.qml`),
+channel, inline PAM/caps states, system PAM service `hyprlock`, PAM-only
+unlock, no unlock IPC), safe `SKYRIM_LOCK_PREVIEW=1` overlay (`Lock/LockPreview.qml`),
 `WlSessionLock` in `shell.qml`, IPC `lock()`/`getState.locked`, and trigger
 migration in `hyprland.lua`, `hypridle.conf`, `JournalPanel.qml`, and
 `scripts/recover-lock.sh`. Verified normal launch, preview and no-frames
@@ -332,7 +355,7 @@ fallback screenshots, PAM failure path (completed Error; no QML errors), and
 a real nested Hyprland `WlSessionLock` unlock-free test; successful PAM
 authentication requires the user password.
 
-### Phase 7 - Cutover, cleanup, documentation [ ]
+### Phase 7 - Cutover, cleanup, documentation [x]
 
 Deliver:
 
@@ -347,7 +370,34 @@ Deliver:
   both repo and installed-style path, no QML errors, IPC smoke, final
   screenshots, `git diff --check`. Do not commit; main commits after review.
 
-Screenshots: `out/quickshell-desktop.png` and final surface references.
+Screenshots: `out/quickshell-desktop.png`, `quickshell-journal.png`,
+`quickshell-keys.png`, `quickshell-atlas.png`,
+`quickshell-control-center.png`, `quickshell-calendar.png`,
+`quickshell-lock.png`.
+
+Result (2026-12-15): Restored persistent Roman workspace numerals I-VIII in
+the Quickshell bar (`Bar/Compass.qml`) with active gold numeral/marker, hover
+hold-name label, click activation, and cells sized to fit `VIII` without
+clipping/overlap; kept Atlas rail/meta, journal window labels, keybind
+descriptions, and docs in Roman I-VIII. Moved still-used art into `assets/chrome/`
+(`stone-edge*.png`, `journal.png`, `stone-rule.png`) and `assets/icons/`
+(tray icons), updated all QML through `Paths.asset(...)`, and removed the
+legacy `Paths` waybar helpers. Deleted the legacy config directories
+(`waybar`, `swaync`, `rofi`, `control-center`, `connect-dialog`) and
+`hypr/hyprlock.conf`; deleted the obsolete Python/rofi/GTK/OSD/lock-frame
+helpers and trimmed `clipboard.sh` to watch/store/clear. `make_lock_frames.sh`
+stays for installer lockframe generation. Updated `hyprland.lua` hold path,
+removed stale GTK/rofi rules, and wired media/brightness keys to inline
+`wpctl`/`brightnessctl` + `qs ipc call skyrim showOsd`; fixed `hypridle.conf`
+hold paths while keeping Quickshell lock + documented emergency hyprlock
+fallback. Installer now copies only Quickshell-era config dirs, removes old
+configs/scripts, installs only runtime helpers, and updates dependency hints
+and Done IPC/controls text. Rewrote README/SPEC, refreshed PROMPTS/test docs,
+and cleaned QUICKSHELL architecture/risk notes. Verified repo and temp-HOME
+installed-style Quickshell launches with only the known Qt warning, IPC
+state/panels/journal/OSD transitions, framed-panel transparency, clean
+1920x1080 screenshots, temp-HOME install smoke with stubbed sudo/hyprctl,
+syntax checks, and legacy-reference audit.
 
 ## 5. Verification commands
 
@@ -361,27 +411,29 @@ grim out/qs-test.png
 kill "$QS_PID"
 
 # Installed-style path check (after install.sh in temp HOME if needed)
-XDG_CONFIG_HOME="$TMP/home/.config" quickshell -c default ...
+HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/.config" quickshell >out/qs-installed.log 2>&1 &
 
 # Syntax/static checks
 python3 -m py_compile scripts/*.py
 bash -n install.sh scripts/*.sh
+luac -p themes/realistic/.config/hypr/hyprland.lua
 git diff --check
 ```
 
-Remember the live session normally runs `waybar`, `swaync`, `hyprpaper`; stop
-`waybar`/`swaync` only while capturing screenshots, and restore them if the
-phase does not replace them permanently. Never leave the desktop without a bar
-between phases.
+The live session now runs Quickshell (plus `hyprpaper`/`hypridle`). During
+pre-cutover phases tests stopped/restored the then-active bar/notification
+daemons; never leave the desktop without a bar while testing, and do not run a
+second notification daemon alongside Quickshell.
 
 ## 6. Known risks
 
 - Quickshell 0.3.2 warns it was built for Qt 6.12.0 against system Qt 6.12.1;
   any crash is a blocker to report and work around, not hide.
 - Layer-shell surfaces do not receive `imgborders`; Quickshell paints stone
-  frames itself with `BorderImage`/assets.
-- Notification daemon ownership is exclusive; never run swaync and Quickshell
-  notification server together in the same session.
+  frames itself with `StoneFrame` (9-slice `Image.sourceClipRect`) and
+  `assets/chrome/grand-frame.png`.
+- Notification daemon ownership is exclusive; never run a second notification
+  daemon alongside Quickshell's notification server.
 - Wi-Fi PSK focus/IME, Bluetooth pairing, and clipboard ownership are the
   likely input edge cases.
 - `WlSessionLock` failure can strand a session; test preview and nested

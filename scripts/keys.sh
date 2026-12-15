@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Rofi script mode: print the live Hyprland keymap as a readable page.
+# Print the live Hyprland keymap as a readable page (used by the journal).
 # Selection is intentionally inert; the page is a reference, not an action.
 set -u
 
-# Rofi re-invokes script mode with the selected entry as $1.  Returning no
-# rows then simply closes the page.
 if [ "$#" -gt 0 ]; then
     exit 0
 fi
@@ -36,11 +34,11 @@ key_names = {
 exec_names = (
     ("env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin", "FILES / DOLPHIN"),
     ("wezterm start --always-new-process", "TERMINAL"),
-    ("rofi-x11.sh -show drun", "APPLICATIONS"),
-    ("rofi-x11.sh -show window", "WINDOW SWITCHER"),
-    ("rofi-x11.sh -show shouts", "SHOUTS / SESSION"),
-    ("rofi-x11.sh -show keys", "KEYBIND CHEATSHEET"),
-    ("hyprlock", "LOCK SCREEN"),
+    ("qs ipc call skyrim openJournal drun", "APPLICATIONS"),
+    ("qs ipc call skyrim openJournal windows", "WINDOW SWITCHER"),
+    ("qs ipc call skyrim openJournal shouts", "SHOUTS / SESSION"),
+    ("qs ipc call skyrim openJournal keys", "KEYBIND CHEATSHEET"),
+    ("qs ipc call skyrim lock", "LOCK SCREEN"),
     ("grim", "REGION SCREENSHOT"),
 )
 directions = {"left": "LEFT", "right": "RIGHT", "up": "UP", "down": "DOWN"}

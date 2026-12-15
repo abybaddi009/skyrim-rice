@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Keep the current hold and its wallpaper in sync.
 
-Called by Hyprland on workspace changes, by the bar for its label, and by
-hyprlock for the hold name. The scene map is assets/holds.json;
+Called by Hyprland on workspace changes and by hypridle on resume for the
+hold name. The scene map is assets/holds.json;
 install.sh puts it at ~/.config/hypr/holds.json. A per-workspace custom
 wallpaper in ~/.config/skyrim-rice/wallpaper-overrides.json takes precedence
 over the hold's generated scene.

@@ -26,8 +26,6 @@ QtObject {
         : (storeRoot + "/holds.json")
     readonly property string overridesJson: storeRoot + "/wallpaper-overrides.json"
     readonly property string cacheRoot: cacheHome + "/skyrim-rice"
-    readonly property string waybarRoot: themeRoot + "/.config/waybar"
-    readonly property string waybarIconsRoot: waybarRoot + "/icons"
     readonly property string lockframesDir: storeRoot + "/lockframes"
     readonly property string lockAssetsDir: asset("lock")
     readonly property string lockWordwall: asset("lock/wordwall.png")
@@ -38,14 +36,6 @@ QtObject {
 
     function script(rel) {
         return scriptsRoot + "/" + rel
-    }
-
-    function waybarFile(rel) {
-        return waybarRoot + "/" + rel
-    }
-
-    function waybarIcon(name) {
-        return waybarIconsRoot + "/" + name
     }
 
     function lockComposite(scene) {

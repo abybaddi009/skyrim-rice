@@ -1,23 +1,27 @@
 # Skyrim rice - Hyprland
 
 A Skyrim-flavoured Hyprland rice: charcoal, cold steel, parchment and ember;
-Cinzel/Oswald display type, generated hold landscapes, a carved-stone wallpaper
-atlas, and a live video-frame lock.
+Cinzel/Oswald display type, generated hold landscapes, a carved-stone Atlas
+of Holds, a journal launcher, and a live video-frame lock.
 
-It ships GTK 3/4 and Qt 5/6 chrome, Papirus-Dark icons, the themed cursor set,
-Starship/Fastfetch colours, a swaync OSD, clipboard history, a control center,
-a calendar, and screenshots. Hyprland 0.57 Lua config; Wayland only. Details:
-[SPEC.md](SPEC.md).
+The shell chrome is one Quickshell process: compass bar, OSD, notifications,
+Tamrielic calendar, control center with inline Wi-Fi/Bluetooth, Atlas of
+Holds, The Book of Fate journal, and the session lock. Hyprland 0.57 Lua
+config, WezTerm, SDDM login gate, GTK/Qt chrome, cursor set, Starship/Fastfetch
+colours, clipboard history, and screenshots complete the rice. Wayland only.
+Details: [SPEC.md](SPEC.md).
 
 ## Screenshots
 
 Live 1920x1080 captures.
 
-![desktop](out/realistic-desktop.png)
-![launcher](out/realistic-launcher.png)
-![control center](out/realistic-control-center.png)
-![calendar](out/realistic-calendar.png)
-![wallpaper atlas](out/atlas-realistic.png)
+![desktop](out/quickshell-desktop.png)
+![journal](out/quickshell-journal.png)
+![keys](out/quickshell-keys.png)
+![atlas of holds](out/quickshell-atlas.png)
+![control center](out/quickshell-control-center.png)
+![calendar](out/quickshell-calendar.png)
+![lock screen](out/quickshell-lock.png)
 
 ## Install
 
@@ -27,9 +31,10 @@ Live 1920x1080 captures.
 
 The installer copies the theme into `~/.config`, keeps an installed copy under
 `~/.config/skyrim-rice/themes`, installs the bundled fonts and cursor theme,
-and replaces existing `hypr`, `rofi`, `waybar`, `swaync`, `wezterm`,
-`gtk-3.0`, `gtk-4.0`, `qt5ct`, `qt6ct`, `kdeglobals`, `starship.toml`, and
-`fastfetch`; back them up first.
+and replaces existing `hypr`, `quickshell`, `wezterm`, `gtk-3.0`, `gtk-4.0`,
+`qt5ct`, `qt6ct`, `kdeglobals`, `starship.toml`, and `fastfetch`; back them up
+first. Retired shell config directories and an old lock config are removed
+during the migration.
 
 The installer also installs the SDDM login theme under
 `/usr/share/sddm/themes` and selects it through
@@ -53,15 +58,16 @@ On a multi-user machine the name line above the password channel becomes a
 Packages (Arch):
 
 ```sh
-sudo pacman -S --needed hyprland hyprpm waybar hyprpaper hyprlock hypridle rofi \
-  wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist swaync libnotify jq iw \
-  playerctl wireplumber pipewire brightnessctl \
-  network-manager-applet blueman pavucontrol \
-  qt5ct qt6ct papirus-icon-theme noto-fonts \
-  python python-gobject gtk4 starship fastfetch
+sudo pacman -S --needed hyprland hyprpm quickshell hyprpaper hypridle \
+  wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist libnotify zenity \
+  brightnessctl playerctl wireplumber pipewire \
+  networkmanager bluez-utils blueman jq python procps-ng \
+  qt5ct qt6ct papirus-icon-theme noto-fonts starship fastfetch
 ```
 
-`mako` is retired: `sudo pacman -R mako` if it is still installed.
+`hyprlock` is optional only as an emergency fallback if Quickshell is
+unavailable; the shell lock is Quickshell's `WlSessionLock`. `mako` is
+retired: `sudo pacman -R mako` if it is still installed.
 
 The stone frame comes from the `imgborders` plugin:
 
@@ -99,64 +105,107 @@ Without a saved choice WezTerm uses the `rule` separator and the `flat` style.
 `fzf` makes the font picker searchable; without it the installer lists the
 monospace families.
 
-## Bar and control center
+## Quickshell shell
 
-The bar carries the hold/compass, the Tamrielic date (click it for the
-calendar), the clock, media, the tray, and a cog. The cog opens the control
-center: volume, battery, Wi-Fi with SSID and signal, Bluetooth, brightness,
-and microphone. Wi-Fi and Bluetooth each carry a bronze switch that toggles
-the radio (`nmcli radio wifi`, `bluetoothctl power`); the chevrons open GTK4
-Wi-Fi and Bluetooth panes with a scan button, live signal, and an inline
-password field. There are no separate volume, battery, or
-Bluetooth modules on the bar.
+One `quickshell` config (`themes/realistic/.config/quickshell/`, installed at
+`~/.config/quickshell/`) owns every shell surface:
 
-Tray icons use generated bronze line art; unknown SNI icons keep their own
-art. NetworkManager and Blueman applets are retired.
+- **Bar** — 32px top layer surface with eight workspace cells labelled in
+  persistent Roman numerals I-VIII (the active workspace/hold is highlighted
+  in gold; hover shows the hold name and clicking activates it), `◆ HOLD`
+  wordmark, `?` keybind button, Tamrielic date, clock, media module, tray
+  icons, and settings cog. Click the date for the calendar; the cog opens the
+  control center.
+- **OSD** — lower-third stone/ink panel with 24-segment bars for volume,
+  microphone, brightness, and muted states. Media and brightness keys apply
+  the change and send `skyrim showOsd` IPC.
+- **Notifications** — Quickshell notification server with a top-right stack,
+  urgency stone edges (low steel-blue, normal stone, critical ember), inline
+  actions, and timeouts.
+- **Calendar** — carved-stone month grid with gold today highlight, month/year
+  navigation, Tamrielic date, and moon phase.
+- **Control center** — live volume/mic/brightness sliders and mute toggles,
+  battery state, and inline Wi-Fi and Bluetooth views: scan, network/device
+  lists, PSK entry, radio power, and connect/disconnect for each.
+- **Atlas of Holds** — centered carved-stone surface with the eight-hold rail,
+  crossfaded hero preview, compass, hold motto, cover/contain/tile fit cycle,
+  custom image browsing, and per-workspace assignment/override persistence.
+- **Journal / The Book of Fate** — centered `chrome/journal.png` plate inside
+  the stone frame with modes: apps (`RUN`), window switcher (`WINDOWS`), shouts
+  (`SHOUTS`: lock/suspend/logout/reboot), live keybind cheatsheet (`KEYS`),
+  and clipboard history (`CLIP`). Keyboard, mouse, and Tab/Shift+Tab work.
+- **Lock** — Quickshell `WlSessionLock` with 1 fps lockframe crossfade (or the
+  active hold's lock composite/wordwall fallback), Cinzel clock, Tamrielic
+  date, stone password channel, PAM authentication, inline auth states, and a
+  Caps Lock cue. No unlock IPC exists; only a successful PAM conversation
+  clears the lock.
+
+IPC target `skyrim` is available from the session:
+
+```sh
+qs ipc show                                    # list IPC targets/methods
+qs ipc call skyrim getState
+qs ipc call skyrim openPanel calendar          # calendar | control-center | atlas
+qs ipc call skyrim openPanel control-center
+qs ipc call skyrim openJournal keys            # drun | windows | shouts | keys | clipboard
+qs ipc call skyrim setControlView wifi         # home | wifi | bluetooth
+qs ipc call skyrim showOsd volume 50
+qs ipc call skyrim closePanel
+qs ipc call skyrim lock
+```
+
+From the repo checkout add `-p themes/realistic/.config/quickshell` to `qs`
+and launch with `quickshell -p themes/realistic/.config/quickshell`.
+
+Tray icons use generated bronze line art from `assets/icons/`; unknown SNI
+icons keep their own art. NetworkManager and Blueman applets are retired.
 
 ## Chrome
 
 GTK/Qt apps get the palette and type through theme configs; new windows pick
 up changes, running toolkits keep their old colours until restarted. Every
-native toplevel, the control center, and the calendar use the generated
-9-slice stone frame drawn by `imgborders` from
-`themes/realistic/assets/chrome/grand-frame.png`. `border_size` is 0 and both
-border colours are transparent. The bar has a 1px stone rule, the launcher is
-its journal plate, and swaync notifications use the frame lip (steel for low,
-stone for normal, ember for critical). Bronze stays a text and selection
-accent, never a panel border.
+native toplevel uses the generated 9-slice stone frame drawn by `imgborders`
+from `themes/realistic/assets/chrome/grand-frame.png`. `border_size` is 0 and
+both border colours are transparent.
 
-Rofi runs through `scripts/rofi-x11.sh` as a managed XWayland toplevel so the
-same plugin decorates it. Without the plugin the built-in 2px border is the
-fallback.
+Quickshell layer surfaces paint their own carved-stone frame with `StoneFrame`
+and `assets/chrome/grand-frame.png`; the layer color stays transparent outside
+the frame silhouette. The bar has a 1px stone rule (`chrome/stone-rule.png`),
+notifications/OSD use the stone edge strips (`chrome/stone-edge*.png`), and
+the Journal sits on `chrome/journal.png`. Bronze stays a text and selection
+accent, never a panel border.
 
 ## Holds and the lock
 
-Workspaces 1-8 map to Whiterun/tundra, Morthal/marsh, Falkreath/pine,
+Workspaces I–VIII map to Whiterun/tundra, Morthal/marsh, Falkreath/pine,
 Solitude/coast, Windhelm/volcanic, Riften/autumn, Markarth/stone, and
 Winterhold/glacier. `hold.py` swaps the wallpaper. `SUPER+Shift+W` opens
-**The Atlas of Holds**: a floating carved-stone picker window with the
-compositor's existing grand border; inside, a rail of the
-eight scenes, a live hero preview, a compass, and a fit cycle. Choose with the
-arrows or `1`-`8`, press `Enter` (or the gold plate) to assign that hold to
-the current workspace. The atlas writes the hold map and runtime hold state,
-so switching away and back re-applies the chosen scene; the bar, compass and
-lock follow. `B` or the `BROWSE` plate opens a file chooser for your own PNG,
-JPEG or WebP; the image is copied under
-`~/.config/skyrim-rice/wallpapers/custom/` and recorded per workspace in
-`~/.config/skyrim-rice/wallpaper-overrides.json`. `hold.py` applies that
-override on workspace changes, so it persists like a hold;
-selecting any of the eight holds clears it. The rail stays the eight holds.
-Press `Esc` to close without assigning. The lock and login gate cycle
-1 fps frames from `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4`, cross-faded
-over 0.5 s (hyprlock's `reload_cmd` drives the lock; the greeter runs its own
-QML loop).
-With Caps Lock on, the lock and the login gate show an ember `CAPS LOCK`
-cue under the password field (`scripts/caps-lock.sh` mirrors the keyboard
-LED, or the compositor state on keyboards that have none). If the lock screen
-stalls (for example after a VT switch),
-`SUPER` + `Shift` + `L` restarts it with a clean input state. Hyprland's
+**The Atlas of Holds** as a transparent Quickshell layer surface: the scene
+shows through outside the carved frame, and inside are the eight-hold rail
+(labelled I–VIII), a live hero preview, a compass, and a fit cycle. Choose
+with the arrows, the rail, or keys `1`-`8`, then press `Enter` (or the gold
+plate) to assign that hold to the current workspace. The atlas writes the
+hold map and runtime hold state, so switching
+away and back re-applies the chosen scene; the bar, compass and lock follow.
+`B` or the `BROWSE` plate opens a file chooser for your own PNG, JPEG or WebP;
+the image is copied under `~/.config/skyrim-rice/wallpapers/custom/` and
+recorded per workspace in `~/.config/skyrim-rice/wallpaper-overrides.json`.
+`hold.py` applies that override on workspace changes, so it persists like a
+hold; selecting any of the eight holds clears it. The rail stays the eight
+holds. Press `Esc` to close without assigning.
+
+The Quickshell lock cycles 1 fps frames extracted by `scripts/make_lock_frames.sh`
+from `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4`, cross-faded over 0.5 s;
+the SDDM greeter runs its own QML loop over the same frames. Without frames,
+the lock falls back to the active hold's composite/wordwall art and then the
+theme colour. With Caps Lock on, the lock and login gate show an ember
+`CAPS LOCK` cue under the password field (`scripts/caps-lock.sh` mirrors the
+keyboard LED, or the compositor state on keyboards that have none). If the
+lock screen stalls (for example after a VT switch), `SUPER` + `Shift` + `L`
+restarts it with a clean input state via `scripts/recover-lock.sh`. Hyprland's
 `misc:allow_session_lock_restore` is enabled so a killed locker cannot leave
-the session permanently locked.
+the session permanently locked. `hypridle` locks through `qs ipc call skyrim
+lock` and keeps `|| hyprlock` only as an emergency fallback.
 
 ## Controls
 
@@ -164,39 +213,43 @@ the session permanently locked.
 |---|---|
 | `SUPER` + `Return` | terminal |
 | `SUPER` + `E` | file manager (Dolphin) |
-| `SUPER` + `R` | rofi applications |
-| `SUPER` + `Tab` | rofi window switcher |
-| `SUPER` + `Shift` + `W` | wallpaper atlas (hold rail, preview, fit, assign, own image) |
-| `SUPER` + `Shift` + `R` | rofi shouts (lock, suspend, logout, reboot) |
-| `SUPER` + `Shift` + `K` | keybindings page (also the bar's `?`) |
-| `SUPER` + `Shift` + `V` | clipboard history in rofi |
+| `SUPER` + `R` | Journal: applications |
+| `SUPER` + `Tab` | Journal: window switcher |
+| `SUPER` + `Shift` + `W` | Atlas of Holds (rail, preview, fit, assign, own image) |
+| `SUPER` + `Shift` + `R` | Journal: shouts (lock, suspend, logout, reboot) |
+| `SUPER` + `Shift` + `K` | Journal: keybindings page (also the bar's `?`) |
+| `SUPER` + `Shift` + `V` | Journal: clipboard history |
 | `SUPER` + `L` | lock screen |
 | `SUPER` + `Shift` + `L` | restart the lock screen (recovery while locked) |
 | `SUPER` + `Q` / `M` | close window / exit Hyprland |
 | `SUPER` + `F` | fullscreen |
 | `SUPER` + `V` | toggle float |
-| `SUPER` + `1..8` | switch hold |
-| `SUPER` + `Shift` + `1..8` | move window to hold |
+| `SUPER` + `1..8` | switch hold (I–VIII) |
+| `SUPER` + `Shift` + `1..8` | move window to hold (I–VIII) |
 | `SUPER` + `S` / `Shift` + `S` | scratchpad / send to scratchpad |
 | `SUPER` + arrows | focus; add `Shift` to move |
 | `Print` | region screenshot -> clipboard |
 | `Shift` + `Print` | full screenshot -> clipboard |
 | `SUPER` + `Print` | save screenshot to `~/Pictures/Screenshots` |
+| Media/brightness keys | adjust audio, microphone, brightness + Quickshell OSD |
 
 ## What's in here
 
 | Path | What |
 |---|---|
-| `themes/realistic/` | Cinzel/Oswald theme: Hyprland, bar, rofi, swaync, WezTerm, lock, connection pane, wallpaper |
-| `themes/realistic/.config/gtk-*`, `qt*ct` | GTK 3/4 and Qt 5/6 chrome |
-| `themes/realistic/assets/` | wallpapers, lock art, transparent UI art, icons, cursors, stone frames |
+| `themes/realistic/.config/quickshell/` | Quickshell shell: bar, overlays, panels, journal, lock |
+| `themes/realistic/.config/hypr/` | Hyprland Lua config, hyprpaper, hypridle |
+| `themes/realistic/.config/gtk-*`, `qt*ct`, `kdeglobals` | GTK 3/4 and Qt 5/6 chrome |
+| `themes/realistic/.config/wezterm/`, `starship.toml`, `fastfetch/` | terminal and CLI chrome |
+| `themes/realistic/assets/` | wallpapers, lock art, UI art, tray icons, chrome art, cursors |
 | `themes/realistic/sddm/` | SDDM login theme: clock, date, password channel, caps cue |
-| `scripts/` | the Atlas of Holds wallpaper picker, control center, calendar, OSD, Wi-Fi/Bluetooth, clipboard, SDDM installer, hold helpers, art generators |
+| `scripts/` | runtime helpers (`hold.py`, `keys.sh`, `clipboard.sh`, `screenshot.sh`, `terminal.sh`, `load-plugins.sh`, `caps-lock.sh`, `recover-lock.sh`, `sddm-theme.sh`, `skyrim-date.py`, `make_lock_frames.sh`) and art generators |
 | `assets/` | fonts, cursor art, holds map, WezTerm engine |
 | `install.sh` | deployment |
 | `test/run-container.sh` | nested Hyprland smoke test |
+| `QUICKSHELL.md` | Quickshell conversion design log and phase history |
 | `SPEC.md`, `PROMPTS.md` | design intent and external art prompts |
-| `out/` | screenshots used by this README |
+| `out/` | final screenshots used by this README |
 
 ## Nested test
 
@@ -221,18 +274,22 @@ The nested bindings use `ALT` in that example: `ALT+Return`, `ALT+R`,
 - UI icons, filigree, hold sigils, constellations, weather and moon phases:
   `python3 scripts/make_ui_art.py` (transparent PNGs plus
   `manifest.json`; `--family`, `--verify`, model sources cached in
-  `generated/ui/`). The connection panes and calendar read the installed
+  `generated/ui/`). The controls, calendar and journal read the installed
   copies from `themes/realistic/assets/ui/`.
+- Tray icons: `python3 scripts/make_realistic_icons.py` writes
+  `themes/realistic/assets/icons/`. Chrome strips: `python3
+  scripts/make_stone_rule.py` writes `assets/chrome/stone-rule.png` and
+  `stone-edge*.png`.
 - Lock frames: `scripts/make_lock_frames.sh` extracts the 1 fps frames from
   `assets/Skyrim Final Hd Live Wallpaper_1080p.mp4` for the lock.
   The per-hold lock composites from `python3 scripts/make_lock_art.py`
-  remain in the repo but the lock no longer links them.
-- Launcher plates and external generation prompts: [PROMPTS.md](PROMPTS.md).
+  remain in the repo as the frame-less lock fallback.
+- Journal plate and external generation prompts: [PROMPTS.md](PROMPTS.md).
 - Do not run a procedural generator over imported generated art unless you
   intend to replace it.
 
 ## Palette
 
-`#0a1218` night · `#101c23` deep water · `#1a2630` slate · `#2f3f4a` steel
+`#070b0f` night · `#101c23` deep water · `#1a2630` slate · `#2f3f4a` steel
 shadow · `#8b99a5` steel · `#7f989c` stone · `#b8975a` bronze · `#c9a86a`
 gold · `#e6dccb` parchment · `#6fd0b8` rune teal · `#d98e5c` ember.

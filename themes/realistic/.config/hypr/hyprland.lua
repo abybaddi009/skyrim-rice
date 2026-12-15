@@ -10,7 +10,7 @@ local configHome = os.getenv("XDG_CONFIG_HOME")
 local helpers    = configHome .. "/skyrim-rice/scripts"
 local terminal   = helpers .. "/terminal.sh"
 local fileMgr    = "env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin"
-local hold       = configHome .. "/waybar/scripts/hold.py"
+local hold       = helpers .. "/hold.py"
 
 local function is_plugin_loaded(name)
     for _, plugin in pairs(hl.get_loaded_plugins()) do
@@ -232,11 +232,14 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }), { description = "MOVE WINDOW UP" })
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }), { description = "MOVE WINDOW DOWN" })
 
--- Holds: SUPER + [1-8], move with SHIFT. Each workspace owns one hold.
+-- Holds I-VIII: keys SUPER + [1-8], move with SHIFT. Each workspace owns
+-- one hold; user-visible hold numbering stays Roman.
+local holdNumerals = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII" }
 for i = 1, 8 do
     local key = i % 10
-    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }), { description = "FOCUS HOLD " .. i })
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "SEND TO HOLD " .. i })
+    local numeral = holdNumerals[i]
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }), { description = "FOCUS HOLD " .. numeral })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "SEND TO HOLD " .. numeral })
 end
 
 -- Scratchpad
@@ -256,13 +259,23 @@ hl.bind("PRINT",         hl.dsp.exec_cmd(helpers .. "/screenshot.sh region"), { 
 hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd(helpers .. "/screenshot.sh full"),   { description = "SCREENSHOT FULL" })
 hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd(helpers .. "/screenshot.sh save"), { description = "SCREENSHOT SAVE" })
 
--- Media keys
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(helpers .. "/osd.sh volume-up"),   { locked = true, repeating = true, description = "RAISE VOLUME" })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(helpers .. "/osd.sh volume-down"), { locked = true, repeating = true, description = "LOWER VOLUME" })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(helpers .. "/osd.sh volume-mute"), { locked = true, repeating = true, description = "MUTE AUDIO" })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(helpers .. "/osd.sh mic-mute"),    { locked = true, repeating = true, description = "MUTE MICROPHONE" })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(helpers .. "/osd.sh brightness-up"),   { locked = true, repeating = true, description = "RAISE BRIGHTNESS" })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(helpers .. "/osd.sh brightness-down"), { locked = true, repeating = true, description = "LOWER BRIGHTNESS" })
+-- Media keys: apply the audio/brightness change and send the OSD update to
+-- the Quickshell skyrim IPC target. A missing/restarting shell is ignored so
+-- the keys keep working.
+local volume_osd = [[v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true); p=$(printf "%s\n" "$v" | cut -d" " -f2); [ -n "$p" ] || exit 0; n=$(awk -v p="$p" "BEGIN{printf \"%.0f\", p*100}"); case "$v" in *MUTED*) k=volume-muted;; *) k=volume;; esac; qs ipc call skyrim showOsd "$k" "$n" >/dev/null 2>&1 || true]]
+local mic_osd = [[v=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || true); p=$(printf "%s\n" "$v" | cut -d" " -f2); [ -n "$p" ] || exit 0; n=$(awk -v p="$p" "BEGIN{printf \"%.0f\", p*100}"); case "$v" in *MUTED*) k=microphone-muted;; *) k=microphone;; esac; qs ipc call skyrim showOsd "$k" "$n" >/dev/null 2>&1 || true]]
+local brightness_osd = [[p=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d "%"); [ -n "$p" ] || exit 0; qs ipc call skyrim showOsd brightness "$p" >/dev/null 2>&1 || true]]
+
+local function shell(script)
+    return "sh -c '" .. script .. "'"
+end
+
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(shell("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ >/dev/null 2>&1 || true; " .. volume_osd)),   { locked = true, repeating = true, description = "RAISE VOLUME" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(shell("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- >/dev/null 2>&1 || true; " .. volume_osd)), { locked = true, repeating = true, description = "LOWER VOLUME" })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(shell("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle >/dev/null 2>&1 || true; " .. volume_osd)),    { locked = true, repeating = true, description = "MUTE AUDIO" })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(shell("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle >/dev/null 2>&1 || true; " .. mic_osd)),    { locked = true, repeating = true, description = "MUTE MICROPHONE" })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(shell("brightnessctl set 5%+ >/dev/null 2>&1 || true; " .. brightness_osd)),   { locked = true, repeating = true, description = "RAISE BRIGHTNESS" })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(shell("brightnessctl set 5%- >/dev/null 2>&1 || true; " .. brightness_osd)), { locked = true, repeating = true, description = "LOWER BRIGHTNESS" })
 
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "NEXT TRACK" })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "PLAY / PAUSE" })
@@ -305,56 +318,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "float-control-center",
-    match = { class = "^(org.skyrim.ControlCenter)$" },
-    float = true,
-    move  = "monitor_w-446 40",
-})
-
-hl.window_rule({
-    name = "float-calendar",
-    match = { class = "^(org.skyrim.Calendar)$" },
-    float = true,
-    move  = "monitor_w-446 40",
-})
-
-
-hl.window_rule({
-    name = "float-workspace-atlas",
-    match = { class = "^(org.skyrim.rice.Atlas)$" },
-    float = true,
-    center = true,
-    size = "1600 900",
-    dim_around = true,
-})
-
-hl.window_rule({
     name  = "float-blueman-manager",
     match = { class = "^(blueman-manager)$" },
     float = true,
-})
-
--- The journal is a managed XWayland toplevel (rofi -normal-window) so
--- imgborders can decorate it with the same stone frame as every window.
--- Float, center, size and dim around it like a launcher surface.
-hl.window_rule({
-    name  = "rofi-journal",
-    match = { class = "^Rofi$" },
-    float = true,
-    center = true,
-    size = "780 590",
-    dim_around = true,
-})
-
-----------------
----- LAYER RULES ----
-----------------
-
--- The journal is a dimly lit layer over the scene.
-hl.layer_rule({
-    name       = "dim-behind-journal",
-    match      = { namespace = "^rofi$" },
-    dim_around = true,
 })
 
 -- The active hold's name and its scene travel together. The wallpaper is

@@ -4,8 +4,8 @@ Run a real Hyprland session inside the current Wayland desktop. No TTY
 switch, no logind seat takeover, no locking the host KDE session.
 
 Verified on this machine: Hyprland 0.57.2, Aquamarine 0.16, KDE Wayland
-host, 2026-12-10. The nested output was 1280x720; scale is forced to 1 so
-760px-wide rofi themes fit.
+host, 2026-12-10. The nested output was 1280x720; scale is forced to 1 so the
+Quickshell panels fit.
 
 ## Why the obvious commands fail
 
@@ -15,7 +15,7 @@ host, 2026-12-10. The nested output was 1280x720; scale is forced to 1 so
 | `WLR_BACKENDS=headless`, `AQ_HEADLESS=1` | `CBackend::create() failed!`; Hyprland crashes. |
 | Private `XDG_RUNTIME_DIR` without a host socket | Aquamarine sees no Wayland display. |
 | Hyprland without a TTY | It refuses / behaves differently. Use `script`. |
-| Giant rofi over a 1280x720 output | Host scale 2 produces a 640x360 logical screen. Force scale 1. |
+| Panels over a 1280x720 output | Host scale 2 produces a 640x360 logical screen. Force scale 1. |
 
 ## Working recipe: bare-metal nested session
 
@@ -112,7 +112,7 @@ export HYPRLAND_INSTANCE_SIGNATURE='<signature>'
 export XDG_RUNTIME_DIR=/tmp/hypr-nested
 export WAYLAND_DISPLAY='<nested wayland socket>'
 
-# Open something native, e.g. waybar is already autostarted by the config.
+# Open something native, e.g. Quickshell is already autostarted by the config.
 grim -o "$(hyprctl -j monitors | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["name"])')" \
      /tmp/nested-desktop.png
 ```
@@ -122,7 +122,6 @@ To capture a client, launch it with the same `WAYLAND_DISPLAY` and an unset
 
 ```bash
 unset DISPLAY XAUTHORITY
-WAYLAND_DISPLAY="$nested" waybar >/tmp/waybar.log 2>&1 &
 WAYLAND_DISPLAY="$nested" wezterm start >/tmp/wezterm.log 2>&1 &
 sleep 2
 WAYLAND_DISPLAY="$nested" grim -o "$out" /tmp/nested-window.png
@@ -149,24 +148,25 @@ It builds an Arch image on first use, mounts the host Wayland socket at
 `/tmp/xdg/wayland-0`, and runs Hyprland with a fresh container HOME. It is
 interactive; it does not automate screenshots. Use it when you want the
 packaged Arch stack, or when the bare host stack lacks a Wayland build of
-a client. The container's Hyprland also gives Xwayland, which the bare
-Wayland-backend nesting does not reliably provide.
+a client. The container's Hyprland matches the packaged Arch stack and runs
+Quickshell inside the nested output.
 
-## Rofi caveat
+## Quickshell caveat
 
-The bare nested session deliberately unsets `DISPLAY`, so rofi must be a
-Wayland build. An X11-only rofi can start and even stay alive without mapping
-a surface. Check before blaming the theme:
+The bare nested session deliberately unsets `DISPLAY`. Quickshell is a
+Wayland-native layer-shell client and is autostarted by the config, so it
+does not need XWayland. Check the Quickshell log for QML errors or crashes
+before blaming the theme:
 
 ```bash
-ldd "$(command -v rofi)" | grep -i wayland
-rofi -help | grep -i wayland
+ls "$XDG_RUNTIME_DIR"
+# or launch from the repo for a visible log:
+WAYLAND_DISPLAY="$nested" quickshell -p "$REPO/themes/realistic/.config/quickshell"
 ```
 
-If neither matches, use `rofi-wayland`, or capture rofi from the container
-path where Xwayland is available. Do not run nested Hyprland with the host's
-`DISPLAY` set just to make rofi appear: the window then belongs to the host
-session, not the nested screenshot.
+Do not run nested Hyprland with the host's `DISPLAY` set just to make a
+client appear: the window then belongs to the host session, not the nested
+screenshot.
 
 ## Traps summary
 

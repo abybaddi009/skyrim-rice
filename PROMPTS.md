@@ -15,19 +15,19 @@ installer already expect the filenames below.
 Desktop paths:
 
 ```
-themes/realistic/assets/wallpapers/tundra.png     workspace 1 · Whiterun
-themes/realistic/assets/wallpapers/marsh.png      workspace 2 · Morthal
-themes/realistic/assets/wallpapers/pine.png       workspace 3 · Falkreath
-themes/realistic/assets/wallpapers/coast.png      workspace 4 · Solitude
-themes/realistic/assets/wallpapers/volcanic.png   workspace 5 · Windhelm
-themes/realistic/assets/wallpapers/autumn.png     workspace 6 · Riften
-themes/realistic/assets/wallpapers/stone.png      workspace 7 · Markarth
-themes/realistic/assets/wallpapers/glacier.png    workspace 8 · Winterhold
+themes/realistic/assets/wallpapers/tundra.png     workspace I · Whiterun
+themes/realistic/assets/wallpapers/marsh.png      workspace II · Morthal
+themes/realistic/assets/wallpapers/pine.png       workspace III · Falkreath
+themes/realistic/assets/wallpapers/coast.png      workspace IV · Solitude
+themes/realistic/assets/wallpapers/volcanic.png   workspace V · Windhelm
+themes/realistic/assets/wallpapers/autumn.png     workspace VI · Riften
+themes/realistic/assets/wallpapers/stone.png      workspace VII · Markarth
+themes/realistic/assets/wallpapers/glacier.png    workspace VIII · Winterhold
 themes/realistic/assets/lock/wordwall.png  lock word-wall layer
 ```
 
 If you generate only one desktop image, generate the Whiterun/tundra prompt
-and save it as `themes/realistic/assets/wallpapers/tundra.png`. Workspace 1 uses it by default.
+and save it as `themes/realistic/assets/wallpapers/tundra.png`. Workspace I uses it by default.
 Do not run `scripts/make_wallpaper.py` or `scripts/make_lock_art.py` after
 placing these files unless you want the procedural versions back; they
 overwrite the PNGs.
@@ -62,7 +62,7 @@ Paste this before each hold-specific paragraph.
 
 ## Hold prompts
 
-### 1 · Whiterun — tundra
+### I · Whiterun — tundra
 
 Frozen open tundra under a deep teal night sky. A wide aurora of muted green
 and pale cyan ribbons crosses the upper sky, two small moons, a distant
@@ -70,14 +70,14 @@ snow-capped mountain range, sparse wind-bent pines, and a ring of ancient
 standing stones half-buried in snow. Wind-blown snow streaks near the
 ground; thin mist collects in the valley. Cold, open, quiet, epic scale.
 
-### 2 · Morthal — marsh
+### II · Morthal — marsh
 
 A drowned northern marsh at night. Still black water mirrors a low, hazy
 moon; twisted dead pines and mossy stone markers rise from the shallows.
 Thick low fog, cold green-black water, faint fireflies, reeds, and a single
 distant lantern glow. Damp, claustrophobic, beautiful decay. No snow.
 
-### 3 · Falkreath — pine forest
+### III · Falkreath — pine forest
 
 A dense ancient pine forest under a pale moon. Tall trunks recede into blue
 mist; moonlight falls in soft shafts between branches; snow patches and
@@ -85,7 +85,7 @@ frosted stones; a forgotten stone marker with faded runes. Deep green,
 charcoal, and cold steel, with a little bronze from the moon. Quiet, solemn,
 vast forest depth.
 
-### 4 · Solitude — coast
+### IV · Solitude — coast
 
 A high northern sea coast at night. Black water, white surf, sea cliffs,
 and a distant lighthouse beam cutting through mist. A pale aurora over the
@@ -93,7 +93,7 @@ horizon, cold salt spray, seabirds as small silhouettes. The sea occupies the
 lower third; the sky is deep blue-green and mostly calm. Windy, remote,
 romantic. No city, no ships close up.
 
-### 5 · Windhelm — volcanic coast
+### V · Windhelm — volcanic coast
 
 A harsh volcanic tundra at night. Basalt crags and black sand, thin rivers
 of ember-orange lava, falling ash, snow on the high peaks, and a smoke-hazed
@@ -101,21 +101,21 @@ sky. Warm ember glow low in the frame against cold blue-black stone; the
 aurora is absent or faint. Ash and steam, not a firestorm. Severe, ancient,
 unforgiving.
 
-### 6 · Riften — autumn
+### VI · Riften — autumn
 
 A calm lake in an autumn forest at dusk. Golden birch and rust-red maples,
 fallen leaves on dark water, low mist between trunks, a cold blue evening
 sky, and a thin crescent moon. Warm amber highlights against charcoal and
 steel. Still water reflections, quiet melancholy, no buildings.
 
-### 7 · Markarth — stone
+### VII · Markarth — stone
 
 A deep stone canyon at night. Sheer cliffs, carved stone arches and tiers
 built into the rock, thin waterfalls catching cold teal light, bronze-lit
 stone, and mist rising from a river below. A narrow strip of sky with cold
 stars. Monumental, vertical, carved, severe. No modern city, no signage.
 
-### 8 · Winterhold — glacier
+### VIII · Winterhold — glacier
 
 A blue glacier field under an aurora. Cracks and crevasses in pale ice, snow
 ridges, frozen sea in the distance, and sharp ice shards in the foreground.
@@ -167,7 +167,7 @@ and footer locally with Cinzel and EB Garamond. The model must not invent
 letters or runes that read as words.
 
 - Model: `google/gemini-nano-banana-3`, `1K`, `4:3`, one image.
-- Destination: `themes/realistic/.config/rofi/journal.png`, 860x650.
+- Destination: `themes/realistic/assets/chrome/journal.png`, 860x650.
 - Post: `cover` crop, desaturate, darken toward charcoal, vignette; draw
   `THE BOOK OF FATE`, `DRAGONBORN'S JOURNAL · SKYRIM`, and the key hints in
   bronze, steel, and muted steel.
@@ -201,9 +201,10 @@ overlay or that has an alpha channel; it is saved to
 ./install.sh
 ```
 
-That copies them to `~/.config/hypr/wallpapers/` and the lock composites to
-`~/.config/hypr/`. `hold.py` points `lock.png` at the active hold. For a live
-test without reinstalling:
+That copies wallpapers to `~/.config/hypr/wallpapers/` and keeps the theme
+art (including the lock composites under `assets/lock/` and the journal plate
+under `assets/chrome/`) in the installed theme store. `hold.py` applies the
+active hold's wallpaper. For a live test without reinstalling:
 
 ```sh
 cp themes/realistic/assets/wallpapers/*.png ~/.config/hypr/wallpapers/

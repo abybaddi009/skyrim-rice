@@ -4,7 +4,8 @@
 One composite per hold: the current scene, blurred and dimmed, with a
 transparent central window and a band of engraved stone, Elder Futhark
 strokes (public domain), frost, and a bronze underlight. hold.py links the
-matching composite to lock.png so hyprlock follows the active hold.
+matching composite to lock-<scene>.png; the Quickshell lock uses it as a
+frame-less fallback.
 
 Usage:
     python3 scripts/make_lock_art.py
@@ -179,9 +180,9 @@ def decorate(base: Image.Image, hold_id: int) -> None:
 def build_composite(wordwall: Path, wallpaper: Path, out: Path, hold_id: int) -> None:
     """Bake the blurred scene under the alpha word wall.
 
-    hyprlock's image `size` is a fixed pixel height, so a single image widget
+    the lock renders the full frame at any resolution, so a single image is
     cannot cover both 1440p and 720p outputs. A precomposited background is
-    resolution-independent: hyprlock fits it to the monitor automatically.
+    resolution-independent: it is fitted to the monitor automatically.
     """
     scene = Image.open(wallpaper).convert("RGB")
     scene = scene.resize((W, H), Image.Resampling.LANCZOS)

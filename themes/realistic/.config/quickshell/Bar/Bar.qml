@@ -256,7 +256,7 @@ PanelWindow {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        source: Paths.fileUrl(Paths.waybarFile("stone-rule.png"))
+        source: Paths.fileUrl(Paths.asset("chrome/stone-rule.png"))
         fillMode: Image.Stretch
         smooth: true
     }

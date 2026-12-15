@@ -96,7 +96,7 @@ QtObject {
         Quickshell.execDetached(["hyprctl", "hyprpaper", "wallpaper", "," + wallpaper + ",cover"])
     }
 
-    // Persist a hold choice the same way scripts/wallpicker.py does: update
+    // Persist a hold choice: update
     // the live hold map ($CONFIG/hypr/holds.json) and the store map, clear
     // the workspace override, and write the runtime hold state. The repo's
     // bundled assets/holds.json is never modified.
@@ -185,7 +185,7 @@ QtObject {
     }
 
     // Apply a wallpaper through hyprpaper IPC, recovering a dead daemon and
-    // retrying briefly like scripts/wallpicker.py does.
+    // retrying briefly while hyprpaper starts.
     function applyWallpaperAsync(path, mode, callback) {
         if (wallpaperBusy) {
             if (callback) {

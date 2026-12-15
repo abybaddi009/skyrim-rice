@@ -9,6 +9,15 @@ Item {
     property int activeWorkspace: Holds.activeWorkspace
     property int hoveredId: -1
     property int hoverLabelWidth: 84
+    readonly property var romanNumerals: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+
+    function romanFor(id) {
+        var n = Number(id)
+        if (isFinite(n) && n >= 1 && n <= romanNumerals.length) {
+            return romanNumerals[Math.round(n) - 1]
+        }
+        return String(id === undefined || id === null ? "" : id)
+    }
 
     implicitHeight: Theme.barHeight
     implicitWidth: ticks.implicitWidth + hoverLabelWidth + 8
@@ -28,7 +37,7 @@ Item {
                 readonly property bool active: Number(modelData.id) === Number(root.activeWorkspace)
                 readonly property bool hovered: mouse.containsMouse
 
-                width: 28
+                width: 34
                 height: Theme.barHeight
 
                 Rectangle {
@@ -53,7 +62,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: cell.active ? 2 : 1
-                    text: String(cell.modelData.compass || "")
+                    text: root.romanFor(cell.modelData.id)
                     color: cell.active
                         ? Theme.gold
                         : (cell.hovered ? Theme.parchment : Theme.steel)
@@ -69,7 +78,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 3
-                    width: 16
+                    width: 22
                     height: 1
                     color: Theme.stone
                 }

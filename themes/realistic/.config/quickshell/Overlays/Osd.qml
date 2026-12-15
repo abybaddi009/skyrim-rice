@@ -78,7 +78,7 @@ PanelWindow {
         if (kind === "brightness") {
             return Paths.fileUrl(Paths.asset("ui/brightness-24.png"))
         }
-        return Paths.fileUrl(Paths.waybarIcon("volume.png"))
+        return Paths.fileUrl(Paths.asset("icons/volume.png"))
     }
 
     function showOsd(kindName, value) {
@@ -134,7 +134,7 @@ PanelWindow {
 
         BorderImage {
             anchors.fill: parent
-            source: Paths.fileUrl(Paths.themeRoot + "/.config/swaync/stone-edge.png")
+            source: Paths.fileUrl(Paths.asset("chrome/stone-edge.png"))
             border.left: 1
             border.right: 1
             border.top: 1

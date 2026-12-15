@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "themes/realistic/.config/waybar/icons"
+OUT = ROOT / "themes/realistic/assets/icons"
 S = 6
 W = 16 * S
 

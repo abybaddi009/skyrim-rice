@@ -239,7 +239,7 @@ PanelWindow {
 
                     BorderImage {
                         anchors.fill: parent
-                        source: Paths.fileUrl(Paths.themeRoot + "/.config/swaync/" + card.urgencyArt)
+                        source: Paths.fileUrl(Paths.asset("chrome/" + card.urgencyArt))
                         border.left: 1
                         border.right: 1
                         border.top: 1

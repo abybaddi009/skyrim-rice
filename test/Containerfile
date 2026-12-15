@@ -2,8 +2,9 @@ FROM docker.io/library/archlinux:latest
 
 # Throwaway test environment: full Hyprland stack inside the container.
 RUN pacman -Syu --noconfirm --needed \
-      hyprland waybar hyprpaper hyprlock hypridle rofi wezterm \
-      grim slurp swaync jq python wl-clipboard mesa libglvnd \
+      hyprland hyprpm quickshell hyprpaper hypridle wezterm \
+      grim slurp wl-clipboard cliphist brightnessctl \
+      jq python zenity procps-ng mesa libglvnd \
       noto-fonts ttf-jetbrains-mono-nerd otf-font-awesome dbus \
       papirus-icon-theme playerctl \
  && pacman -Scc --noconfirm

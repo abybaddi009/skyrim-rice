@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Extract 1 fps lock frames from the bundled Skyrim live wallpaper.
-# hyprlock reloads one frame per second (see lock-frames.sh).
+# Quickshell LockController cycles one frame per second (0.5 s crossfade).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
