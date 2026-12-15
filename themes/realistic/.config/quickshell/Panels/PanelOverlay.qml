@@ -8,9 +8,10 @@ PanelWindow {
 
     readonly property bool isCalendar: ShellState.activePanel === "calendar"
     readonly property bool isControl: ShellState.activePanel === "control-center"
+    readonly property bool isMedia: ShellState.activePanel === "media"
     readonly property bool isAtlas: ShellState.activePanel === "atlas"
     readonly property bool isJournal: ShellState.activePanel === "journal"
-    readonly property bool active: isCalendar || isControl || isAtlas || isJournal
+    readonly property bool active: isCalendar || isControl || isMedia || isAtlas || isJournal
 
     anchors {
         top: true
@@ -128,6 +129,40 @@ PanelWindow {
                 id: controlPanel
                 anchors.fill: parent
                 visible: overlay.isControl
+            }
+        }
+
+        Item {
+            id: mediaHost
+            anchors.top: parent.top
+            anchors.topMargin: Theme.barHeight + 8
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: mediaPanel.width
+            height: mediaPanel.height
+            visible: overlay.isMedia
+            opacity: overlay.isMedia ? 1.0 : 0.0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 140
+                    easing.type: Theme.motionEase
+                }
+            }
+
+            transform: Translate {
+                y: overlay.isMedia ? 0 : -6
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Theme.motionDuration
+                        easing.type: Theme.motionEase
+                    }
+                }
+            }
+
+            MediaPanel {
+                id: mediaPanel
+                anchors.fill: parent
+                visible: overlay.isMedia
             }
         }
 

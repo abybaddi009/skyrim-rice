@@ -83,64 +83,41 @@ PanelWindow {
                     holds: Holds.holds
                     activeWorkspace: Holds.activeWorkspace
                 }
-
-                Item {
-                    id: keysButton
-                    width: 22
-                    height: Theme.barHeight
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.topMargin: 4
-                        anchors.bottomMargin: 4
-                        color: keysMouse.containsMouse
-                            ? Qt.rgba(Theme.steel.r, Theme.steel.g, Theme.steel.b, 0.12)
-                            : "transparent"
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "?"
-                        color: keysMouse.containsMouse ? Theme.gold : Theme.bronze
-                        font.family: Theme.fontBody
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                    }
-
-                    MouseArea {
-                        id: keysMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton
-                        onClicked: ShellState.openJournal("keys")
-                    }
-                }
             }
         }
 
-        // Center: active hold wordmark.
+        // Center: active hold wordmark with media controls.
         Item {
             id: centerGroup
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
-            width: holdText.implicitWidth
+            width: centerRow.implicitWidth
 
-            Text {
-                id: holdText
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -1
-                text: "◆ " + Holds.activeHoldName
-                color: Theme.gold
-                font.family: Theme.fontDisplay
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
-                font.letterSpacing: 3.5
+            Row {
+                id: centerRow
+                anchors.centerIn: parent
+                spacing: 18
+
+                Text {
+                    id: holdText
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
+                    text: "◆ " + Holds.activeHoldName
+                    color: Theme.gold
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 3.5
+                }
+
+                MediaModule {
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
 
-        // Right: date, clock, media, tray, settings cog.
+        // Right: date, clock, tray, settings cog.
         Item {
             id: rightGroup
             anchors.right: parent.right
@@ -198,11 +175,11 @@ PanelWindow {
                     }
                 }
 
-                MediaModule {
+                TrayModule {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                TrayModule {
+                MicModule {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 

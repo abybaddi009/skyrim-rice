@@ -4,18 +4,20 @@ A Skyrim-flavoured Hyprland rice: charcoal, cold steel, parchment and ember;
 Cinzel/Oswald display type, generated hold landscapes, a carved-stone Atlas
 of Holds, a journal launcher, and a live video-frame lock.
 
-The shell chrome is one Quickshell process: compass bar, OSD, notifications,
-Tamrielic calendar, control center with inline Wi-Fi/Bluetooth, Atlas of
-Holds, The Book of Fate journal, and the session lock. Hyprland 0.57 Lua
-config, WezTerm, SDDM login gate, GTK/Qt chrome, cursor set, Starship/Fastfetch
-colours, clipboard history, and screenshots complete the rice. Wayland only.
-Details: [SPEC.md](SPEC.md).
+The shell chrome is one Quickshell process: compass bar with a Winamp-style
+media visualizer and microphone mute indicator, compact MPRIS media pane, OSD,
+notifications, Tamrielic calendar, control center with quantized brightness
+and inline Wi-Fi/Bluetooth, Atlas of Holds, The Book of Fate journal, and the
+session lock. Hyprland 0.57 Lua config, WezTerm, SDDM login gate, GTK/Qt
+chrome, cursor set, Starship/Fastfetch colours, clipboard history, and
+screenshots complete the rice. Wayland only. Details: [SPEC.md](SPEC.md).
 
 ## Screenshots
 
 Live 1920x1080 captures.
 
 ![desktop](out/quickshell-desktop.png)
+![media controls](out/quickshell-media.png)
 ![journal](out/quickshell-journal.png)
 ![keys](out/quickshell-keys.png)
 ![atlas of holds](out/quickshell-atlas.png)
@@ -34,7 +36,9 @@ The installer copies the theme into `~/.config`, keeps an installed copy under
 and replaces existing `hypr`, `quickshell`, `wezterm`, `gtk-3.0`, `gtk-4.0`,
 `qt5ct`, `qt6ct`, `kdeglobals`, `starship.toml`, and `fastfetch`; back them up
 first. Retired shell config directories and an old lock config are removed
-during the migration.
+during the migration. If a live Hyprland session is running with Quickshell,
+the installer reloads Hyprland and restarts Quickshell so the copied config
+takes effect immediately.
 
 The installer also installs the SDDM login theme under
 `/usr/share/sddm/themes` and selects it through
@@ -111,11 +115,16 @@ One `quickshell` config (`themes/realistic/.config/quickshell/`, installed at
 `~/.config/quickshell/`) owns every shell surface:
 
 - **Bar** — 32px top layer surface with eight workspace cells labelled in
-  persistent Roman numerals I-VIII (the active workspace/hold is highlighted
-  in gold; hover shows the hold name and clicking activates it), `◆ HOLD`
-  wordmark, `?` keybind button, Tamrielic date, clock, media module, tray
-  icons, and settings cog. Click the date for the calendar; the cog opens the
-  control center.
+  persistent Roman numerals I-VIII (active gold numeral/marker; hover shows
+  the hold name and clicking activates it), centered `◆ HOLD` wordmark,
+  Tamrielic date (click for calendar), clock, tray icons, microphone indicator
+  (visible only while an app records; click toggles source mute), and settings
+  cog (click for control center). A Winamp-style media visualizer appears next
+  to the hold name only while a player is playing; clicking it toggles the
+  media pane.
+- **Media pane** — compact centered pane under the bar for the active MPRIS
+  player: track title/artist, elapsed/total time, seek bar, play, pause, stop,
+  next, and volume slider.
 - **OSD** — lower-third stone/ink panel with 24-segment bars for volume,
   microphone, brightness, and muted states. Media and brightness keys apply
   the change and send `skyrim showOsd` IPC.
@@ -126,7 +135,9 @@ One `quickshell` config (`themes/realistic/.config/quickshell/`, installed at
   navigation, Tamrielic date, and moon phase.
 - **Control center** — live volume/mic/brightness sliders and mute toggles,
   battery state, and inline Wi-Fi and Bluetooth views: scan, network/device
-  lists, PSK entry, radio power, and connect/disconnect for each.
+  lists, PSK entry, radio power, and connect/disconnect for each. The
+  brightness slider is quantized to the backlight's raw levels and displays
+  the real percentage reported by the panel.
 - **Atlas of Holds** — centered carved-stone surface with the eight-hold rail,
   crossfaded hero preview, compass, hold motto, cover/contain/tile fit cycle,
   custom image browsing, and per-workspace assignment/override persistence.
@@ -145,8 +156,9 @@ IPC target `skyrim` is available from the session:
 ```sh
 qs ipc show                                    # list IPC targets/methods
 qs ipc call skyrim getState
-qs ipc call skyrim openPanel calendar          # calendar | control-center | atlas
+qs ipc call skyrim openPanel calendar          # calendar | control-center | media | atlas
 qs ipc call skyrim openPanel control-center
+qs ipc call skyrim openPanel media
 qs ipc call skyrim openJournal keys            # drun | windows | shouts | keys | clipboard
 qs ipc call skyrim setControlView wifi         # home | wifi | bluetooth
 qs ipc call skyrim showOsd volume 50
@@ -217,7 +229,7 @@ lock` and keeps `|| hyprlock` only as an emergency fallback.
 | `SUPER` + `Tab` | Journal: window switcher |
 | `SUPER` + `Shift` + `W` | Atlas of Holds (rail, preview, fit, assign, own image) |
 | `SUPER` + `Shift` + `R` | Journal: shouts (lock, suspend, logout, reboot) |
-| `SUPER` + `Shift` + `K` | Journal: keybindings page (also the bar's `?`) |
+| `SUPER` + `Shift` + `K` | Journal: keybindings page |
 | `SUPER` + `Shift` + `V` | Journal: clipboard history |
 | `SUPER` + `L` | lock screen |
 | `SUPER` + `Shift` + `L` | restart the lock screen (recovery while locked) |

@@ -20,6 +20,8 @@ Item {
     property bool micMuted: false
     property bool micAvailable: false
     property int brightness: 0
+    property int brightnessRaw: 0
+    property int brightnessRawMax: 0
     property bool brightnessAvailable: false
     property int batteryPercent: 0
     property string batteryStatus: ""
@@ -199,12 +201,15 @@ fi
         var brightnessRaw = (sections.BRIGHTNESS || []).join("\n").trim()
         if (brightnessRaw !== "") {
             var fields = brightnessRaw.split("\n")[0].split(",")
-            var last = fields.length > 0 ? fields[fields.length - 1].trim() : ""
-            var parsedBrightness = parseInt(last, 10)
-            if (!isNaN(parsedBrightness)) {
+            var currentRaw = fields.length >= 5 ? parseInt(fields[2], 10) : NaN
+            var percent = fields.length >= 5 ? parseInt(fields[3], 10) : NaN
+            var maxRaw = fields.length >= 5 ? parseInt(fields[4], 10) : NaN
+            if (!isNaN(currentRaw) && !isNaN(percent) && !isNaN(maxRaw) && maxRaw > 0) {
                 if (!root.brightnessBusy) {
                     root.brightnessAvailable = true
-                    root.brightness = parsedBrightness
+                    root.brightnessRawMax = maxRaw
+                    root.brightnessRaw = Math.max(0, Math.min(maxRaw, currentRaw))
+                    root.brightness = Math.max(0, Math.min(100, percent))
                 }
             } else if (!root.brightnessBusy) {
                 root.brightnessAvailable = false
@@ -321,8 +326,21 @@ fi
         })
     }
 
+    function brightnessPercent(raw, max) {
+        if (max <= 0) {
+            return 0
+        }
+        return Math.max(0, Math.min(100, Math.round(raw * 100 / max)))
+    }
+
     function onBrightnessMoved(value) {
-        root.brightness = Math.round(value)
+        var max = root.brightnessRawMax
+        if (max <= 0) {
+            return
+        }
+        var raw = Math.max(0, Math.min(max, Math.round(value)))
+        root.brightnessRaw = raw
+        root.brightness = root.brightnessPercent(raw, max)
         root.brightnessBusy = true
         brightnessTimer.restart()
     }
@@ -333,7 +351,7 @@ fi
             return
         }
         root.brightnessBusy = true
-        brightnessCmd.run(["brightnessctl", "set", root.brightness + "%"], function(code, out, err) {
+        brightnessCmd.run(["brightnessctl", "set", String(root.brightnessRaw)], function(code, out, err) {
             root.brightnessBusy = false
             root.probe()
         })
@@ -1002,7 +1020,9 @@ fi
                         anchors.right: parent.right
                         anchors.top: brightnessHead.bottom
                         anchors.topMargin: 6
-                        value: root.brightness
+                        from: 0
+                        to: root.brightnessRawMax > 0 ? root.brightnessRawMax : 100
+                        value: root.brightnessRaw
                         enabled: root.brightnessAvailable
                         onMoved: function(value) {
                             root.onBrightnessMoved(value)

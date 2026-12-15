@@ -742,6 +742,17 @@ fi
 if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
     say "Reloading the live Hyprland session"
     hyprctl reload >/dev/null 2>&1 || true
+    if pgrep -x quickshell >/dev/null 2>&1; then
+        say "Restarting Quickshell"
+        pkill -x quickshell >/dev/null 2>&1 || true
+        for _ in $(seq 1 30); do
+            pgrep -x quickshell >/dev/null 2>&1 || break
+            sleep 0.1
+        done
+        hyprctl dispatch 'hl.dsp.exec_cmd("quickshell")' >/dev/null 2>&1 ||
+            hyprctl dispatch exec quickshell >/dev/null 2>&1 ||
+            setsid -f quickshell >/dev/null 2>&1 </dev/null || true
+    fi
 fi
 
 cat <<EOF

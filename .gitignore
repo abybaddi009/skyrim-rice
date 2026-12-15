@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 out/*
 !out/quickshell-desktop.png
+!out/quickshell-media.png
 !out/quickshell-journal.png
 !out/quickshell-keys.png
 !out/quickshell-atlas.png

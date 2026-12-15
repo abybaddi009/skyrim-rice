@@ -81,7 +81,8 @@ themes/realistic/.config/quickshell/
   Bar/
     Bar.qml                 top PanelWindow + module layout
     Compass.qml             eight workspace cells with persistent Roman numerals I-VIII, active gold marker, hover hold label
-    MediaModule.qml         MPRIS/playerctl media display
+    MediaModule.qml         Winamp-style MPRIS visualizer; click toggles media pane
+    MicModule.qml           recording-source indicator, click toggles microphone mute
     TrayModule.qml          StatusNotifier items and menu
   Overlays/
     Osd.qml                 volume/mic/brightness OSD
@@ -90,6 +91,7 @@ themes/realistic/.config/quickshell/
     PanelOverlay.qml        transparent full-screen panel host
     CalendarPanel.qml       Tamrielic calendar + moon phase
     ControlCenterPanel.qml  sliders, radios, Wi-Fi/Bluetooth rows
+    MediaPanel.qml          compact MPRIS pane: play/pause/stop/next, seek, volume
     WifiView.qml            inline Wi-Fi scan/connect
     BluetoothView.qml       inline Bluetooth scan/connect
     AtlasPanel.qml          transparent Atlas of Holds
@@ -174,11 +176,12 @@ Deliver:
   eight workspace cells showing persistent Roman numerals I-VIII based on
   workspace/hold id with the active workspace/hold marked in gold, hover hold
   name and click activation, active hold name/wordmark centered
-  (`◆ WHITERUN` style), `?` keybind button, Tamrielic date (computed locally,
-  matching `scripts/skyrim-date.py`), clock `HH:MM`, media module when a
-  player exists, tray icons (map known app IDs to existing icons, fallback to
+  (`◆ WHITERUN` style), Tamrielic date (computed locally,
+  matching `scripts/skyrim-date.py`), clock `HH:MM`, Winamp-style media
+  visualizer only while a player is playing (click opens the compact
+  playback pane), tray icons (map known app IDs to existing icons, fallback to
   theme icon), settings cog. Hover/active states use gold/bronze; no rounding.
-  Clicking date/cog/`?` calls `ShellState` (panels arrive in later phases).
+  Clicking date/cog calls `ShellState` (panels arrive in later phases).
 - Hyprland autostart starts Quickshell instead of the legacy bar; `install.sh`
   copies the `quickshell` config directory and adds `quickshell` to package
   hints. Keep legacy bar files until phase 7.
@@ -191,7 +194,7 @@ Screenshot: `out/qs-phase1-bar.png`.
 Result (2026-12-15): Implemented the Quickshell foundation singletons, stone
 frame helper, IPC target `skyrim`, and 32px bar (eight workspace cells with
 persistent Roman numerals I-VIII, active gold marker and gold numeral, hover
-hold-name label, click activation, `◆ HOLD` wordmark, `?`, Tamrielic date,
+hold-name label, click activation, `◆ HOLD` wordmark, Tamrielic date,
 clock, graceful media/tray modules, tray icon mapping, cog, 1px stone rule;
 Phase 7 finalized the cell labels as Roman numerals I-VIII sized to fit
 without clipping). Verified repo launch (`-p`) and a temporary-HOME
@@ -308,7 +311,7 @@ Deliver:
   - `keys`: live `hyprctl binds -j` cheatsheet matching `scripts/keys.sh`;
     read-only; Enter/Esc closes.
   - `clipboard`: `cliphist list` history; Enter decodes to `wl-copy`.
-- `ShellState.openJournal(mode)` and `?` bar button open the right mode; Esc
+- `ShellState.openJournal(mode)` opens the requested mode; Esc
   closes; outside click closes. Update `SUPER+R`, `SUPER+Tab`,
   `SUPER+Shift+R`, `SUPER+Shift+K`, `SUPER+Shift+V` bindings to Quickshell
   IPC. Keep temporary legacy configs until phase 7.
@@ -370,8 +373,8 @@ Deliver:
   both repo and installed-style path, no QML errors, IPC smoke, final
   screenshots, `git diff --check`. Do not commit; main commits after review.
 
-Screenshots: `out/quickshell-desktop.png`, `quickshell-journal.png`,
-`quickshell-keys.png`, `quickshell-atlas.png`,
+Screenshots: `out/quickshell-desktop.png`, `quickshell-media.png`,
+`quickshell-journal.png`, `quickshell-keys.png`, `quickshell-atlas.png`,
 `quickshell-control-center.png`, `quickshell-calendar.png`,
 `quickshell-lock.png`.
 

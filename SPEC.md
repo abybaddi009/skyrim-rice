@@ -157,8 +157,9 @@ I-VIII (not compass directions or Arabic workspace numbers).
   the workspace/hold id. The active workspace/hold is marked in gold (gold
   numeral and marker), hover shows the hold name and click activates; the
   cells are sized so `VIII` fits without clipping or overlap.
-- Centred `◆ HOLD` wordmark, Tamrielic date (click for calendar), clock, media
-  module, tray icons, `?` keybind button, and settings cog (control center).
+- Centred `◆ HOLD` wordmark, Tamrielic date (click for calendar), clock,
+  Winamp-style media visualizer while playing (click for compact playback
+  controls), tray icons, and settings cog (control center).
 - Media/tray absence is graceful; unknown tray icons keep their own art.
 - Inactive: steel, no module boxes. Urgent: ember. No rounding.
 - Acceptance: fits 1920x1080 and 1280 logical px without overlap; all eight
