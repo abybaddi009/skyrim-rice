@@ -49,6 +49,14 @@
   },
   {
     "family": "icon",
+    "file": "cup-48.png",
+    "width": 48,
+    "height": 48,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
     "file": "mic-48.png",
     "width": 48,
     "height": 48,
@@ -122,6 +130,14 @@
   {
     "family": "icon",
     "file": "power-24.png",
+    "width": 24,
+    "height": 24,
+    "provenance": "procedural",
+    "note": "supersampled etched bronze/steel line art, LANCZOS reduction"
+  },
+  {
+    "family": "icon",
+    "file": "cup-24.png",
     "width": 24,
     "height": 24,
     "provenance": "procedural",

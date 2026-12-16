@@ -253,11 +253,12 @@ def spiral(
 
 ICON_NAMES_48 = (
     "scan-48", "wifi-48", "wifi-off-48", "bluetooth-48", "bluetooth-off-48",
-    "power-48", "mic-48", "mic-muted-48", "brightness-48", "chevron-24",
+    "power-48", "cup-48", "mic-48", "mic-muted-48", "brightness-48",
+    "chevron-24",
 )
 ICON_NAMES_24 = (
     "scan-24", "wifi-24", "wifi-off-24", "bluetooth-24", "bluetooth-off-24",
-    "power-24", "mic-24", "mic-muted-24", "brightness-24",
+    "power-24", "cup-24", "mic-24", "mic-muted-24", "brightness-24",
 )
 
 
@@ -320,6 +321,19 @@ def real_power24() -> Image.Image:
     p = icon_pen24()
     p.arc(12, 13, 8.5, -55, 235, GOLD, 2)
     p.line([(12, 2.5), (12, 12)], GOLD, 2.6)
+    return finish_icon(p)
+
+
+def real_cup24() -> Image.Image:
+    p = icon_pen24()
+    # Tapered mug with a right-hand handle and two curls of steam.
+    p.line([(5.3, 9.0), (6.5, 17.4), (7.5, 19.2), (13.7, 19.2),
+            (14.7, 17.4), (15.9, 9.0)], GOLD, 2)
+    p.line([(4.5, 8.7), (16.7, 8.7)], GOLD, 2.2)
+    p.arc(17.4, 13.4, 3.0, -82, 82, GOLD, 2)
+    for x in (9.0, 12.6):
+        p.line([(x, 6.6), (x - 0.8, 5.4), (x, 4.2), (x - 0.8, 3.0)],
+               STEEL_LT, 1.3, bevel=False)
     return finish_icon(p)
 
 
@@ -415,6 +429,20 @@ def real_power(size: int = 48) -> Image.Image:
     p = icon_pen(size)
     p.arc(24, 26, 14, -55, 235, GOLD, 2)
     p.line([(24, 7), (24, 24)], GOLD, 2.4)
+    return finish_icon(p)
+
+
+def real_cup(size: int = 48) -> Image.Image:
+    if size == 24:
+        return real_cup24()
+    p = icon_pen(size)
+    p.line([(10.6, 18.0), (13.0, 34.8), (15.0, 38.4), (27.4, 38.4),
+            (29.4, 34.8), (31.8, 18.0)], GOLD, 2)
+    p.line([(9.0, 17.4), (33.4, 17.4)], GOLD, 2.2)
+    p.arc(34.8, 26.8, 6.0, -82, 82, GOLD, 2)
+    for x in (18.0, 25.2):
+        p.line([(x, 13.2), (x - 1.6, 10.8), (x, 8.4), (x - 1.6, 6.0)],
+               STEEL_LT, 1.4, bevel=False)
     return finish_icon(p)
 
 
@@ -1032,6 +1060,7 @@ def build_realistic(want, allow_model: bool, refresh: bool) -> list[dict]:
         "bluetooth-48": lambda: real_bluetooth(False),
         "bluetooth-off-48": lambda: real_bluetooth(True),
         "power-48": real_power,
+        "cup-48": real_cup,
         "mic-48": lambda: real_mic(False),
         "mic-muted-48": lambda: real_mic(True),
         "brightness-48": real_brightness,
@@ -1042,6 +1071,7 @@ def build_realistic(want, allow_model: bool, refresh: bool) -> list[dict]:
         "bluetooth-24": lambda: real_bluetooth(False, 24),
         "bluetooth-off-24": lambda: real_bluetooth(True, 24),
         "power-24": lambda: real_power(24),
+        "cup-24": lambda: real_cup(24),
         "mic-24": lambda: real_mic(False, 24),
         "mic-muted-24": lambda: real_mic(True, 24),
         "brightness-24": lambda: real_brightness(24),

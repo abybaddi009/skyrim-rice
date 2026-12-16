@@ -47,6 +47,9 @@ hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("GTK_THEME", "Adwaita:dark")
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 hl.env("QT_QPA_PLATFORMTHEME_QT6", "qt6ct")
+-- Work around NVIDIA explicit-sync semsurf fence errors that hang Wayland
+-- EGL clients after suspend/resume (NVIDIA/open-gpu-kernel-modules#1586).
+hl.env("__NV_DISABLE_EXPLICIT_SYNC", "1")
 
 -- The screenshot bind uses grim; Hyprland 0.57 denies screencopy by default.
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
@@ -64,6 +67,12 @@ hl.monitor({
     mode     = "preferred",
     position = "auto",
     scale    = 1,
+})
+
+-- nvidia_drm.fbdev=0 leaves simpledrm's framebuffer as a phantom output.
+hl.monitor({
+    output   = "Unknown-1",
+    disabled = true,
 })
 
 -----------------------
@@ -184,6 +193,8 @@ hl.config({
 hl.config({
     input = {
         kb_layout = "us",
+        -- Caps Lock acts as Ctrl; Shift+Caps Lock still toggles Caps Lock.
+        kb_options = "caps:ctrl_shifted_capslock",
 
         follow_mouse = 1,
         sensitivity  = 0,
@@ -208,16 +219,25 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "OPEN
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close(), { description = "CLOSE WINDOW" })
 hl.bind(mainMod .. " + M",      hl.dsp.exit(), { description = "EXIT HYPRLAND" })
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileMgr), { description = "OPEN FILE MANAGER" })
-hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd("qs ipc call skyrim openJournal drun"), { description = "OPEN LAUNCHER" })
-hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd("qs ipc call skyrim openJournal windows"), { description = "WINDOW SWITCHER" })
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call skyrim openPanel atlas"), { description = "WALLPAPER ATLAS" })
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs ipc call skyrim openJournal shouts"), { description = "SHOUTS" })
-hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd("qs ipc call skyrim openJournal keys"), { description = "KEYS OF FATE" })
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs ipc call skyrim openJournal clipboard"), { description = "CLIPBOARD HISTORY" })
-hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd("qs ipc call skyrim lock"), { description = "LOCK SCREEN" })
+-- Quickshell actions are in-process Hyprland global shortcuts
+-- (shell.qml GlobalShortcut, appid "quickshell"): no qs subprocess per key.
+local function qs(name)
+    return hl.dsp.global("quickshell:" .. name)
+end
+
+hl.bind(mainMod .. " + R",      qs("journal-apps"), { description = "OPEN LAUNCHER" })
+hl.bind(mainMod .. " + TAB",    qs("journal-windows"), { description = "WINDOW SWITCHER" })
+hl.bind(mainMod .. " + SHIFT + W", qs("atlas"), { description = "WALLPAPER ATLAS" })
+hl.bind(mainMod .. " + SHIFT + R", qs("journal-shouts"), { description = "SHOUTS" })
+hl.bind(mainMod .. " + SHIFT + K", qs("journal-keys"), { description = "KEYS OF FATE" })
+hl.bind(mainMod .. " + V",      qs("clipboard"), { description = "CLIPBOARD HISTORY" })
+hl.bind(mainMod .. " + SHIFT + C", qs("control-center"), { description = "CONTROL CENTER" })
+hl.bind(mainMod .. " + SHIFT + D", qs("calendar"), { description = "CALENDAR" })
+hl.bind(mainMod .. " + L",      qs("lock"), { description = "LOCK SCREEN" })
+hl.bind(mainMod .. " + C",      qs("toggle-caffeine"), { description = "TOGGLE KEEP AWAKE" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(helpers .. "/recover-lock.sh"), { locked = true, description = "RESTART LOCK SCREEN" })
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "TOGGLE FULLSCREEN" })
-hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), { description = "TOGGLE FLOATING" })
 hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo(), { description = "TOGGLE PSEUDO" })
 hl.bind(mainMod .. " + J",      hl.dsp.layout("togglesplit"), { description = "TOGGLE SPLIT" })
 

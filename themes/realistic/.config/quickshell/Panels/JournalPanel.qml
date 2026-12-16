@@ -25,8 +25,7 @@ Item {
         { key: "drun", label: "RUN" },
         { key: "windows", label: "WINDOWS" },
         { key: "shouts", label: "SHOUTS" },
-        { key: "keys", label: "KEYS" },
-        { key: "clipboard", label: "CLIP" }
+        { key: "keys", label: "KEYS" }
     ]
 
     readonly property string mode: normalizeMode(ShellState.journalMode)
@@ -56,8 +55,6 @@ Item {
             return "NO SHOUTS FOUND"
         case "keys":
             return "NO BINDINGS FOUND"
-        case "clipboard":
-            return "CLIPBOARD HISTORY IS EMPTY"
         default:
             return "NOTHING IS WRITTEN HERE"
         }
@@ -153,8 +150,6 @@ Item {
             loadShouts()
         } else if (mode === "keys") {
             loadKeys()
-        } else if (mode === "clipboard") {
-            loadClipboard()
         }
     }
 
@@ -560,68 +555,6 @@ Item {
         })
     }
 
-    // ---- clipboard ----------------------------------------------------
-
-    function loadClipboard() {
-        loading = true
-        statusMessage = "READING THE CLIPBOARD..."
-        clipListProc.run(["cliphist", "list"], function(code, out, err) {
-            if (root.mode !== "clipboard") {
-                return
-            }
-            root.loading = false
-            if (code !== 0) {
-                root.statusMessage = "CLIPBOARD HISTORY IS UNAVAILABLE"
-                root.allItems = []
-                root.applyFilter()
-                return
-            }
-            var lines = String(out || "").split(/\r?\n/)
-            var list = []
-            for (var i = 0; i < lines.length; ++i) {
-                var line = String(lines[i] || "")
-                if (line.trim() === "") {
-                    continue
-                }
-                var id = ""
-                var preview = ""
-                var tab = line.indexOf("\t")
-                if (tab >= 0) {
-                    id = line.slice(0, tab).trim()
-                    preview = line.slice(tab + 1)
-                } else {
-                    var match = line.match(/^(\d+)\s+(.*)$/)
-                    if (match) {
-                        id = match[1]
-                        preview = match[2]
-                    }
-                }
-                if (!/^[0-9]+$/.test(id)) {
-                    continue
-                }
-                preview = preview.replace(/\s+/g, " ").trim()
-                if (preview === "") {
-                    preview = "(empty entry)"
-                }
-                list.push({
-                    title: preview,
-                    meta: "",
-                    search: preview,
-                    icon: "",
-                    fallback: "◆",
-                    clipId: id
-                })
-            }
-            if (list.length === 0) {
-                root.statusMessage = "CLIPBOARD HISTORY IS EMPTY"
-            } else {
-                root.statusMessage = ""
-            }
-            root.allItems = list
-            root.applyFilter()
-        })
-    }
-
     // ---- activation ---------------------------------------------------
 
     function activate() {
@@ -639,8 +572,6 @@ Item {
             activateWindow(item)
         } else if (mode === "shouts") {
             activateShout(item)
-        } else if (mode === "clipboard") {
-            activateClipboard(item)
         }
     }
 
@@ -689,25 +620,6 @@ Item {
         } else if (action === "REBOOT") {
             Quickshell.execDetached(["systemctl", "reboot"])
         }
-    }
-
-    function activateClipboard(item) {
-        var id = String(item ? item.clipId || "" : "")
-        if (!/^[0-9]+$/.test(id)) {
-            statusMessage = "INVALID CLIPBOARD ENTRY"
-            return
-        }
-        clipActionProc.run(
-            ["bash", "-c", 'set -o pipefail; cliphist decode "$1" | wl-copy', "skyrim-clipboard", id],
-            function(code, out, err) {
-                if (code === 0) {
-                    ShellState.closePanel()
-                } else {
-                    root.loading = false
-                    root.statusMessage = "COULD NOT COPY THAT ENTRY"
-                }
-            }
-        )
     }
 
     // ---- state wiring -------------------------------------------------
@@ -765,12 +677,6 @@ Item {
     }
     Command {
         id: keysProc
-    }
-    Command {
-        id: clipListProc
-    }
-    Command {
-        id: clipActionProc
     }
 
     Component.onCompleted: {

@@ -34,13 +34,20 @@ key_names = {
 exec_names = (
     ("env QT_QPA_PLATFORMTHEME=kde QT_QPA_PLATFORMTHEME_QT6=kde dolphin", "FILES / DOLPHIN"),
     ("wezterm start --always-new-process", "TERMINAL"),
-    ("qs ipc call skyrim openJournal drun", "APPLICATIONS"),
-    ("qs ipc call skyrim openJournal windows", "WINDOW SWITCHER"),
-    ("qs ipc call skyrim openJournal shouts", "SHOUTS / SESSION"),
-    ("qs ipc call skyrim openJournal keys", "KEYBIND CHEATSHEET"),
-    ("qs ipc call skyrim lock", "LOCK SCREEN"),
     ("grim", "REGION SCREENSHOT"),
 )
+global_names = {
+    "quickshell:journal-apps": "APPLICATIONS",
+    "quickshell:journal-windows": "WINDOW SWITCHER",
+    "quickshell:journal-shouts": "SHOUTS / SESSION",
+    "quickshell:journal-keys": "KEYBIND CHEATSHEET",
+    "quickshell:clipboard": "CLIPBOARD HISTORY",
+    "quickshell:control-center": "CONTROL CENTER",
+    "quickshell:calendar": "CALENDAR",
+    "quickshell:atlas": "WALLPAPER ATLAS",
+    "quickshell:lock": "LOCK SCREEN",
+    "quickshell:toggle-caffeine": "TOGGLE KEEP AWAKE",
+}
 directions = {"left": "LEFT", "right": "RIGHT", "up": "UP", "down": "DOWN"}
 
 hold_names = {}
@@ -92,6 +99,9 @@ def describe(bind):
     dispatcher = bind.get("dispatcher", "")
     arg = str(bind.get("arg", ""))
     key = bind.get("key", "")
+
+    if dispatcher == "global" or dispatcher.endswith(".global"):
+        return global_names.get(arg, arg.upper())
 
     if dispatcher == "exec":
         for prefix, label in exec_names:

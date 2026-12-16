@@ -33,9 +33,36 @@ QtObject {
     property string capsCue: ""
 
     property bool authBusy: false
+    property bool ignoringPam: false
     property string authState: "idle"
     property string authMessage: ""
     property bool responseSent: false
+
+    // hypridle sets this around DPMS off/on: stop the lock's timers and frame
+    // loop while the panel is dark, then resume on wake.
+    property bool displayOff: false
+    onDisplayOffChanged: {
+        if (!root.active) {
+            return
+        }
+        if (root.displayOff) {
+            root.clockTimer.stop()
+            root.frameTimer.stop()
+            root.capsTimer.stop()
+            if (root.capsProc.running) {
+                root.capsProc.running = false
+            }
+            root.capsCue = ""
+        } else {
+            root.updateClock()
+            root.clockTimer.start()
+            if (root.frames.length > 1) {
+                root.frameTimer.restart()
+            }
+            root.pollCaps()
+            root.capsTimer.start()
+        }
+    }
 
     signal responseRequested()
     signal authFailed()
@@ -68,12 +95,15 @@ QtObject {
         capsCue = ""
         responseSent = false
         authBusy = false
+        ignoringPam = false
         authState = "idle"
         authMessage = ""
         updateClock()
-        clockTimer.start()
-        capsTimer.start()
-        pollCaps()
+        if (!displayOff) {
+            clockTimer.start()
+            capsTimer.start()
+            pollCaps()
+        }
         scanFrames()
     }
 
@@ -170,6 +200,7 @@ QtObject {
             return
         }
         authBusy = true
+        ignoringPam = false
         responseSent = false
         authState = "authenticating"
         authMessage = "AUTHENTICATING..."
@@ -200,6 +231,7 @@ QtObject {
     }
 
     function abortAuth() {
+        ignoringPam = true
         responseSent = false
         authBusy = false
         if (pam.active) {
@@ -209,8 +241,25 @@ QtObject {
         authMessage = ""
     }
 
+    // PAM can be left unanswered when a suspend or VT switch tears down the
+    // console conversation. Give up after 25 s so the channel is not stuck.
+    function authTimedOut() {
+        if (!root.authBusy) {
+            return
+        }
+        root.ignoringPam = true
+        if (pam.active) {
+            pam.abort()
+        }
+        root.responseSent = false
+        root.authBusy = false
+        root.authState = "error"
+        root.authMessage = "AUTHENTICATION TIMED OUT"
+        root.authFailed()
+    }
+
     function handleCompleted(result) {
-        if (!authBusy) {
+        if (!authBusy || ignoringPam) {
             return
         }
         authBusy = false
@@ -258,6 +307,23 @@ QtObject {
         onTriggered: root.pollCaps()
     }
 
+    property Timer authTimer: Timer {
+        interval: 25000
+        repeat: false
+        running: root.authBusy
+        onTriggered: root.authTimedOut()
+    }
+
+    // Failure text fades back to the clean prompt after a few seconds.
+    property Timer failureTimer: Timer {
+        interval: 4000
+        repeat: false
+        running: root.authState === "denied"
+            || root.authState === "maxTries"
+            || root.authState === "error"
+        onTriggered: root.clearFailure()
+    }
+
     property Process framesScan: Process {
         stdout: StdioCollector {
             id: framesOut
@@ -289,7 +355,7 @@ QtObject {
                 root.frameB = ""
                 root.frontA = true
                 root.frameIndex = list.length > 1 ? 1 : 0
-                if (list.length > 1) {
+                if (list.length > 1 && !root.displayOff) {
                     root.frameTimer.restart()
                 }
             } else {
@@ -334,7 +400,7 @@ QtObject {
         }
 
         onError: function(error) {
-            if (!root.authBusy) {
+            if (!root.authBusy || root.ignoringPam) {
                 return
             }
             root.authBusy = false

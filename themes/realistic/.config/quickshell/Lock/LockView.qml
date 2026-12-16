@@ -16,6 +16,17 @@ Item {
     property bool wordwallFailed: false
     property bool updatingInput: false
 
+    // A suspend removes every keyboard, so Qt drops the window's focus item
+    // when its wl_keyboard is destroyed. Reclaim it when the lock surface is
+    // still visible; this only sets active focus inside this window and cannot
+    // pull focus from another window or monitor.
+    readonly property Item windowFocusItem: Window.activeFocusItem
+    onWindowFocusItemChanged: {
+        if (visible && !windowFocusItem) {
+            Qt.callLater(requestFocus)
+        }
+    }
+
     onCompositePathChanged: compositeFailed = false
 
     function clearInput() {

@@ -121,7 +121,8 @@ gradients used as gloss, icon soup, more than one motif per surface.
 | Terminal | JetBrains Mono, 88% opacity |
 | Lock | Quickshell `WlSessionLock`, 1 fps video frames |
 | Login | SDDM QML gate, shared frame loop and Oswald |
-| Journal | Carved journal plate, five modes |
+| Journal | Carved journal plate, four modes |
+| Clipboard | Stone popup with search, preview, pins and actions |
 | Notifications | Oswald on stone edges |
 | OSD | Stone/ink panel with segmented bar |
 | Calendar | Carved-stone month grid + Tamrielic date/moon |
@@ -137,6 +138,7 @@ gradients used as gloss, icon soup, more than one motif per surface.
 | Lock | Live scene | Quickshell `Lock/` (`WlSessionLock`) | implemented |
 | Login | Gate | SDDM QML; `scripts/sddm-theme.sh` | implemented |
 | Launcher | Journal | Quickshell `Panels/JournalPanel.qml` | implemented |
+| Clipboard | Archive | Quickshell `Clipboard/` + `scripts/clipboard-store.py` | implemented |
 | Notifications | Courier | Quickshell `Overlays/Notifications.qml` | implemented |
 | OSD | Rune meter | Quickshell `Overlays/Osd.qml` + IPC | implemented |
 | Calendar | Almanac | Quickshell `Panels/CalendarPanel.qml` | implemented |
@@ -203,7 +205,8 @@ screensaver.
   under the field (`scripts/caps-lock.sh`, LED or compositor state).
 - Authentication is PAM (`PamContext`, service name `hyprlock`); there is
   no unlock IPC method. Only a successful PAM conversation clears
-  `ShellState.locked`.
+  `ShellState.locked`. An unanswered PAM request times out after 25 s and
+  failure messages clear after 4 s so suspend/VT switches cannot wedge it.
 - `SKYRIM_LOCK_PREVIEW=1` renders the exact `LockView` in a safe overlay
   for screenshots without locking the session.
 - Acceptance: unlock path under one second; failure feedback visible; no
@@ -224,7 +227,6 @@ Intent: a menu with sections, not a search box.
   - `shouts`: lock, suspend, logout, reboot (lock uses Quickshell IPC).
   - `keys`: live `hyprctl -j binds` cheatsheet via `scripts/keys.sh`,
     read-only.
-  - `clipboard`: `cliphist list` history; Enter decodes to `wl-copy`.
 - Keyboard: type to filter, arrows/Tab move, Enter activates, Esc closes,
   Tab/Shift+Tab cycle modes; mouse clicks and wheel work; outside click
   closes.
@@ -252,8 +254,10 @@ Intent: a menu with sections, not a search box.
   `wpctl`/`brightnessctl` and send `qs ipc call skyrim showOsd ...`; a
   missing/restarting shell is ignored so keys keep working.
 - Idle: `hypridle.conf` locks through Quickshell IPC with an optional
-  emergency fallback; on resume it re-enables DPMS and reapplies the hold
-  wallpaper through `hold.py --reapply`.
+  emergency fallback, sets `inhibit_sleep = 3`, and pauses the lock's frame
+  loop around DPMS off/on (`skyrim lockDisplay false|true`); on resume it
+  re-enables DPMS and reapplies the hold wallpaper through
+  `hold.py --reapply`. Suspend falls back to `loginctl suspend`.
 - Acceptance: no flash of raw wallpaper or missing OSD after restart.
 
 ### 4.7 Calendar and control center
@@ -262,18 +266,54 @@ Intent: a menu with sections, not a search box.
   430x398 transparent layer surface; carved-stone frame, Gregorian grid,
   gold today highlight, month/year navigation, Tamrielic date
   (`14th of Evening Star, 4E 201`), moon phase icon/name.
-- **Control center** (`Panels/ControlCenterPanel.qml`): 430x478 home view
-  with live volume/mic/brightness sliders and mute toggles, battery state,
+- **Control center** (`Panels/ControlCenterPanel.qml`): 430x524 home view
+  with live volume/mic/brightness sliders and mute toggles, UPower battery
+  state, keep-awake switch (logind `idle` + `handle-lid-switch` inhibitor),
   Wi-Fi and Bluetooth rows (power switches and subview chevrons).
   `WifiView` and `BluetoothView` (430x522) provide scan, network/device
   lists, inline PSK entry, connect/disconnect, and pairing where supported.
-  Wi-Fi uses `nmcli`/NetworkManager; Bluetooth uses `bluetoothctl`/BlueZ;
-  audio uses `wpctl`; brightness uses `brightnessctl`.
-- Esc and click-outside close; opening a panel replaces any other panel.
+  Wi-Fi uses `nmcli`/NetworkManager; Bluetooth uses `Quickshell.Bluetooth`
+  plus the `scripts/bluetooth-action.py` pairing agent; audio uses `wpctl`;
+  brightness uses `brightnessctl`; battery uses `Quickshell.Services.UPower`.
+- Open with `SUPER+Shift+C` (control center) or `SUPER+Shift+D` (calendar),
+  or by clicking the bar's cog/date; shortcuts and clicks toggle closed on
+  repeat. Control center and calendar take exclusive keyboard focus while
+  open and focus their first control: Tab/Shift+Tab cycle controls,
+  Enter/Space activate buttons and switches, arrows/PageUp/PageDown/Home/End
+  adjust a focused slider, Left/Right shift calendar months, and Esc closes.
+  The media pane leaves keyboard focus with the active window; Journal,
+  Clipboard, and Atlas take keyboard focus with Esc closing. Click-outside
+  closes any panel; opening a panel replaces any other panel.
 - Acceptance: date matches `scripts/skyrim-date.py`; live sliders take
   effect; Wi-Fi/Bluetooth lists render real state; no QML errors.
 
-### 4.8 Wallpaper — holds and Atlas
+### 4.8 Clipboard archive
+
+Intent: a Maccy/Klipper-style history popup that lives outside the Journal.
+
+- Dedicated `Clipboard/` folder (`ClipboardPanel.qml`,
+  `ClipboardSettings.qml`) mounted at the cursor (`hyprctl cursorpos`) in
+  `PanelOverlay`, clamped to the active screen, and invoked with `SUPER+V`
+  (toggles closed on repeat).
+- `scripts/clipboard-store.py` owns the SQLite history and image blobs under
+  `$XDG_CACHE_HOME/skyrim-rice/clipboard/`; settings live in
+  `$XDG_CONFIG_HOME/skyrim-rice/clipboard.json`. `scripts/clipboard.sh watch`
+  runs `wl-paste --watch` against it. `CLIPBOARD_STATE=nil|clear|sensitive`
+  entries are ignored (passwords never persist).
+- Searchable list (pinned entries first, then recency) with inline previews:
+  two-line text previews or image thumbnails with MIME/dimensions/size
+  metadata, pins and relative ages. Actions below the list: PASTE (auto-pastes
+  with `wtype` when available), COPY, PIN/UNPIN, DELETE; settings toggle
+  auto-paste, image capture, clear-keeps-pinned and the 10–1000 history limit,
+  plus a two-click clear-history confirmation.
+- Keyboard: type to filter, Up/Down/PageUp/PageDown/Home/End select, Enter or
+  double-click activates, Shift+Enter copies only, Ctrl+P pins, Ctrl+D
+  deletes, Ctrl+S toggles settings; Esc or click-outside closes.
+- Acceptance: capture of text and PNG/JPEG/GIF/WebP images, dedupe and prune,
+  pin/delete/clear, settings persistence, no QML errors, and no sensitive
+  clipboard capture.
+
+### 4.9 Wallpaper — holds and Atlas
 
 Intent: workspaces are regions, and the desktop remembers where you are.
 
@@ -304,7 +344,7 @@ Intent: workspaces are regions, and the desktop remembers where you are.
 - Acceptance: swap completes under 300ms with no fallback-colour flash;
   resume picks the wallpaper for the active workspace, not workspace I.
 
-### 4.9 Login — gate
+### 4.10 Login — gate
 
 Intent: the display manager is the first frame of the same world, not a stock
 greeter.
@@ -334,7 +374,7 @@ greeter.
   outline; failure clears the field; session and user cycling update login
   arguments; logout returns to the gate.
 
-### 4.10 App chrome — baseline
+### 4.11 App chrome — baseline
 
 Third-party apps must not punch holes in the world. The bridge is deliberately
 small: colour, type, and cursor, never a toolkit rewrite.
@@ -355,10 +395,10 @@ small: colour, type, and cursor, never a toolkit rewrite.
   Skyrim cursor art (link in `assets/cursors/LICENSE`). It preserves the
   source silhouettes, hotspots, and antialiasing. Animated source cursors
   keep their frames and timing.
-- **Clipboard / screenshots** — `cliphist` history opens in the Quickshell
-  Journal (`CLIP` mode); `scripts/clipboard.sh watch` feeds it at autostart.
-  Region/full/save captures use `grim`/`slurp`/`wl-copy` and send themed
-  notifications.
+- **Clipboard / screenshots** — dedicated clipboard archive opens with
+  `SUPER+V` (Quickshell `Clipboard/` over `scripts/clipboard-store.py`);
+  `scripts/clipboard.sh watch` feeds it at autostart. Region/full/save
+  captures use `grim`/`slurp`/`wl-copy` and send themed notifications.
 - **Shell / CLI** — `starship.toml` and `fastfetch` config carry the palette
   and theme type into the prompt and fetch card.
 

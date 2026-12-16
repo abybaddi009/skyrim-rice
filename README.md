@@ -7,10 +7,11 @@ of Holds, a journal launcher, and a live video-frame lock.
 The shell chrome is one Quickshell process: compass bar with a Winamp-style
 media visualizer and microphone mute indicator, compact MPRIS media pane, OSD,
 notifications, Tamrielic calendar, control center with quantized brightness
-and inline Wi-Fi/Bluetooth, Atlas of Holds, The Book of Fate journal, and the
-session lock. Hyprland 0.57 Lua config, WezTerm, SDDM login gate, GTK/Qt
-chrome, cursor set, Starship/Fastfetch colours, clipboard history, and
-screenshots complete the rice. Wayland only. Details: [SPEC.md](SPEC.md).
+and inline Wi-Fi/Bluetooth, Atlas of Holds, The Book of Fate journal, a
+Maccy-style clipboard archive, and the session lock. Hyprland 0.57 Lua config,
+WezTerm, SDDM login gate, GTK/Qt chrome, cursor set, Starship/Fastfetch
+colours, screenshot helpers, and the clipboard history backend complete the
+rice. Wayland only. Details: [SPEC.md](SPEC.md).
 
 ## Screenshots
 
@@ -63,8 +64,8 @@ Packages (Arch):
 
 ```sh
 sudo pacman -S --needed hyprland hyprpm quickshell hyprpaper hypridle \
-  wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist libnotify zenity \
-  brightnessctl playerctl wireplumber pipewire \
+  wezterm dolphin ffmpeg grim slurp wl-clipboard wtype libnotify zenity \
+  brightnessctl playerctl wireplumber pipewire upower \
   networkmanager bluez-utils blueman jq python procps-ng \
   qt5ct qt6ct papirus-icon-theme noto-fonts starship fastfetch
 ```
@@ -134,17 +135,30 @@ One `quickshell` config (`themes/realistic/.config/quickshell/`, installed at
 - **Calendar** — carved-stone month grid with gold today highlight, month/year
   navigation, Tamrielic date, and moon phase.
 - **Control center** — live volume/mic/brightness sliders and mute toggles,
-  battery state, and inline Wi-Fi and Bluetooth views: scan, network/device
-  lists, PSK entry, radio power, and connect/disconnect for each. The
-  brightness slider is quantized to the backlight's raw levels and displays
-  the real percentage reported by the panel.
+  UPower battery state, a keep-awake switch (logind idle + lid-switch
+  inhibitor), and inline Wi-Fi and Bluetooth views: scan, network/device
+  lists, PSK entry, radio power, and connect/disconnect for each. Bluetooth
+  state comes from `Quickshell.Bluetooth`; pair/connect/disconnect/forget go
+  through the `scripts/bluetooth-action.py` pairing agent with inline prompt
+  and passkey-code handling. The brightness slider is quantized to the
+  backlight's raw levels and displays the real percentage reported by the
+  panel.
 - **Atlas of Holds** — centered carved-stone surface with the eight-hold rail,
   crossfaded hero preview, compass, hold motto, cover/contain/tile fit cycle,
   custom image browsing, and per-workspace assignment/override persistence.
 - **Journal / The Book of Fate** — centered `chrome/journal.png` plate inside
   the stone frame with modes: apps (`RUN`), window switcher (`WINDOWS`), shouts
-  (`SHOUTS`: lock/suspend/logout/reboot), live keybind cheatsheet (`KEYS`),
-  and clipboard history (`CLIP`). Keyboard, mouse, and Tab/Shift+Tab work.
+  (`SHOUTS`: lock/suspend/logout/reboot), and live keybind cheatsheet
+  (`KEYS`). Keyboard, mouse, and Tab/Shift+Tab work.
+- **Clipboard archive** — dedicated `Clipboard/` Quickshell folder opened
+  with `SUPER+V` at the cursor; Maccy/Klipper-style searchable history from
+  `scripts/clipboard-store.py` (SQLite plus image blobs). Rows show inline
+  text previews or image thumbnails, pins and relative time, with
+  PASTE/COPY/PIN/DELETE actions below the list. `Enter`/double-click copies
+  and auto-pastes via `wtype` when enabled, `Shift+Enter` copies only,
+  `Ctrl+P` pins, `Ctrl+D` deletes, and settings toggle auto-paste, image
+  capture, pinned-clear behavior and history limit. Sensitive clipboard hints
+  are skipped.
 - **Lock** — Quickshell `WlSessionLock` with 1 fps lockframe crossfade (or the
   active hold's lock composite/wordwall fallback), Cinzel clock, Tamrielic
   date, stone password channel, PAM authentication, inline auth states, and a
@@ -156,14 +170,18 @@ IPC target `skyrim` is available from the session:
 ```sh
 qs ipc show                                    # list IPC targets/methods
 qs ipc call skyrim getState
-qs ipc call skyrim openPanel calendar          # calendar | control-center | media | atlas
+qs ipc call skyrim openPanel calendar          # calendar | control-center | media | atlas | clipboard
 qs ipc call skyrim openPanel control-center
 qs ipc call skyrim openPanel media
-qs ipc call skyrim openJournal keys            # drun | windows | shouts | keys | clipboard
+qs ipc call skyrim clipboardState
+qs ipc call skyrim clipboardAction pin         # copy | paste | pin | delete | clear | settings
+qs ipc call skyrim openJournal keys            # drun | windows | shouts | keys
 qs ipc call skyrim setControlView wifi         # home | wifi | bluetooth
 qs ipc call skyrim showOsd volume 50
 qs ipc call skyrim closePanel
 qs ipc call skyrim lock
+qs ipc call skyrim lockDisplay false        # true pauses/resumes the lock frame loop around DPMS
+qs ipc call skyrim toggleCaffeine          # keep awake on/off
 ```
 
 From the repo checkout add `-p themes/realistic/.config/quickshell` to `qs`
@@ -217,7 +235,10 @@ lock screen stalls (for example after a VT switch), `SUPER` + `Shift` + `L`
 restarts it with a clean input state via `scripts/recover-lock.sh`. Hyprland's
 `misc:allow_session_lock_restore` is enabled so a killed locker cannot leave
 the session permanently locked. `hypridle` locks through `qs ipc call skyrim
-lock` and keeps `|| hyprlock` only as an emergency fallback.
+lock` and keeps `|| hyprlock` only as an emergency fallback; on DPMS off/on it
+tells the lock to pause/resume its frame and caps loops, and the lock gives up
+on an unanswered PAM conversation after 25 s so a suspend cannot wedge the
+password channel.
 
 ## Controls
 
@@ -230,12 +251,15 @@ lock` and keeps `|| hyprlock` only as an emergency fallback.
 | `SUPER` + `Shift` + `W` | Atlas of Holds (rail, preview, fit, assign, own image) |
 | `SUPER` + `Shift` + `R` | Journal: shouts (lock, suspend, logout, reboot) |
 | `SUPER` + `Shift` + `K` | Journal: keybindings page |
-| `SUPER` + `Shift` + `V` | Journal: clipboard history |
+| `SUPER` + `V` | Clipboard archive (search, preview, pin, paste/copy) |
+| `SUPER` + `Shift` + `C` | control center (also click the cog) |
+| `SUPER` + `Shift` + `D` | calendar (also click the Tamrielic date) |
 | `SUPER` + `L` | lock screen |
 | `SUPER` + `Shift` + `L` | restart the lock screen (recovery while locked) |
+| `SUPER` + `C` | toggle keep awake (blocks idle and lid-close suspend) |
 | `SUPER` + `Q` / `M` | close window / exit Hyprland |
 | `SUPER` + `F` | fullscreen |
-| `SUPER` + `V` | toggle float |
+| `SUPER` + `Shift` + `F` | toggle float |
 | `SUPER` + `1..8` | switch hold (I–VIII) |
 | `SUPER` + `Shift` + `1..8` | move window to hold (I–VIII) |
 | `SUPER` + `S` / `Shift` + `S` | scratchpad / send to scratchpad |
@@ -244,6 +268,15 @@ lock` and keeps `|| hyprlock` only as an emergency fallback.
 | `Shift` + `Print` | full screenshot -> clipboard |
 | `SUPER` + `Print` | save screenshot to `~/Pictures/Screenshots` |
 | Media/brightness keys | adjust audio, microphone, brightness + Quickshell OSD |
+| Caps Lock | Control; `Shift` + `Caps Lock` toggles Caps Lock |
+
+Opening the control center or calendar focuses their first control: `Tab` /
+`Shift+Tab` move between controls, `Enter` / `Space` activate buttons and
+switches, arrow keys (plus `PageUp` / `PageDown` / `Home` / `End`) adjust a
+focused slider, `Left` / `Right` shift calendar months, and `Esc` closes the
+panel. The media pane leaves keyboard focus with the active window; the
+Journal, Clipboard, and Atlas panels take keyboard focus with the same
+`Esc`-to-close behavior.
 
 ## What's in here
 
@@ -255,7 +288,7 @@ lock` and keeps `|| hyprlock` only as an emergency fallback.
 | `themes/realistic/.config/wezterm/`, `starship.toml`, `fastfetch/` | terminal and CLI chrome |
 | `themes/realistic/assets/` | wallpapers, lock art, UI art, tray icons, chrome art, cursors |
 | `themes/realistic/sddm/` | SDDM login theme: clock, date, password channel, caps cue |
-| `scripts/` | runtime helpers (`hold.py`, `keys.sh`, `clipboard.sh`, `screenshot.sh`, `terminal.sh`, `load-plugins.sh`, `caps-lock.sh`, `recover-lock.sh`, `sddm-theme.sh`, `skyrim-date.py`, `make_lock_frames.sh`) and art generators |
+| `scripts/` | runtime helpers (`hold.py`, `keys.sh`, `clipboard.sh`, `clipboard-store.py`, `screenshot.sh`, `terminal.sh`, `load-plugins.sh`, `caps-lock.sh`, `recover-lock.sh`, `bluetooth-action.py`, `sddm-theme.sh`, `skyrim-date.py`, `make_lock_frames.sh`) and art generators |
 | `assets/` | fonts, cursor art, holds map, WezTerm engine |
 | `install.sh` | deployment |
 | `test/run-container.sh` | nested Hyprland smoke test |

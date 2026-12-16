@@ -3,10 +3,10 @@ FROM docker.io/library/archlinux:latest
 # Throwaway test environment: full Hyprland stack inside the container.
 RUN pacman -Syu --noconfirm --needed \
       hyprland hyprpm quickshell hyprpaper hypridle wezterm \
-      grim slurp wl-clipboard cliphist brightnessctl \
+      grim slurp wl-clipboard wtype brightnessctl \
       jq python zenity procps-ng mesa libglvnd \
       noto-fonts ttf-jetbrains-mono-nerd otf-font-awesome dbus \
-      papirus-icon-theme playerctl \
+      papirus-icon-theme playerctl upower bluez-utils \
  && pacman -Scc --noconfirm
 
 WORKDIR /cfg

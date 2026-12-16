@@ -658,9 +658,11 @@ say "Installing shared helpers"
 mkdir -p "$STORE/scripts"
 cp "$ROOT/scripts/screenshot.sh" "$ROOT/scripts/recover-lock.sh" \
    "$ROOT/scripts/keys.sh" "$ROOT/scripts/clipboard.sh" \
+   "$ROOT/scripts/clipboard-store.py" \
    "$ROOT/scripts/hold.py" "$ROOT/scripts/terminal.sh" \
    "$ROOT/scripts/load-plugins.sh" "$ROOT/scripts/caps-lock.sh" \
    "$ROOT/scripts/sddm-theme.sh" "$ROOT/scripts/skyrim-date.py" \
+   "$ROOT/scripts/bluetooth-action.py" \
    "$STORE/scripts/"
 # Clean out helpers from pre-Quickshell installs.
 rm -f "$STORE/scripts/shouts.sh" "$STORE/scripts/windows.sh" \
@@ -676,12 +678,14 @@ chmod +x "$STORE/scripts/screenshot.sh" \
          "$STORE/scripts/recover-lock.sh" \
          "$STORE/scripts/keys.sh" \
          "$STORE/scripts/clipboard.sh" \
+         "$STORE/scripts/clipboard-store.py" \
          "$STORE/scripts/hold.py" \
          "$STORE/scripts/terminal.sh" \
          "$STORE/scripts/load-plugins.sh" \
          "$STORE/scripts/caps-lock.sh" \
          "$STORE/scripts/sddm-theme.sh" \
-         "$STORE/scripts/skyrim-date.py"
+         "$STORE/scripts/skyrim-date.py" \
+         "$STORE/scripts/bluetooth-action.py"
 
 say "Generating the lock frames"
 if [ -f "$ROOT/assets/Skyrim Final Hd Live Wallpaper_1080p.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
@@ -717,8 +721,8 @@ install_tabbar
 say "Checking session binaries"
 missing=()
 for bin in hyprland hyprpm hyprctl quickshell hyprpaper hypridle wezterm dolphin ffmpeg \
-           grim slurp wl-copy wl-paste cliphist brightnessctl playerctl wpctl nmcli \
-           bluetoothctl notify-send zenity jq python3 pgrep; do
+           grim slurp wl-copy wl-paste wtype brightnessctl playerctl wpctl nmcli \
+           bluetoothctl notify-send zenity jq python3 pgrep systemd-inhibit; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -726,8 +730,8 @@ if [ ${#missing[@]} -gt 0 ]; then
     cat <<'EOF'
   install with:
     sudo pacman -S --needed hyprland hyprpm quickshell hyprpaper hypridle \
-      wezterm dolphin ffmpeg grim slurp wl-clipboard cliphist libnotify zenity \
-      brightnessctl playerctl wireplumber pipewire \
+      wezterm dolphin ffmpeg grim slurp wl-clipboard wtype libnotify zenity \
+      brightnessctl playerctl wireplumber pipewire upower \
       networkmanager bluez-utils blueman jq python procps-ng \
       papirus-icon-theme
   optional emergency lock fallback: hyprlock
@@ -759,8 +763,8 @@ cat <<EOF
 
 Done. Required packages (Arch):
   hyprland hyprpm quickshell hyprpaper hypridle wezterm dolphin ffmpeg
-  grim slurp wl-clipboard cliphist libnotify zenity brightnessctl playerctl
-  wireplumber pipewire networkmanager bluez-utils blueman jq python procps-ng
+  grim slurp wl-clipboard wtype libnotify zenity brightnessctl playerctl
+  wireplumber pipewire upower networkmanager bluez-utils blueman jq python procps-ng
   qt5ct qt6ct papirus-icon-theme noto-fonts starship fastfetch
   Optional emergency lock fallback: hyprlock (Quickshell owns the lock screen)
   Window-frame plugin: hyprpm update; hyprpm add https://codeberg.org/zacoons/imgborders; hyprpm enable imgborders
@@ -768,12 +772,13 @@ Done. Required packages (Arch):
 
 Quickshell surfaces: compass bar, OSD, notifications, Tamrielic calendar,
 control center (volume/mic/brightness, inline Wi-Fi/Bluetooth),
-Atlas of Holds, The Book of Fate journal (apps, windows, shouts, keys,
-clipboard), and the session lock. SDDM uses the realistic login gate.
+Atlas of Holds, The Book of Fate journal (apps, windows, shouts, keys),
+the clipboard archive, and the session lock. SDDM uses the realistic login gate.
 
 IPC examples (run in the session; qs ipc show lists all targets):
   qs ipc call skyrim getState
-  qs ipc call skyrim openPanel calendar
+  qs ipc call skyrim openPanel clipboard
+  qs ipc call skyrim clipboardState
   qs ipc call skyrim openJournal keys
   qs ipc call skyrim showOsd volume 50
   qs ipc call skyrim lock
@@ -781,9 +786,9 @@ IPC examples (run in the session; qs ipc show lists all targets):
 Controls: SUPER+Return terminal · SUPER+R applications ·
 SUPER+Tab window switcher · SUPER+Shift+W wallpaper atlas ·
 SUPER+Shift+R shouts · SUPER+Shift+K keybindings ·
-SUPER+Shift+V clipboard history ·
+SUPER+V clipboard history ·
 SUPER+L lock · SUPER+Shift+L restart lock · SUPER+Q close ·
-SUPER+F fullscreen · SUPER+V float ·
+SUPER+F fullscreen · SUPER+Shift+F float ·
 SUPER+1..8 holds I–VIII · SUPER+Shift+1..8 move window · SUPER+S scratchpad ·
 PRINT region screenshot · Shift+Print full screenshot ·
 SUPER+Print save screenshot.

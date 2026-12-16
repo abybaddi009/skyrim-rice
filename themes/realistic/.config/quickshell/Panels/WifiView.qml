@@ -93,6 +93,11 @@ exit 0
         pskText = ""
         pskInput.text = ""
         load(true)
+        backFocusTimer.restart()
+    }
+
+    function focusFirst() {
+        backFocusTimer.restart()
     }
 
     function splitNmcli(line) {
@@ -325,6 +330,7 @@ exit 0
         pskText = ""
         pskInput.text = ""
         load(false)
+        backFocusTimer.restart()
     }
 
     Command {
@@ -342,6 +348,16 @@ exit 0
         interval: 40
         repeat: false
         onTriggered: pskInput.forceActiveFocus()
+    }
+    Timer {
+        id: backFocusTimer
+        interval: 40
+        repeat: false
+        onTriggered: {
+            if (root.visible && !root.authVisible) {
+                backButton.forceActiveFocus()
+            }
+        }
     }
 
     Item {
@@ -396,13 +412,26 @@ exit 0
             anchors.verticalCenter: parent.verticalCenter
             width: 26
             height: 26
+            activeFocusOnTab: root.radioOn && root.hasDevice && !root.actionBusy
             opacity: root.radioOn && root.hasDevice && !root.actionBusy ? 1.0 : 0.35
 
             Rectangle {
                 anchors.fill: parent
-                color: scanMouse.containsMouse ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14) : "transparent"
-                border.width: 1
-                border.color: scanMouse.containsMouse ? Theme.gold : "transparent"
+                color: scanMouse.containsMouse || scanButton.activeFocus
+                    ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14)
+                    : "transparent"
+                border.width: scanButton.activeFocus ? 2 : 1
+                border.color: scanMouse.containsMouse || scanButton.activeFocus ? Theme.gold : "transparent"
+            }
+
+            Keys.onPressed: function(event) {
+                if (!root.radioOn || !root.hasDevice || root.actionBusy) {
+                    return
+                }
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                    root.scan()
+                    event.accepted = true
+                }
             }
 
             Image {
@@ -422,7 +451,10 @@ exit 0
                 enabled: root.radioOn && root.hasDevice && !root.actionBusy
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton
-                onClicked: root.scan()
+                onClicked: {
+                    scanButton.forceActiveFocus()
+                    root.scan()
+                }
             }
         }
     }
@@ -685,12 +717,28 @@ exit 0
 
                 width: wifiList.width
                 height: 48
+                activeFocusOnTab: true
+
+                onActiveFocusChanged: {
+                    if (activeFocus) {
+                        wifiList.positionViewAtIndex(index, ListView.Contain)
+                    }
+                }
+
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                        root.selectNetwork(netRow.modelData)
+                        event.accepted = true
+                    }
+                }
 
                 Rectangle {
                     anchors.fill: parent
-                    color: netMouse.containsMouse
+                    color: netMouse.containsMouse || netRow.activeFocus
                         ? Qt.rgba(Theme.deep.r, Theme.deep.g, Theme.deep.b, 0.9)
                         : "transparent"
+                    border.width: netRow.activeFocus ? 2 : 0
+                    border.color: Theme.gold
                 }
 
                 Rectangle {
@@ -736,7 +784,10 @@ exit 0
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton
-                    onClicked: root.selectNetwork(netRow.modelData)
+                    onClicked: {
+                        netRow.forceActiveFocus()
+                        root.selectNetwork(netRow.modelData)
+                    }
                 }
             }
         }

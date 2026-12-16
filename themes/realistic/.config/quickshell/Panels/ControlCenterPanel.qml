@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.UPower
 import "../Core"
 import "../Components"
 
@@ -7,10 +8,12 @@ Item {
 
     width: 430
 
-    readonly property int desiredHeight: ShellState.controlView === "home" ? 478 : 522
+    readonly property int desiredHeight: ShellState.controlView === "home" ? 524 : 522
     height: desiredHeight
 
     readonly property bool panelVisible: ShellState.activePanel === "control-center"
+    property bool homeStateReady: false
+    property bool pendingInitialFocus: false
 
     // Live home state.
     property int volume: 0
@@ -23,24 +26,47 @@ Item {
     property int brightnessRaw: 0
     property int brightnessRawMax: 0
     property bool brightnessAvailable: false
-    property int batteryPercent: 0
-    property string batteryStatus: ""
-    property bool batteryAvailable: false
+    readonly property var upowerBattery: {
+        var device = UPower.displayDevice
+        return (device && device.isPresent !== false && device.isLaptopBattery !== false) ? device : null
+    }
+    readonly property bool batteryAvailable: upowerBattery !== null && upowerBattery.percentage > 0
+    readonly property int batteryPercent: {
+        if (!batteryAvailable) {
+            return 0
+        }
+        var raw = upowerBattery.percentage
+        return Math.max(0, Math.min(100, Math.round(raw <= 1 ? raw * 100 : raw)))
+    }
+    readonly property string batteryStatus: batteryAvailable ? root.batteryStateText(upowerBattery.state) : ""
     property bool wifiOn: false
     property bool wifiHasDevice: false
     property bool wifiConnected: false
     property string wifiSsid: ""
     property int wifiSignal: -1
+    readonly property var btAdapter: BluetoothService.adapter
     // "none", "off", "on"
-    property string btState: "none"
-    property bool btPowered: false
-    property int btConnections: 0
+    readonly property string btState: !btAdapter ? "none" : (btAdapter.enabled ? "on" : "off")
+    readonly property bool btPowered: btState === "on"
+    readonly property int btConnections: {
+        if (!btAdapter || !btAdapter.enabled) {
+            return 0
+        }
+        var list = BluetoothService.devices
+        var count = 0
+        for (var i = 0; i < list.length; ++i) {
+            if (list[i] && list[i].connected) {
+                count += 1
+            }
+        }
+        return count
+    }
 
     property bool volumeBusy: false
     property bool micBusy: false
     property bool brightnessBusy: false
     property bool wifiBusy: false
-    property bool btBusy: false
+    readonly property bool btBusy: BluetoothService.busy
 
     readonly property string volumeText: !volumeAvailable
         ? "Unavailable"
@@ -80,6 +106,22 @@ Item {
         return "On"
     }
 
+    function batteryStateText(state) {
+        if (state === UPowerDeviceState.Charging || state === UPowerDeviceState.PendingCharge) {
+            return "Charging"
+        }
+        if (state === UPowerDeviceState.Discharging || state === UPowerDeviceState.PendingDischarge) {
+            return "Discharging"
+        }
+        if (state === UPowerDeviceState.FullyCharged) {
+            return "Full"
+        }
+        if (state === UPowerDeviceState.Empty) {
+            return "Empty"
+        }
+        return ""
+    }
+
     readonly property string probeScript: `
 echo "==VOLUME=="
 timeout 2 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true
@@ -87,14 +129,6 @@ echo "==MIC=="
 timeout 2 wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || true
 echo "==BRIGHTNESS=="
 timeout 2 brightnessctl -m 2>/dev/null || true
-echo "==BATTERY=="
-for d in /sys/class/power_supply/BAT*; do
-  if [ -r "$d/capacity" ]; then
-    cat "$d/capacity"
-    cat "$d/status" 2>/dev/null
-    break
-  fi
-done
 echo "==WIFI=="
 radio=$(timeout 2 nmcli -t -f WIFI radio 2>/dev/null || true)
 dline=$(timeout 2 nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | awk -F: '$2=="wifi" && $1 !~ /^p2p-/ {print $1":"$3; exit}')
@@ -117,30 +151,6 @@ printf 'dev:%s\n' "$dev"
 printf 'state:%s\n' "$state"
 printf 'ssid:%s\n' "$ssid"
 printf 'signal:%s\n' "$sig"
-echo "==BLUETOOTH=="
-show=$(timeout 3 bluetoothctl show 2>/dev/null || true)
-if printf '%s' "$show" | grep -q 'Powered:'; then
-  if printf '%s' "$show" | grep -q 'Powered: no'; then btp=off; else btp=on; fi
-  if [ "$btp" = "on" ]; then
-    btc=$(timeout 3 bluetoothctl devices Connected 2>/dev/null | grep -c '^Device ' || true)
-  else
-    btc=0
-  fi
-else
-  btp=none
-  btc=0
-fi
-printf 'powered:%s\n' "$btp"
-printf 'connected:%s\n' "$btc"
-`
-
-    readonly property string btPowerScript: `
-if [ "$1" = "on" ]; then
-  rfkill unblock bluetooth >/dev/null 2>&1 || true
-  timeout 5 bluetoothctl power on >/dev/null 2>&1
-else
-  timeout 5 bluetoothctl power off >/dev/null 2>&1
-fi
 `
 
     function parseSections(out) {
@@ -218,30 +228,6 @@ fi
             root.brightnessAvailable = false
         }
 
-        var batteryLines = []
-        var batteryRaw = sections.BATTERY || []
-        for (var b = 0; b < batteryRaw.length; ++b) {
-            if (batteryRaw[b].trim() !== "") {
-                batteryLines.push(batteryRaw[b].trim())
-            }
-        }
-        if (batteryLines.length > 0) {
-            var cap = parseInt(batteryLines[0], 10)
-            if (!isNaN(cap)) {
-                root.batteryAvailable = true
-                root.batteryPercent = Math.max(0, Math.min(100, cap))
-                root.batteryStatus = batteryLines.length > 1 ? batteryLines[1] : ""
-            } else {
-                root.batteryAvailable = false
-                root.batteryPercent = 0
-                root.batteryStatus = ""
-            }
-        } else {
-            root.batteryAvailable = false
-            root.batteryPercent = 0
-            root.batteryStatus = ""
-        }
-
         if (!root.wifiBusy) {
             var wifiMap = parseKeyValues(sections.WIFI || [])
             root.wifiOn = wifiMap.radio === "enabled"
@@ -252,13 +238,12 @@ fi
             root.wifiSignal = isNaN(sig) ? -1 : sig
         }
 
-        if (!root.btBusy) {
-            var btMap = parseKeyValues(sections.BLUETOOTH || [])
-            var powered = btMap.powered || "none"
-            root.btState = (powered === "on" || powered === "off") ? powered : "none"
-            root.btPowered = root.btState === "on"
-            var count = parseInt(btMap.connected, 10)
-            root.btConnections = isNaN(count) ? 0 : count
+        root.homeStateReady = true
+        if (root.pendingInitialFocus
+                && ShellState.activePanel === "control-center"
+                && ShellState.controlView === "home") {
+            root.pendingInitialFocus = false
+            root.focusFirst()
         }
     }
 
@@ -271,16 +256,61 @@ fi
         }, 10)
     }
 
-    function handleView() {
+    function focusHomeControl() {
+        var controls = [
+            volumeMute, volumeSlider, caffeineSwitch,
+            wifiSwitch, wifiChevron,
+            bluetoothSwitch, bluetoothChevron,
+            brightnessSlider, micMute, micSlider
+        ]
+        for (var i = 0; i < controls.length; ++i) {
+            var control = controls[i]
+            if (control && control.visible && control.enabled !== false && control.activeFocusOnTab) {
+                control.forceActiveFocus()
+                return
+            }
+        }
+    }
+
+    function focusFirst() {
         if (ShellState.activePanel !== "control-center") {
+            root.pendingInitialFocus = false
             return
         }
         if (ShellState.controlView === "wifi") {
+            root.pendingInitialFocus = false
+            wifiView.focusFirst()
+            return
+        }
+        if (ShellState.controlView === "bluetooth") {
+            root.pendingInitialFocus = false
+            btView.focusFirst()
+            return
+        }
+        if (!root.homeStateReady) {
+            root.pendingInitialFocus = true
+            initialFocusFallback.restart()
+            return
+        }
+        root.focusHomeControl()
+    }
+
+    function handleView() {
+        if (ShellState.activePanel !== "control-center") {
+            root.pendingInitialFocus = false
+            return
+        }
+        if (ShellState.controlView === "wifi") {
+            root.pendingInitialFocus = false
             wifiView.activate()
+            wifiView.focusFirst()
         } else if (ShellState.controlView === "bluetooth") {
+            root.pendingInitialFocus = false
             btView.activate()
+            btView.focusFirst()
         } else {
             probe()
+            viewFocusTimer.restart()
         }
     }
 
@@ -395,17 +425,10 @@ fi
     }
 
     function setBluetoothPower(on) {
-        if (root.btBusy || btPowerCmd.running) {
+        if (!root.btAdapter || root.btBusy) {
             return
         }
-        root.btBusy = true
-        root.btState = on ? "on" : "off"
-        root.btPowered = on
-        root.btConnections = 0
-        btPowerCmd.runScript(btPowerScript, [on ? "on" : "off"], function(code, out, err) {
-            root.btBusy = false
-            root.probe()
-        }, 12)
+        BluetoothService.setPower(on)
     }
 
     Connections {
@@ -415,6 +438,23 @@ fi
         }
         function onControlViewChanged() {
             root.handleView()
+        }
+    }
+    Timer {
+        id: viewFocusTimer
+        interval: 30
+        repeat: false
+        onTriggered: root.focusFirst()
+    }
+    Timer {
+        id: initialFocusFallback
+        interval: 600
+        repeat: false
+        onTriggered: {
+            if (root.pendingInitialFocus) {
+                root.pendingInitialFocus = false
+                root.focusHomeControl()
+            }
         }
     }
 
@@ -438,9 +478,6 @@ fi
     }
     Command {
         id: wifiRadioCmd
-    }
-    Command {
-        id: btPowerCmd
     }
 
     Timer {
@@ -602,6 +639,7 @@ fi
                     }
 
                     StoneSlider {
+                        id: volumeSlider
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: volumeHead.bottom
@@ -721,10 +759,87 @@ fi
                     }
                 }
 
+                // Keep awake (logind idle + lid-switch inhibitor)
+                Rectangle {
+                    id: caffeineRow
+                    anchors.top: batteryRow.bottom
+                    width: parent.width
+                    height: 46
+                    color: "transparent"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: Theme.steelShadow
+                    }
+
+                    Item {
+                        id: caffeineHead
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 10
+                        height: 24
+
+                        Image {
+                            id: caffeineIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            source: Paths.fileUrl(Paths.asset("ui/cup-24.png"))
+                            sourceSize.width: 18
+                            sourceSize.height: 18
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            opacity: Caffeine.enabled ? 1.0 : 0.65
+                        }
+
+                        Text {
+                            id: caffeineLabel
+                            anchors.left: caffeineIcon.right
+                            anchors.leftMargin: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "KEEP AWAKE"
+                            color: Theme.steel
+                            font.family: Theme.fontBody
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: 2
+                        }
+
+                        StoneSwitch {
+                            id: caffeineSwitch
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: Caffeine.enabled
+                            onToggled: function(value) {
+                                Caffeine.enabled = value
+                            }
+                        }
+
+                        Text {
+                            anchors.left: caffeineLabel.right
+                            anchors.leftMargin: 8
+                            anchors.right: caffeineSwitch.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: Caffeine.enabled ? "ON · SLEEP BLOCKED" : "OFF"
+                            color: Caffeine.enabled ? Theme.gold : Theme.parchment
+                            font.family: Theme.fontAccent
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+
                 // Wi-Fi
                 Rectangle {
                     id: wifiRow
-                    anchors.top: batteryRow.bottom
+                    anchors.top: caffeineRow.bottom
                     width: parent.width
                     height: 46
                     color: "transparent"
@@ -777,14 +892,25 @@ fi
                             anchors.verticalCenter: parent.verticalCenter
                             width: 22
                             height: 22
+                            activeFocusOnTab: true
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: wifiChevronMouse.containsMouse
+                                color: wifiChevronMouse.containsMouse || wifiChevron.activeFocus
                                     ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14)
                                     : "transparent"
-                                border.width: 1
-                                border.color: wifiChevronMouse.containsMouse ? Theme.gold : "transparent"
+                                border.width: wifiChevron.activeFocus ? 2 : 1
+                                border.color: wifiChevronMouse.containsMouse || wifiChevron.activeFocus
+                                    ? Theme.gold
+                                    : "transparent"
+                            }
+
+                            Keys.onPressed: function(event) {
+                                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+                                    || event.key === Qt.Key_Space || event.key === Qt.Key_Right) {
+                                    ShellState.controlView = "wifi"
+                                    event.accepted = true
+                                }
                             }
 
                             Image {
@@ -892,14 +1018,25 @@ fi
                             anchors.verticalCenter: parent.verticalCenter
                             width: 22
                             height: 22
+                            activeFocusOnTab: true
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: bluetoothChevronMouse.containsMouse
+                                color: bluetoothChevronMouse.containsMouse || bluetoothChevron.activeFocus
                                     ? Qt.rgba(Theme.gold.r, Theme.gold.g, Theme.gold.b, 0.14)
                                     : "transparent"
-                                border.width: 1
-                                border.color: bluetoothChevronMouse.containsMouse ? Theme.gold : "transparent"
+                                border.width: bluetoothChevron.activeFocus ? 2 : 1
+                                border.color: bluetoothChevronMouse.containsMouse || bluetoothChevron.activeFocus
+                                    ? Theme.gold
+                                    : "transparent"
+                            }
+
+                            Keys.onPressed: function(event) {
+                                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+                                    || event.key === Qt.Key_Space || event.key === Qt.Key_Right) {
+                                    ShellState.controlView = "bluetooth"
+                                    event.accepted = true
+                                }
                             }
 
                             Image {
@@ -1016,6 +1153,7 @@ fi
                     }
 
                     StoneSlider {
+                        id: brightnessSlider
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: brightnessHead.bottom
@@ -1110,6 +1248,7 @@ fi
                     }
 
                     StoneSlider {
+                        id: micSlider
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: micHead.bottom

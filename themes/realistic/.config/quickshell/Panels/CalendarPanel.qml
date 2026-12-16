@@ -108,6 +108,20 @@ Item {
         viewMonth = today.getMonth()
     }
 
+    function focusFirst() {
+        monthPrev.forceActiveFocus()
+    }
+
+    Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Left) {
+            root.shiftMonth(-1)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Right) {
+            root.shiftMonth(1)
+            event.accepted = true
+        }
+    }
+
     Connections {
         target: ShellState
         function onActivePanelChanged() {
@@ -242,6 +256,7 @@ Item {
                     spacing: 6
 
                     StoneButton {
+                        id: monthPrev
                         width: 26
                         height: 22
                         label: "◀"
@@ -267,6 +282,7 @@ Item {
                     }
 
                     StoneButton {
+                        id: monthNext
                         width: 26
                         height: 22
                         label: "▶"
@@ -282,6 +298,7 @@ Item {
                     spacing: 6
 
                     StoneButton {
+                        id: yearPrev
                         width: 26
                         height: 22
                         label: "◀"
@@ -307,6 +324,7 @@ Item {
                     }
 
                     StoneButton {
+                        id: yearNext
                         width: 26
                         height: 22
                         label: "▶"
